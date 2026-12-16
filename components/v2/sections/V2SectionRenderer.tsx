@@ -967,15 +967,50 @@ export function V2SectionRenderer({
           }
 
           case 'cta': {
+            const ctaBg = getApprovedMediaAsset('consultation-work-bg', media);
+            const ctaBackgroundLayers = ctaBg ? (
+              <>
+                <img
+                  src={ctaBg.filePath}
+                  alt=""
+                  aria-hidden="true"
+                  width={ctaBg.width}
+                  height={ctaBg.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover object-[center_58%] sm:object-center pointer-events-none select-none"
+                />
+                {/* PC horizontal olive-charcoal gradient: subtle photo texture on edges, strong center contrast */}
+                <div
+                  aria-hidden="true"
+                  className="hidden sm:block absolute inset-0 pointer-events-none"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(90deg, rgba(40,48,36,0.64) 0%, rgba(40,48,36,0.88) 50%, rgba(40,48,36,0.64) 100%)',
+                  }}
+                />
+                {/* Mobile vertical olive-charcoal gradient: keeps left-aligned text & buttons highly legible */}
+                <div
+                  aria-hidden="true"
+                  className="sm:hidden absolute inset-0 pointer-events-none"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(180deg, rgba(40,48,36,0.82) 0%, rgba(40,48,36,0.88) 55%, rgba(40,48,36,0.84) 100%)',
+                  }}
+                />
+              </>
+            ) : null;
+
             if (section.variant === 'portfolio') {
               return (
                 <section
                   id={section.id}
                   key={section.id}
                   aria-labelledby={`${section.id}-heading`}
-                  className="w-full py-16 sm:py-24 bg-[#283024] text-[#F6F4EF]"
+                  className="relative overflow-hidden w-full py-16 sm:py-24 bg-[#283024] text-[#F6F4EF]"
                 >
-                  <div className="v2-container max-w-[1000px] text-left sm:text-center space-y-6">
+                  {ctaBackgroundLayers}
+                  <div className="relative z-10 v2-container max-w-[1000px] text-left sm:text-center space-y-6">
                     <h2
                       id={`${section.id}-heading`}
                       className="text-[28px] sm:text-[40px] font-bold tracking-tight leading-[1.22] text-white break-keep"
@@ -1017,9 +1052,10 @@ export function V2SectionRenderer({
                 id={section.id}
                 key={section.id}
                 aria-labelledby={`${section.id}-heading`}
-                className="w-full py-14 sm:py-20 bg-[#283024] text-[#F6F4EF]"
+                className="relative overflow-hidden w-full py-14 sm:py-20 bg-[#283024] text-[#F6F4EF]"
               >
-                <div className="v2-container max-w-4xl text-left sm:text-center space-y-5">
+                {ctaBackgroundLayers}
+                <div className="relative z-10 v2-container max-w-4xl text-left sm:text-center space-y-5">
                   <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#B5C4A8]">
                     CONSULTATION
                   </p>

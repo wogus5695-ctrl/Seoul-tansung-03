@@ -97,6 +97,16 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     approvedForPublic: true,
   },
   {
+    imageId: 'consultation-work-bg',
+    filePath: '/images/allcare/web/consultation-work-bg.jpg',
+    width: 1024,
+    height: 768,
+    defaultAlt: '스크래퍼를 활용한 기존 도막 제거 및 바탕면 정리 작업 배경 사진',
+    role: 'DECORATIVE',
+    source: '운영자 직접 제공 상담 CTA 배경 작업 사진 (원본 보존, 웹 경량화본)',
+    approvedForPublic: true,
+  },
+  {
     imageId: 'ba-01-before',
     filePath: '/images/allcare/web/ba-01-before.jpg',
     width: 1280,
