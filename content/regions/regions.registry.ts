@@ -1,0 +1,121 @@
+import { RegionDefinition } from '../../lib/types/v2';
+
+/**
+ * Region Registry (Administrative Hierarchy Metadata Only)
+ *
+ * CRITICAL RULE (Section 09):
+ * Adding a region entry here NEVER auto-generates or auto-publishes any page.
+ * A region page exists ONLY when an explicit PageDocument file is registered in content/pages/.
+ */
+export const REGION_REGISTRY: readonly RegionDefinition[] = [
+  {
+    regionId: 'seoul',
+    name: '서울',
+    fullName: '서울특별시',
+    level: 'SIDO',
+    parentRegionId: null,
+    sido: '서울',
+  },
+  {
+    regionId: 'gyeonggi',
+    name: '경기',
+    fullName: '경기도',
+    level: 'SIDO',
+    parentRegionId: null,
+    sido: '경기',
+  },
+  {
+    regionId: 'incheon',
+    name: '인천',
+    fullName: '인천광역시',
+    level: 'SIDO',
+    parentRegionId: null,
+    sido: '인천',
+  },
+  {
+    regionId: 'seoul-geumcheon',
+    name: '금천구',
+    fullName: '서울특별시 금천구',
+    level: 'SIGUGUN',
+    parentRegionId: 'seoul',
+    sido: '서울',
+    sigugun: '금천구',
+    adjacentRegionIds: ['seoul-guro', 'seoul-gwanak'],
+  },
+  {
+    regionId: 'seoul-gwangjin',
+    name: '광진구',
+    fullName: '서울특별시 광진구',
+    level: 'SIGUGUN',
+    parentRegionId: 'seoul',
+    sido: '서울',
+    sigugun: '광진구',
+  },
+  {
+    regionId: 'seoul-guro',
+    name: '구로구',
+    fullName: '서울특별시 구로구',
+    level: 'SIGUGUN',
+    parentRegionId: 'seoul',
+    sido: '서울',
+    sigugun: '구로구',
+    adjacentRegionIds: ['seoul-geumcheon'],
+  },
+  {
+    regionId: 'seoul-gwanak',
+    name: '관악구',
+    fullName: '서울특별시 관악구',
+    level: 'SIGUGUN',
+    parentRegionId: 'seoul',
+    sido: '서울',
+    sigugun: '관악구',
+    adjacentRegionIds: ['seoul-geumcheon'],
+  },
+  {
+    regionId: 'gyeonggi-goyang',
+    name: '고양시',
+    fullName: '경기도 고양시',
+    level: 'SIGUGUN',
+    parentRegionId: 'gyeonggi',
+    sido: '경기',
+    sigugun: '고양시',
+  },
+  {
+    regionId: 'gyeonggi-uijeongbu',
+    name: '의정부시',
+    fullName: '경기도 의정부시',
+    level: 'SIGUGUN',
+    parentRegionId: 'gyeonggi',
+    sido: '경기',
+    sigugun: '의정부시',
+    adjacentRegionIds: ['gyeonggi-yangju'],
+  },
+  {
+    regionId: 'gyeonggi-yangju',
+    name: '양주시',
+    fullName: '경기도 양주시',
+    level: 'SIGUGUN',
+    parentRegionId: 'gyeonggi',
+    sido: '경기',
+    sigugun: '양주시',
+    adjacentRegionIds: ['gyeonggi-uijeongbu'],
+  },
+  {
+    regionId: 'incheon-gyeyang',
+    name: '계양구',
+    fullName: '인천광역시 계양구',
+    level: 'SIGUGUN',
+    parentRegionId: 'incheon',
+    sido: '인천',
+    sigugun: '계양구',
+  },
+  {
+    regionId: 'incheon-namdong',
+    name: '남동구',
+    fullName: '인천광역시 남동구',
+    level: 'SIGUGUN',
+    parentRegionId: 'incheon',
+    sido: '인천',
+    sigugun: '남동구',
+  },
+];

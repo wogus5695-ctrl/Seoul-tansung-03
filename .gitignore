@@ -36,8 +36,10 @@ yarn-error.log*
 # vercel
 .vercel
 
-# scratch
+# scratch, local review & internal audit docs/zips (must never be pushed to public repo)
 /scratch/
+/local-review/
+/docs/
 
 # typescript
 *.tsbuildinfo

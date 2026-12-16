@@ -1,0 +1,102 @@
+{
+  "pageId": "page-case-0001",
+  "pageType": "CASE",
+  "path": "/cases/case-0001",
+  "primaryKeyword": "보일러 베란다 탄성코트 재시공 사례",
+  "relatedKeywords": ["기존 탄성코트 들뜸 제거", "보일러실 베란다 재시공"],
+  "serviceIds": ["recoating", "balcony"],
+  "caseId": "case-0001",
+  "seo": {
+    "title": "기존 탄성층이 들뜬 보일러 베란다 재시공 사례 | 올케어",
+    "description": "거주 중인 보일러 베란다에서 노후된 기존 탄성코트의 들뜸과 곰팡이 흔적을 확인하고, 보양 및 기존 도막 제거 후 재시공한 작업 기록 초안입니다.",
+    "ogImageId": "og-default"
+  },
+  "h1": "기존 탄성층이 들뜬 보일러 베란다 재시공 사례",
+  "sections": [
+    {
+      "id": "case-0001-hero",
+      "type": "hero",
+      "eyebrow": "CASE 0001 · 탄성코트 재시공",
+      "subtitle": "기존 탄성코트가 노후되어 들뜨고 곰팡이 흔적이 번진 거주 중 보일러 베란다에서, 노후 도막을 정리한 뒤 재시공한 작업 기록입니다.",
+      "showCta": false
+    },
+    {
+      "id": "case-0001-summary",
+      "type": "case_summary",
+      "heading": "현장 개요",
+      "items": [
+        { "label": "작업 공간", "value": "보일러 설치 베란다 (아파트)" },
+        { "label": "거주 상태", "value": "거주 중" },
+        { "label": "적용 서비스", "value": "탄성코트 재시공 · 베란다 탄성코트" },
+        { "label": "지역 확인 상태", "value": "운영자 확인 대기 중 (실제 시공 지역 확정 후 표기)" },
+        { "label": "시공 전 상태", "value": "기존 탄성코트 노후화·들뜸·갈라짐 및 곰팡이 흔적" },
+        { "label": "원본 기록 출처", "value": "올케어 공식 블로그 게시물 (2026-12-12 게시)" }
+      ],
+      "sourceNotice": "게시일(2026-12-12)은 블로그 게시 기준이며 실제 시공일 및 정확한 행정구역은 운영자 확인 후 반영됩니다."
+    },
+    {
+      "id": "case-0001-condition",
+      "type": "rich_text",
+      "heading": "시공 전 벽면 상태와 재시공이 필요했던 이유",
+      "paragraphs": [
+        "기존에 탄성코트가 시공되어 있던 작은 보일러 베란다였으나, 시간이 지나며 기존 도막이 노후화되어 표면이 들뜨고 갈라진 구간이 확인되었습니다.",
+        "보일러 온기와 외벽 찬 공기가 맞닿는 공간 특성상 결로가 생기기 쉬웠고, 들뜬 도막 틈으로 습기가 머물면서 곰팡이 흔적이 넓어져 일반 청소만으로 관리하기 어려운 상태였습니다.",
+        "부착력이 약해진 기존 도막 위에 새 도료를 그대로 덧칠하면 안쪽 습기와 손상층이 남아 다시 박리될 수 있으므로, 노후 도막 정리 후 재시공하는 방향으로 작업 범위를 판단했습니다."
+      ]
+    },
+    {
+      "id": "case-0001-gallery",
+      "type": "gallery",
+      "eyebrow": "SITE PHOTOS",
+      "heading": "현장 사진 기록 (승인 대기)",
+      "subtitle": "동일 현장의 시공 전·작업 중·시공 후 사진이 운영자 승인 후 단계별로 등록됩니다.",
+      "items": [],
+      "pendingNotice": "원본 블로그 게시물(224513497388)에 17장의 이미지가 확인되었으나, 홈페이지 재사용 승인 및 원본 파일 전달 전이므로 임시로 비워 두었습니다."
+    },
+    {
+      "id": "case-0001-process",
+      "type": "process",
+      "eyebrow": "WORK STEPS",
+      "heading": "실제 수행한 작업 과정",
+      "steps": [
+        { "step": "01", "title": "보일러 · 배관 보양", "description": "거주 중인 보일러 베란다의 보일러 본체, 배관, 창호 주변을 마스킹 보양했습니다." },
+        { "step": "02", "title": "노후 탄성코트 제거", "description": "들뜨고 손상된 기존 탄성코트 도막을 정리해 불안정한 기존층을 제거했습니다." },
+        { "step": "03", "title": "표면 처리 · 건조", "description": "바탕면 오염 흔적을 정리하고 재시공 전 건조 상태를 확인했습니다." },
+        { "step": "04", "title": "신규 탄성코트 재시공", "description": "정리된 바탕면 위에 새로운 탄성코트를 시공하고 마감 외관을 확인했습니다." }
+      ]
+    },
+    {
+      "id": "case-0001-result",
+      "type": "rich_text",
+      "heading": "작업 결과 및 한계 안내",
+      "paragraphs": [
+        "노후 도막과 오염 흔적을 정리하고 재시공하여 깔끔하게 정돈된 외관으로 마감했습니다.",
+        "다만 보일러실 베란다는 계절별 실내외 온도차가 큰 공간이므로, 시공만으로 결로 발생 원인을 완전히 차단할 수는 없으며 시공 후에도 주기적인 환기 관리가 필요합니다."
+      ]
+    },
+    {
+      "id": "case-0001-services",
+      "type": "service_cards",
+      "heading": "관련 시공서비스 확인하기",
+      "serviceIds": ["recoating", "balcony"]
+    },
+    {
+      "id": "case-0001-cta",
+      "type": "cta",
+      "heading": "기존 탄성코트가 들뜨거나 곰팡이가 번지셨나요?",
+      "description": "보일러 베란다 벽면 사진을 전달해 주시면 단순 정리 가능 여부와 재시공 범위를 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": false
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-16",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

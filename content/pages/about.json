@@ -1,0 +1,78 @@
+{
+  "pageId": "page-about",
+  "pageType": "ABOUT",
+  "path": "/about",
+  "primaryKeyword": "올케어 탄성코트 업체소개",
+  "seo": {
+    "title": "업체 소개 | 올케어 탄성코트",
+    "description": "주거 공간 베란다·세탁실 벽면 상태를 먼저 확인하고 필요한 바탕면 정리와 탄성코트 시공 범위를 안내하는 올케어서비스 소개 페이지입니다.",
+    "ogImageId": "og-default"
+  },
+  "h1": "올케어 소개",
+  "sections": [
+    {
+      "id": "about-hero",
+      "type": "hero",
+      "eyebrow": "ABOUT ALLCARE",
+      "subtitle": "필요하지 않은 작업을 먼저 권하기보다, 현재 벽면 상태와 실제 필요한 바탕면 정리·시공 범위를 투명하게 안내하는 탄성코트 전문 시공업체입니다.",
+      "showCta": false
+    },
+    {
+      "id": "about-principles",
+      "type": "rich_text",
+      "eyebrow": "WORK PRINCIPLES",
+      "heading": "올케어의 시공 기준",
+      "paragraphs": [
+        "베란다·세탁실·보일러실은 외부 온도차와 생활 습기가 반복되는 공간이므로, 기존 도막의 종류와 접착 상태를 먼저 확인하는 것이 중요합니다.",
+        "올케어는 겉면 오염만 덮는 방식이 아니라 보양, 들뜬 기존 도막 정리, 균열 보수 및 건조 상태 확인 등 현장에 필요한 밑작업 범위를 기준으로 시공 방향을 안내합니다."
+      ],
+      "bullets": [
+        "기존 수성페인트 노후 벽면과 기존 탄성층 들뜸·박리 벽면을 구분해 작업 판단",
+        "상담 단계에서 현장 사진을 먼저 확인해 불필요한 작업이나 과장된 약속 지양",
+        "단열·누수 공사가 아닌 표면 마감 시공의 역할과 시공 후 환기 관리 안내"
+      ]
+    },
+    {
+      "id": "about-info",
+      "type": "rich_text",
+      "eyebrow": "BUSINESS INFO",
+      "heading": "확인된 사업자 및 상담 정보",
+      "paragraphs": [
+        "올케어서비스의 확인된 사업자 등록 정보와 공식 상담 채널입니다."
+      ],
+      "bullets": [
+        "상호명: 올케어서비스 (ALLCARE)",
+        "대표자: 김재현",
+        "사업자등록번호: 405-15-02677",
+        "전화 상담: 010-8492-6900 | 공식 카카오톡 채널 상담 지원"
+      ]
+    },
+    {
+      "id": "about-services",
+      "type": "service_cards",
+      "heading": "올케어 주요 시공서비스",
+      "subtitle": "베란다 신규 탄성코트와 기존 탄성층 재시공의 작업 기준을 확인해 보세요.",
+      "serviceIds": ["balcony", "recoating"]
+    },
+    {
+      "id": "about-cta",
+      "type": "cta",
+      "heading": "우리 집 벽면 상태부터 편하게 상담해 보세요",
+      "description": "전화 또는 카카오톡 채널로 베란다·세탁실 사진을 보내주시면 필요한 작업 범위를 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": true,
+    "showInFooter": true,
+    "cardLabel": "업체소개",
+    "cardOrder": 4
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-16",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

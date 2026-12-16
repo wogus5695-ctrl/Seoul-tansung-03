@@ -1,0 +1,207 @@
+{
+  "pageId": "page-home",
+  "pageType": "HOME",
+  "path": "/",
+  "primaryKeyword": "탄성코트",
+  "relatedKeywords": [
+    "베란다 탄성코트",
+    "탄성코트 재시공",
+    "기존 벽면 상태 확인",
+    "탄성코트 시공 과정",
+    "탄성코트 상담 및 견적"
+  ],
+  "seo": {
+    "title": "올케어 | 베란다 벽면 상태부터 확인하는 탄성코트 시공",
+    "description": "베란다와 세탁실의 기존 도막 들뜸, 균열, 습기 흔적을 먼저 확인하고 필요한 바탕면 정리와 탄성코트 시공 범위를 안내하는 올케어입니다.",
+    "ogImageId": "og-default"
+  },
+  "h1": "베란다 벽면의 상태부터 확인하는 탄성코트 시공",
+  "sections": [
+    {
+      "id": "home-hero",
+      "type": "hero",
+      "eyebrow": "ALLCARE ELASTIC COATING",
+      "subtitle": "같은 베란다라도 기존 도막 상태와 벽면 여건에 따라 필요한 밑작업과 시공 범위가 달라집니다. 올케어는 현장의 벽면 상태를 먼저 확인하고 꼭 필요한 작업부터 투명하게 안내합니다.",
+      "imageId": "hero-01",
+      "imageAlt": "탄성코트 시공이 완료된 주거 공간 베란다 벽면",
+      "showCta": true,
+      "secondaryLinkLabel": "시공서비스 보기",
+      "secondaryLinkHref": "#home-services"
+    },
+    {
+      "id": "home-services",
+      "type": "service_cards",
+      "heading": "주요 탄성코트 시공서비스",
+      "subtitle": "주거 공간의 기존 벽면 상태와 재시공 필요 여부에 따라 적합한 시공 안내를 확인하실 수 있습니다.",
+      "serviceIds": ["balcony", "recoating"]
+    },
+    {
+      "id": "home-wall-check",
+      "type": "comparison",
+      "eyebrow": "WALL CONDITION CHECK",
+      "heading": "벽면 상태에 따라 확인해야 할 작업 범위가 다릅니다",
+      "subtitle": "기존 페인트나 탄성 도막 위에 그대로 덧칠하면 조기 박리가 발생할 수 있어, 시공 전 아래 4가지 상태를 우선 점검합니다.",
+      "items": [
+        {
+          "num": "01",
+          "title": "기존 도막 들뜸 · 벗겨짐",
+          "symptom": "벽면 페인트가 부풀어 오르거나 손으로 만졌을 때 가루처럼 떨어지는 상태입니다.",
+          "checkPoint": "들뜬 기존 도막을 긁어내는 스크래핑(게링) 범위와 바탕면 평탄화 필요 여부를 확인합니다."
+        },
+        {
+          "num": "02",
+          "title": "벽면 미세 균열 · 창호 틈새",
+          "symptom": "외벽 코너나 창틀(샷시) 주변, 기존 못 자국 부위에 실금이나 틈이 보이는 상태입니다.",
+          "checkPoint": "균열 부위 퍼티 보수 및 창틀 주변 실리콘 노후 상태를 점검해 밑작업 범위를 정합니다."
+        },
+        {
+          "num": "03",
+          "title": "습기 · 곰팡이 흔적",
+          "symptom": "창가 모서리나 세탁실 배관 주변에 검은 얼룩이나 습기 자국이 반복적으로 남는 상태입니다.",
+          "checkPoint": "표면 오염 정리와 벽면 건조 상태를 확인하며, 누수·결로 원인은 별도 점검이 필요함을 함께 안내합니다."
+        },
+        {
+          "num": "04",
+          "title": "구축 베란다 재시공 판단",
+          "symptom": "이전 도장층이 여러 겹 쌓여 있거나 부분 보수 흔적이 넓게 남아 있는 구축 세대입니다.",
+          "checkPoint": "전체 재시공이 필요한지, 들뜬 구간 집중 정리 후 시공해야 하는지 현장 상태에 맞춰 판단합니다."
+        }
+      ],
+      "cautionNote": "탄성코트 시공만으로 건물 구조적 누수나 결로·곰팡이의 근본 원인을 완전히 차단할 수는 없으며, 환기 환경과 바탕면 상태를 함께 확인해야 합니다."
+    },
+    {
+      "id": "home-before-after",
+      "type": "before_after",
+      "eyebrow": "BEFORE & AFTER",
+      "heading": "실제 시공 전 · 후 비교",
+      "subtitle": "바탕면 정리와 탄성코트 작업 전후의 공간 벽면 변화를 확인해 보세요.",
+      "items": [
+        {
+          "id": "ba-veranda",
+          "label": "CASE 01",
+          "spaceTitle": "베란다 벽면 시공 전 · 후",
+          "summary": "기존 벽면 오염 및 도막 상태를 점검·정리한 뒤 탄성코트로 마감한 전후 비교입니다.",
+          "beforeImageId": "ba-01-before",
+          "beforeAlt": "탄성코트 시공 전 베란다 벽면 상태",
+          "afterImageId": "ba-01-after",
+          "afterAlt": "탄성코트 시공 후 정돈된 베란다 벽면"
+        },
+        {
+          "id": "ba-laundry",
+          "label": "CASE 02",
+          "spaceTitle": "세탁실 벽면 시공 전 · 후",
+          "summary": "세탁기·배관 주변 보양 및 바탕면 정리 후 정돈된 세탁실 벽면 마감 비교입니다.",
+          "beforeImageId": "ba-02-before",
+          "beforeAlt": "탄성코트 시공 전 세탁실 벽면 상태",
+          "afterImageId": "ba-02-after",
+          "afterAlt": "탄성코트 시공 후 정돈된 세탁실 벽면"
+        },
+        {
+          "id": "ba-utility",
+          "label": "CASE 03",
+          "spaceTitle": "다용도 공간 벽면 시공 전 · 후",
+          "summary": "기존 벽면 균열 및 표면 상태를 확인하고 보수 후 마감한 전후 비교입니다.",
+          "beforeImageId": "ba-03-before",
+          "beforeAlt": "탄성코트 시공 전 다용도 공간 벽면 상태",
+          "afterImageId": "ba-03-after",
+          "afterAlt": "탄성코트 시공 후 정돈된 다용도 공간 벽면"
+        }
+      ],
+      "disclaimer": "위 사진은 올케어가 실제 작업한 시공 전·후 사진이며, 현장 벽면 상태와 작업 환경에 따라 실제 결과는 차이가 있을 수 있습니다."
+    },
+    {
+      "id": "home-cases",
+      "type": "case_cards",
+      "heading": "실제 현장 시공사례",
+      "subtitle": "운영자 검수 및 사진 사용 승인이 완료된 실제 지역별 시공사례가 순차적으로 연결됩니다."
+    },
+    {
+      "id": "home-process",
+      "type": "process",
+      "eyebrow": "WORK PROCESS",
+      "heading": "시공 과정 및 작업 범위 안내",
+      "subtitle": "상담부터 보양, 바탕면 정리, 마감 확인까지 실제 작업 흐름에 맞춰 투명하게 진행합니다.",
+      "steps": [
+        {
+          "step": "01",
+          "title": "벽면 상태 확인",
+          "description": "전달해 주신 현장 사진과 상담 내용을 바탕으로 도막 들뜸, 균열, 습기 흔적을 먼저 확인합니다."
+        },
+        {
+          "step": "02",
+          "title": "작업 범위 · 견적 안내",
+          "description": "단순 평수 기준이 아니라 바탕면 정리, 보양 범위, 공간 여건에 따른 실제 작업 범위를 안내합니다."
+        },
+        {
+          "step": "03",
+          "title": "시설물 보양 · 바탕면 정리",
+          "description": "창호(샷시)·바닥·가전 주변을 보양한 뒤 들뜬 도막 정리와 균열 보수 밑작업을 진행합니다."
+        },
+        {
+          "step": "04",
+          "title": "탄성코트 시공",
+          "description": "확인된 작업 범위에 맞춰 베란다·세탁실 벽면 탄성코트 작업을 진행합니다."
+        },
+        {
+          "step": "05",
+          "title": "마감 확인 · 관리 안내",
+          "description": "보양재 정리 후 마감 상태를 함께 확인하고 시공 후 환기 및 도막 관리 방법을 안내합니다."
+        }
+      ],
+      "note": "공간에 보관된 짐 이동 여부나 기존 도막 박리 범위에 따라 사전 준비 및 작업 범위가 달라질 수 있으므로 상담 시 함께 안내해 드립니다."
+    },
+    {
+      "id": "home-regions",
+      "type": "region_links",
+      "eyebrow": "SERVICE AREAS",
+      "heading": "시공 가능 지역 안내",
+      "subtitle": "서울·경기·인천 등 수도권 주거 공간 시공 상담이 가능합니다.",
+      "coverageNote": "수도권(서울·경기·인천) 아파트 및 주거 공간의 탄성코트 시공 상담을 진행하고 있습니다. 개별 지역별 상세 시공 안내는 실제 현장 사례 및 점검 자료가 준비된 지역부터 순차적으로 공개됩니다."
+    },
+    {
+      "id": "home-faq",
+      "type": "faq",
+      "eyebrow": "FAQ",
+      "heading": "시공 전 자주 묻는 질문",
+      "subtitle": "상담 전 고객님께서 가장 많이 확인하시는 핵심 질문입니다.",
+      "items": [
+        {
+          "question": "시공 상담 시 어떤 사진을 준비하면 정확한 안내를 받을 수 있나요?",
+          "answer": "시공을 원하시는 베란다나 세탁실의 전체 구조가 보이는 사진 1~2장과, 페인트 들뜸·균열·오염이 보이는 부위의 근접 사진을 함께 전달해 주시면 필요한 밑작업과 작업 범위를 보다 구체적으로 안내해 드릴 수 있습니다."
+        },
+        {
+          "question": "기존 페인트가 들뜨거나 벗겨져 있어도 바로 탄성코트 시공이 가능한가요?",
+          "answer": "들뜬 도막 위에 그대로 시공하면 다시 박리될 수 있습니다. 현장 상태에 따라 들뜬 기존 도막을 긁어내고 균열을 보수하는 바탕면 정리 작업을 선행한 뒤 탄성코트 시공을 진행합니다."
+        },
+        {
+          "question": "베란다 탄성코트와 탄성코트 재시공은 어떻게 구분하나요?",
+          "answer": "입주 전 공실이나 일반 도장면 위 신규 시공은 '베란다 탄성코트'로, 기존 페인트나 탄성 도막이 노후되어 들뜸·박리·균열 정리가 필요한 구축 세대는 '탄성코트 재시공' 기준으로 작업 범위를 판단합니다."
+        },
+        {
+          "question": "세탁기·건조기나 짐이 있는 상태에서도 작업이 가능한가요?",
+          "answer": "벽면과의 작업 동선 및 보양 공간이 확보되어야 합니다. 짐을 중앙으로 모아둘 수 있는지 또는 대형 가전 주변 작업 가능 여부는 현장 사진을 확인하며 사전에 협의해 드립니다."
+        }
+      ]
+    },
+    {
+      "id": "home-cta",
+      "type": "cta",
+      "heading": "우리 집 벽면 상태부터 확인해 보세요",
+      "description": "베란다·세탁실 전체 사진과 문제 부위 사진을 보내주시면 필요한 바탕면 정리와 시공 범위를 친절하게 안내해 드립니다.",
+      "emphasizePhone": true
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": true,
+    "cardOrder": 0
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-16",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

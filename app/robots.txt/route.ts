@@ -1,12 +1,8 @@
 import { NextResponse } from 'next/server';
-import { OFFICIAL_SITE_ORIGIN } from '../../lib/config/site-config';
+import { generateRobotsTxt } from '../../lib/seo/indexing-engine';
 
 export async function GET() {
-  const content = `User-agent: *
-Allow: /
-
-Sitemap: ${OFFICIAL_SITE_ORIGIN}/sitemap.xml
-`;
+  const content = generateRobotsTxt();
 
   return new NextResponse(content, {
     status: 200,

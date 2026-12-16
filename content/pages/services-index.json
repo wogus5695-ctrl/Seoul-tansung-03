@@ -1,0 +1,46 @@
+{
+  "pageId": "page-services-index",
+  "pageType": "SERVICE_INDEX",
+  "path": "/services",
+  "primaryKeyword": "올케어 탄성코트 서비스",
+  "seo": {
+    "title": "시공 서비스 안내 | 올케어",
+    "description": "올케어 탄성코트의 주요 시공 서비스 목록과 사전 점검 기준을 안내합니다.",
+    "ogImageId": "og-default"
+  },
+  "h1": "올케어 탄성코트 시공 서비스",
+  "sections": [
+    {
+      "id": "services-index-hero",
+      "type": "hero",
+      "eyebrow": "SERVICES",
+      "subtitle": "공간과 기존 도막 상태에 맞는 시공 안내를 선택해 확인하실 수 있습니다.",
+      "showCta": false
+    },
+    {
+      "id": "services-index-cards",
+      "type": "service_cards",
+      "heading": "시공 서비스 목록"
+    },
+    {
+      "id": "services-index-cta",
+      "type": "cta",
+      "heading": "시공 범위 상담 안내",
+      "description": "우리 집 벽면 상태에 적합한 작업 범위를 전화 또는 카카오톡으로 문의하실 수 있습니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": true,
+    "showInFooter": true,
+    "cardLabel": "시공서비스",
+    "cardOrder": 1
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-16",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}
