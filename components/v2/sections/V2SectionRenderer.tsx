@@ -131,6 +131,88 @@ export function V2SectionRenderer({
                 </section>
               );
             }
+            if (section.variant === 'service_portfolio' && heroImg) {
+              const headingLines = (section.heading || page.h1).split('\n');
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className="w-full py-10 sm:py-16 lg:py-22 bg-[#F6F4EF] border-b border-[#E2DBD0]"
+                >
+                  <div className="v2-container max-w-[1240px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                    <div className="lg:col-span-5 space-y-5 text-left">
+                      {section.eyebrow && (
+                        <p className="inline-flex items-center px-3 py-1 rounded-full bg-white border border-[#E2DBD0] text-xs font-semibold text-[#3F4A38] tracking-wide">
+                          {section.eyebrow}
+                        </p>
+                      )}
+                      <h1
+                        id={`${section.id}-heading`}
+                        className="text-[32px] sm:text-[44px] lg:text-[50px] font-bold text-[#1F241E] tracking-tight leading-[1.18] break-keep"
+                      >
+                        {headingLines.map((line, i) => (
+                          <React.Fragment key={i}>
+                            {line}
+                            {i < headingLines.length - 1 && <br />}
+                          </React.Fragment>
+                        ))}
+                      </h1>
+                      <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-[1.68] break-keep">
+                        {section.subtitle}
+                      </p>
+                      {section.showCta && (
+                        <div className="pt-2 flex flex-wrap items-center gap-2.5">
+                          {SITE_CONFIG_V2.kakaoConsultUrl && (
+                            <a
+                              href={SITE_CONFIG_V2.kakaoConsultUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              {...buildCtaDataAttributes(measurementCtx, 'kakao', `hero:${section.id}`)}
+                              className="inline-flex items-center justify-center rounded-full bg-[#283024] text-white font-bold px-6 py-3 text-sm hover:bg-[#3F4A38] transition-colors"
+                            >
+                              {section.primaryCtaLabel || '카카오톡 사진 상담'}
+                            </a>
+                          )}
+                          {SITE_CONFIG_V2.phone && (
+                            <a
+                              href={SITE_CONFIG_V2.phoneHref || `tel:${SITE_CONFIG_V2.phone}`}
+                              {...buildCtaDataAttributes(measurementCtx, 'phone', `hero:${section.id}`)}
+                              className="inline-flex items-center justify-center rounded-full border border-[#CFC7B8] bg-white text-[#1F241E] font-semibold px-5 py-3 text-sm hover:border-[#3F4A38] transition-colors"
+                            >
+                              전화 상담
+                            </a>
+                          )}
+                          {section.secondaryLinkLabel && section.secondaryLinkHref && (
+                            <a
+                              href={section.secondaryLinkHref}
+                              className="inline-flex items-center gap-1 text-sm font-semibold text-[#3F4A38] hover:underline px-2 py-2"
+                            >
+                              <span>{section.secondaryLinkLabel}</span>
+                              <span aria-hidden="true">↓</span>
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lg:col-span-7">
+                      <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#EAE5DC]">
+                        <img
+                          src={heroImg.filePath}
+                          alt={section.imageAlt || heroImg.defaultAlt}
+                          width={heroImg.width}
+                          height={heroImg.height}
+                          fetchPriority="high"
+                          loading="eager"
+                          className="w-full h-full object-cover object-center"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              );
+            }
             if (!hasImageSlot) {
               return (
                 <section
@@ -320,6 +402,58 @@ export function V2SectionRenderer({
               );
             }
 
+            if (section.variant === 'banner' && cards.length > 0) {
+              const card = cards[0];
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className="w-full py-14 sm:py-20 bg-[#F6F4EF] border-b border-[#E2DBD0]"
+                >
+                  <div className="v2-container max-w-[1240px]">
+                    <a
+                      href={card.href}
+                      className="group grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-2xl border border-[#E2DBD0] bg-white hover:border-[#3F4A38] transition-colors"
+                    >
+                      <div className="lg:col-span-6 aspect-[16/10] lg:aspect-auto lg:min-h-[300px] overflow-hidden bg-[#EAE5DC]">
+                        {card.image && (
+                          <img
+                            src={card.image.filePath}
+                            alt={card.imageAlt}
+                            width={card.image.width}
+                            height={card.image.height}
+                            loading="lazy"
+                            className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                          />
+                        )}
+                      </div>
+                      <div className="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-center space-y-4 text-left">
+                        <h2
+                          id={`${section.id}-heading`}
+                          className="text-xs font-semibold tracking-wider text-[#5A6550]"
+                        >
+                          {section.heading}
+                        </h2>
+                        <h3 className="text-[24px] sm:text-[30px] font-bold text-[#1F241E] tracking-tight leading-snug">
+                          {card.title}
+                        </h3>
+                        <p className="text-[15px] sm:text-[16px] text-[#57524A] leading-relaxed">
+                          {section.subtitle || card.description}
+                        </p>
+                        <div className="pt-2">
+                          <span className="inline-flex items-center gap-2 rounded-full bg-[#283024] text-white px-5 py-2.5 text-sm font-semibold group-hover:bg-[#3F4A38] transition-colors">
+                            <span>자세히 보기</span>
+                            <span aria-hidden="true">→</span>
+                          </span>
+                        </div>
+                      </div>
+                    </a>
+                  </div>
+                </section>
+              );
+            }
+
             return (
               <section
                 id={section.id}
@@ -395,6 +529,79 @@ export function V2SectionRenderer({
           }
 
           case 'comparison': {
+            if (section.variant === 'two_col_guide') {
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className="w-full py-16 sm:py-24 bg-[#F6F4EF] border-b border-[#E2DBD0]"
+                >
+                  <div className="v2-container max-w-[1240px] space-y-10 text-left">
+                    <div className="max-w-2xl space-y-3">
+                      <h2
+                        id={`${section.id}-heading`}
+                        className="text-[28px] sm:text-[38px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep"
+                      >
+                        {section.heading}
+                      </h2>
+                      {section.subtitle && (
+                        <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed">
+                          {section.subtitle}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {section.items.map((item, idx) => (
+                        <article
+                          key={item.num || idx}
+                          className={`rounded-2xl border p-7 sm:p-9 space-y-4 ${
+                            idx % 2 === 1
+                              ? 'bg-[#283024] text-white border-[#283024]'
+                              : 'bg-white text-[#1F241E] border-[#E2DBD0]'
+                          }`}
+                        >
+                          <span
+                            className={`inline-block text-xs font-mono font-bold tracking-wider ${
+                              idx % 2 === 1 ? 'text-[#C8D4BD]' : 'text-[#5A6550]'
+                            }`}
+                          >
+                            {item.num}
+                          </span>
+                          <h3 className="text-xl sm:text-[23px] font-bold leading-snug">
+                            {item.title}
+                          </h3>
+                          <p
+                            className={`text-[15px] leading-[1.7] ${
+                              idx % 2 === 1 ? 'text-white/85' : 'text-[#57524A]'
+                            }`}
+                          >
+                            {item.symptom}
+                          </p>
+                          <p
+                            className={`text-sm font-semibold pt-3 border-t ${
+                              idx % 2 === 1
+                                ? 'border-white/15 text-[#DCE6D3]'
+                                : 'border-[#E2DBD0] text-[#3F4A38]'
+                            }`}
+                          >
+                            판단 기준: {item.checkPoint}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+
+                    {section.cautionNote && (
+                      <p className="text-xs sm:text-[13px] text-[#787268] leading-relaxed">
+                        ※ {section.cautionNote}
+                      </p>
+                    )}
+                  </div>
+                </section>
+              );
+            }
+
             return (
               <section
                 id={section.id}
@@ -631,6 +838,51 @@ export function V2SectionRenderer({
           }
 
           case 'rich_text': {
+            if (section.variant === 'criteria_grid') {
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className="w-full py-16 sm:py-24 bg-white border-b border-[#E2DBD0]"
+                >
+                  <div className="v2-container max-w-[1240px] space-y-10 text-left">
+                    <div className="max-w-2xl space-y-3">
+                      <h2
+                        id={`${section.id}-heading`}
+                        className="text-[28px] sm:text-[38px] font-bold tracking-tight leading-[1.22] text-[#1F241E] break-keep"
+                      >
+                        {section.heading}
+                      </h2>
+                      <div className="space-y-2.5 text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed">
+                        {section.paragraphs.map((p, idx) => (
+                          <p key={idx}>{p}</p>
+                        ))}
+                      </div>
+                    </div>
+
+                    {section.bullets && section.bullets.length > 0 && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                        {section.bullets.map((b, idx) => (
+                          <div
+                            key={idx}
+                            className="rounded-xl border border-[#E2DBD0] bg-[#F6F4EF] px-5 py-4 sm:px-6 sm:py-5 flex items-start gap-3.5"
+                          >
+                            <span className="text-xs font-mono font-bold text-[#3F4A38] pt-1 shrink-0">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <p className="text-sm sm:text-[15px] text-[#1F241E] leading-relaxed font-medium">
+                              {b}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              );
+            }
+
             return (
               <section
                 id={section.id}
@@ -1249,6 +1501,154 @@ export function V2SectionRenderer({
                 asset: getApprovedMediaAsset(it.imageId, media),
               }))
               .filter((it) => Boolean(it.asset));
+
+            if (validItems.length > 0 && section.variant === 'asymmetric') {
+              const [first, ...rest] = validItems;
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className="w-full py-16 sm:py-24 bg-white border-b border-[#E2DBD0]"
+                >
+                  <div className="v2-container max-w-[1240px] space-y-10 text-left">
+                    <div className="max-w-2xl space-y-3">
+                      <h2
+                        id={`${section.id}-heading`}
+                        className="text-[28px] sm:text-[38px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep"
+                      >
+                        {section.heading}
+                      </h2>
+                      {section.subtitle && (
+                        <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed">
+                          {section.subtitle}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                      <figure className="lg:col-span-7 space-y-3">
+                        <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#F6F4EF]">
+                          <img
+                            src={first.asset!.filePath}
+                            alt={first.alt || first.asset!.defaultAlt}
+                            width={first.asset!.width}
+                            height={first.asset!.height}
+                            loading="lazy"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <figcaption className="space-y-1 pt-1">
+                          <h3 className="text-lg sm:text-xl font-bold text-[#1F241E]">
+                            {first.title || first.badgeLabel}
+                          </h3>
+                          <p className="text-sm sm:text-[15px] text-[#57524A] leading-relaxed">
+                            {first.caption}
+                          </p>
+                        </figcaption>
+                      </figure>
+
+                      <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
+                        {rest.map((it) => (
+                          <figure key={it.id} className="space-y-2.5">
+                            <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#F6F4EF]">
+                              <img
+                                src={it.asset!.filePath}
+                                alt={it.alt || it.asset!.defaultAlt}
+                                width={it.asset!.width}
+                                height={it.asset!.height}
+                                loading="lazy"
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <figcaption className="space-y-0.5">
+                              <h3 className="text-base sm:text-lg font-bold text-[#1F241E]">
+                                {it.title || it.badgeLabel}
+                              </h3>
+                              <p className="text-sm text-[#57524A] leading-relaxed">
+                                {it.caption}
+                              </p>
+                            </figcaption>
+                          </figure>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              );
+            }
+
+            if (validItems.length > 0 && (section.variant === 'process_strip' || section.variant === 'work_gallery')) {
+              const isStrip = section.variant === 'process_strip';
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className={`w-full py-16 sm:py-24 border-b border-[#E2DBD0] ${
+                    isStrip ? 'bg-[#F6F4EF]' : 'bg-white'
+                  }`}
+                >
+                  <div className="v2-container max-w-[1240px] space-y-10 text-left">
+                    <div className="max-w-2xl space-y-3">
+                      <h2
+                        id={`${section.id}-heading`}
+                        className="text-[28px] sm:text-[38px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep"
+                      >
+                        {section.heading}
+                      </h2>
+                      {section.subtitle && (
+                        <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed">
+                          {section.subtitle}
+                        </p>
+                      )}
+                    </div>
+
+                    <div
+                      className={`grid grid-cols-1 gap-6 ${
+                        isStrip ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-2'
+                      }`}
+                    >
+                      {validItems.map((it) => (
+                        <figure key={it.id} className="space-y-3">
+                          <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#EAE5DC]">
+                            <img
+                              src={it.asset!.filePath}
+                              alt={it.alt || it.asset!.defaultAlt}
+                              width={it.asset!.width}
+                              height={it.asset!.height}
+                              loading="lazy"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <figcaption className="space-y-1">
+                            {it.badgeLabel && (
+                              <span className="inline-block text-xs font-mono font-bold text-[#3F4A38]">
+                                {it.badgeLabel}
+                              </span>
+                            )}
+                            {it.title && (
+                              <h3 className="text-base sm:text-lg font-bold text-[#1F241E]">
+                                {it.title}
+                              </h3>
+                            )}
+                            <p className="text-sm text-[#57524A] leading-relaxed">
+                              {it.caption}
+                            </p>
+                          </figcaption>
+                        </figure>
+                      ))}
+                    </div>
+
+                    {section.disclaimer && (
+                      <p className="text-xs sm:text-[13px] text-[#787268] leading-relaxed">
+                        ※ {section.disclaimer}
+                      </p>
+                    )}
+                  </div>
+                </section>
+              );
+            }
 
             if (validItems.length === 0 && !includeUnpublished) {
               return null;

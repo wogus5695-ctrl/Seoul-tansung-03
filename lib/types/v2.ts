@@ -141,7 +141,7 @@ export interface CaseRecord {
 export interface HeroSectionData {
   readonly id: string;
   readonly type: 'hero';
-  readonly variant?: 'split' | 'fullwidth';
+  readonly variant?: 'split' | 'fullwidth' | 'service_portfolio';
   readonly eyebrow?: string;
   readonly heading?: string; // Falls back to page.h1 if omitted
   readonly subtitle: string;
@@ -156,6 +156,8 @@ export interface HeroSectionData {
 export interface RichTextSectionData {
   readonly id: string;
   readonly type: 'rich_text';
+  readonly variant?: 'standard' | 'criteria_grid';
+  readonly eyebrow?: string;
   readonly heading: string;
   readonly paragraphs: readonly string[];
   readonly bullets?: readonly string[];
@@ -174,7 +176,7 @@ export interface ImageTextSectionData {
 export interface ServiceCardsSectionData {
   readonly id: string;
   readonly type: 'service_cards';
-  readonly variant?: 'standard' | 'portfolio';
+  readonly variant?: 'standard' | 'portfolio' | 'banner';
   readonly heading: string;
   readonly subtitle?: string;
   readonly serviceIds?: readonly string[]; // If omitted, uses published service pages
@@ -263,6 +265,7 @@ export interface ComparisonItemData {
 export interface ComparisonSectionData {
   readonly id: string;
   readonly type: 'comparison';
+  readonly variant?: 'standard' | 'two_col_guide';
   readonly eyebrow?: string;
   readonly heading: string;
   readonly subtitle?: string;
@@ -290,6 +293,8 @@ export interface CaseSummarySectionData {
 export interface GalleryPhotoItem {
   readonly id: string;
   readonly phase: 'BEFORE' | 'DURING' | 'AFTER' | 'OVERVIEW';
+  readonly badgeLabel?: string;
+  readonly title?: string;
   readonly imageId: string;
   readonly caption: string;
   readonly alt?: string;
@@ -298,11 +303,13 @@ export interface GalleryPhotoItem {
 export interface GallerySectionData {
   readonly id: string;
   readonly type: 'gallery';
+  readonly variant?: 'standard' | 'asymmetric' | 'process_strip' | 'work_gallery';
   readonly eyebrow?: string;
   readonly heading: string;
   readonly subtitle?: string;
   readonly items: readonly GalleryPhotoItem[];
   readonly pendingNotice?: string;
+  readonly disclaimer?: string;
 }
 
 export interface BentoGridItemData {
