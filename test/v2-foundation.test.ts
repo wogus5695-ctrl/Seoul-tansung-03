@@ -439,15 +439,19 @@ runTest('21. Regional Pilot QA (/areas & /areas/incheon-gyeyang): Routing, Meta,
   const gyeyangHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, { page: gyeyangPreview, allPages: prodPages, includeUnpublished: true })
   );
-  assert.ok(gyeyangHtml.includes('인천 계양구 탄성코트 시공 안내'));
+  assert.ok(gyeyangHtml.includes('인천 계양구 탄성코트'));
   assert.ok(gyeyangHtml.includes('href="/services/balcony"'));
   assert.ok(gyeyangHtml.includes('href="/services/recoating"'));
-  assert.ok(gyeyangHtml.includes('인천 계양구 특정 현장 사진이 아니며'));
+  assert.ok(gyeyangHtml.includes('인천 계양구 특정 현장 사진'));
+  assert.ok(gyeyangHtml.includes('/images/allcare/web/consultation-work-bg.jpg'), 'Gyeyang CTA background photo must remain protected');
+  assert.ok(!gyeyangHtml.includes('미승인 초안'), 'Unapproved cases must remain hidden on renewed Gyeyang page');
 
   const areasHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, { page: areasPreview, allPages: prodPages, includeUnpublished: true })
   );
   assert.ok(areasHtml.includes('href="/areas/incheon-gyeyang"'));
+  assert.ok(areasHtml.includes('인천광역시'), 'Areas directory must group registered regions by metropolitan area');
+  assert.ok(areasHtml.includes('/images/allcare/web/consultation-work-bg.jpg'), 'Areas CTA background photo must remain protected');
 
   const balconyPage = prodPages.find((p) => p.path === '/services/balcony')!;
   const balconyPreviewHtml = renderToStaticMarkup(

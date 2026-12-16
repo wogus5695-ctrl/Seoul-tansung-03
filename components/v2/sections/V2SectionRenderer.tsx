@@ -208,6 +208,11 @@ export function V2SectionRenderer({
                           className="w-full h-full object-cover object-center"
                         />
                       </div>
+                      {section.imageCaption && (
+                        <p className="mt-2.5 text-xs text-[#787268] leading-relaxed text-left">
+                          {section.imageCaption}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </section>
@@ -1079,6 +1084,114 @@ export function V2SectionRenderer({
                 (p.pageType === 'AREA' || p.pageType === 'SERVICE_AREA') &&
                 isPageAccessible(p, includeUnpublished)
             );
+
+            if (section.variant === 'directory') {
+              const GROUP_ORDER = ['서울특별시', '경기도', '인천광역시', '기타 확인된 지역'];
+              const grouped = new Map<string, PageDocument[]>();
+
+              for (const ap of areaPages) {
+                const reg = ap.regionId
+                  ? regions.find((r) => r.regionId === ap.regionId)
+                  : undefined;
+                const parentReg = reg?.parentRegionId
+                  ? regions.find((r) => r.regionId === reg.parentRegionId)
+                  : undefined;
+                const groupLabel = parentReg?.fullName || (reg?.level === 'SIDO' ? reg.fullName : '기타 확인된 지역');
+                const bucket = grouped.get(groupLabel) ?? [];
+                bucket.push(ap);
+                grouped.set(groupLabel, bucket);
+              }
+
+              const orderedGroups = Array.from(grouped.entries()).sort(([a], [b]) => {
+                const idxA = GROUP_ORDER.indexOf(a);
+                const idxB = GROUP_ORDER.indexOf(b);
+                return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+              });
+
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className="w-full py-14 sm:py-20 bg-white border-b border-[#E2DBD0]"
+                >
+                  <div className="v2-container max-w-[1240px] space-y-8 text-left">
+                    <div className="max-w-2xl space-y-2.5">
+                      <h2
+                        id={`${section.id}-heading`}
+                        className="text-[28px] sm:text-[38px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep"
+                      >
+                        {section.heading}
+                      </h2>
+                      {section.subtitle && (
+                        <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed break-keep">
+                          {section.subtitle}
+                        </p>
+                      )}
+                    </div>
+
+                    {orderedGroups.length > 0 ? (
+                      <div className="space-y-6">
+                        {orderedGroups.map(([groupName, groupPages]) => (
+                          <div
+                            key={groupName}
+                            className="rounded-2xl border border-[#E2DBD0] bg-[#F6F4EF] p-6 sm:p-8 space-y-5"
+                          >
+                            <div className="flex items-center justify-between gap-3 border-b border-[#E2DBD0] pb-3.5">
+                              <h3 className="text-base sm:text-lg font-bold text-[#1F241E]">
+                                {groupName}
+                              </h3>
+                              <span className="text-xs font-semibold text-[#5A6550]">
+                                등록 지역 {groupPages.length}곳
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                              {groupPages.map((ap) => (
+                                <Link
+                                  key={ap.pageId}
+                                  href={ap.path}
+                                  className="group flex flex-col justify-between gap-4 rounded-xl border border-[#E2DBD0] bg-white p-5 sm:p-6 hover:border-[#3F4A38] hover:shadow-sm transition-all"
+                                >
+                                  <div className="space-y-2">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#F6F4EF] text-xs font-semibold text-[#3F4A38]">
+                                        {ap.primaryKeyword}
+                                      </span>
+                                      <span
+                                        aria-hidden="true"
+                                        className="text-sm font-semibold text-[#5A6550] group-hover:translate-x-0.5 transition-transform"
+                                      >
+                                        →
+                                      </span>
+                                    </div>
+                                    <p className="text-lg sm:text-xl font-bold text-[#1F241E] group-hover:text-[#3F4A38] leading-snug break-keep">
+                                      {ap.h1}
+                                    </p>
+                                    <p className="text-sm text-[#57524A] leading-relaxed line-clamp-2">
+                                      {ap.seo.description}
+                                    </p>
+                                  </div>
+                                  <span className="text-xs font-semibold text-[#3F4A38] pt-2 border-t border-[#F0ECE3]">
+                                    지역 시공 안내 보기 →
+                                  </span>
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
+
+                    {section.coverageNote && (
+                      <p className="text-xs sm:text-[13px] text-[#787268] leading-relaxed">
+                        ※ {section.coverageNote}
+                      </p>
+                    )}
+                  </div>
+                </section>
+              );
+            }
 
             return (
               <section

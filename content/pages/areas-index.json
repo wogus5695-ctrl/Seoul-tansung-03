@@ -10,27 +10,28 @@
     "description": "올케어 탄성코트의 등록된 지역별 시공 안내 문서를 확인하고 베란다·세탁실 탄성코트 상담을 받아보세요.",
     "ogImageId": "og-default"
   },
-  "h1": "탄성코트 시공지역 안내",
+  "h1": "올케어 탄성코트 시공지역",
   "sections": [
     {
       "id": "areas-hero",
       "type": "hero",
-      "eyebrow": "SERVICE AREAS",
-      "subtitle": "실제 상담 및 시공 안내가 준비된 지역별 탄성코트 문서를 순차적으로 등록해 운영합니다. 아래 등록된 지역에서 시공 범위와 상담 준비 사항을 바로 확인하실 수 있습니다.",
+      "eyebrow": "올케어 탄성코트 시공지역",
+      "subtitle": "지역별 탄성코트 시공 안내와 필요한 작업 범위를 확인해 보세요.",
       "showCta": false
     },
     {
       "id": "areas-list",
       "type": "region_links",
-      "eyebrow": "REGISTERED REGIONS",
-      "heading": "등록된 지역별 탄성코트 안내",
-      "subtitle": "아래 지역을 선택하면 해당 지역의 시공 공간 안내, 벽면 상태 판단 기준, 관련 서비스 및 상담 정보를 확인하실 수 있습니다.",
-      "coverageNote": "현재 공개 승인된 지역 안내 문서를 순차적으로 준비 중입니다. 지역별 방문 가능 여부는 전화 또는 카카오톡으로 문의해 주세요."
+      "variant": "directory",
+      "heading": "등록된 지역별 시공 안내",
+      "subtitle": "현재 열람 가능한 지역별 탄성코트 안내 문서를 광역 행정구역 기준으로 정리했습니다. 각 지역 페이지에서 공간별 시공 범위와 벽면 상태 판단 기준을 확인하실 수 있습니다.",
+      "coverageNote": "지역 안내 문서의 등록 여부와 실제 현장 방문 시공 가능 여부는 별도로 확인하며, 신규 지역 문서는 준비되는 대로 순차 등록됩니다. 우리 지역 방문 가능 여부는 전화 또는 카카오톡으로 문의해 주세요."
     },
     {
       "id": "areas-services",
       "type": "service_cards",
-      "heading": "올케어 주요 시공서비스",
+      "variant": "portfolio",
+      "heading": "주요 시공서비스",
       "subtitle": "지역과 관계없이 베란다 신규 탄성코트와 기존 탄성층 재시공의 기준을 먼저 확인하실 수 있습니다.",
       "serviceIds": ["balcony", "recoating"]
     },

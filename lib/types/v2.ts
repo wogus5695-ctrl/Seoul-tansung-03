@@ -147,6 +147,7 @@ export interface HeroSectionData {
   readonly subtitle: string;
   readonly imageId?: string | null;
   readonly imageAlt?: string;
+  readonly imageCaption?: string;
   readonly showCta?: boolean;
   readonly primaryCtaLabel?: string;
   readonly secondaryLinkLabel?: string;
@@ -276,6 +277,7 @@ export interface ComparisonSectionData {
 export interface RegionLinksSectionData {
   readonly id: string;
   readonly type: 'region_links';
+  readonly variant?: 'standard' | 'directory';
   readonly eyebrow?: string;
   readonly heading: string;
   readonly subtitle?: string;
