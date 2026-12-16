@@ -31,7 +31,7 @@ export function PageShell({ page, allPages }: PageShellProps) {
       />
 
       {/* Preview Banner (Never rendered on PUBLIC production pages) */}
-      {page.governance.visibility !== 'PUBLIC' && (
+      {page.governance.visibility !== 'PUBLIC' && page.pageType !== 'HOME' && (
         <div className="w-full bg-[#EFE8DC] border-b border-[#D6C7AF] px-4 py-2 text-center text-xs text-[#3E443B]">
           {isVercelPreviewEnabled() ? (
             <>

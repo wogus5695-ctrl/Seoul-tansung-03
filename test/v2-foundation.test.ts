@@ -106,8 +106,8 @@ runTest('06. Unregistered URL and PRIVATE Home return null in production mode (t
   assert.ok(previewHome, 'PRIVATE home.json must be accessible in local preview mode');
 });
 
-// Check 16b: New V2 Main Page modules (comparison, before_after, process, region_links, faq) render in SSR HTML
-runTest('16b. Main Page modules (comparison, before_after, process, region_links, faq) render in SSR HTML and hide empty cases in prod', () => {
+// Check 16b: Renewed V2 Main Page modules (Full-width Hero, Portfolio Service Cards, Showcase Before/After, Bento Grid, Split FAQ, hidden unapproved cases)
+runTest('16b. Renewed Main Page modules render in SSR HTML and strictly hide unapproved cases', () => {
   const home = prodPages.find((p) => p.path === '/')!;
   const previewHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, {
@@ -116,12 +116,11 @@ runTest('16b. Main Page modules (comparison, before_after, process, region_links
       includeUnpublished: true,
     })
   );
-  assert.ok(previewHtml.includes('베란다 벽면의 상태부터 확인하는 탄성코트 시공'));
-  assert.ok(previewHtml.includes('BEFORE · 시공 전 벽면 상태'));
-  assert.ok(previewHtml.includes('STEP 01'));
-  assert.ok(previewHtml.includes('<details'));
-  assert.ok(previewHtml.includes('href="/cases/case-0001"'), 'Preview home must link to draft case-0001');
-  assert.ok(previewHtml.includes('미승인 초안'), 'Preview home must label unapproved draft cases');
+  assert.ok(previewHtml.includes('공간의 변화는'), 'Full-width Hero H1 must render in SSR HTML');
+  assert.ok(previewHtml.includes('사진으로 확인하는 공간의 변화'), 'Before/After Showcase must render in SSR HTML');
+  assert.ok(previewHtml.includes('완성도는 바탕면에서 시작됩니다.'), 'Bento Grid must render in SSR HTML');
+  assert.ok(previewHtml.includes('<details'), 'Split FAQ accordion must render in SSR HTML');
+  assert.ok(!previewHtml.includes('href="/cases/case-0001"'), 'Unapproved cases must be hidden on renewed Home');
 
   const prodHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, {

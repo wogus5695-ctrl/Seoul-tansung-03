@@ -221,6 +221,11 @@ export function validateV2Site(input: ValidatorInput): ValidationReport {
           if (item.imageId) referencedImageIds.add(item.imageId);
         }
       }
+      if (sec.type === 'bento_grid') {
+        for (const item of sec.items) {
+          if (item.imageId) referencedImageIds.add(item.imageId);
+        }
+      }
     }
     for (const iid of referencedImageIds) {
       const asset = mediaMap.get(iid);

@@ -7,6 +7,7 @@ import { loadAllPages, isLocalPreviewEnabled } from '../../../lib/content/page-r
 import { getHeaderNavLinks } from '../../../lib/routing/link-engine';
 import { V2CtaButtons } from './V2CtaButtons';
 import { V2MobileMenu } from './V2MobileMenu';
+import { V2HeaderChrome } from './V2HeaderChrome';
 
 export function V2Header() {
   const isPreview = isLocalPreviewEnabled();
@@ -15,7 +16,7 @@ export function V2Header() {
   const logo = getApprovedMediaAsset(SITE_CONFIG_V2.brandLogoImageId, MEDIA_REGISTRY);
 
   return (
-    <header className="w-full bg-white/95 backdrop-blur-sm border-b border-[#E2DBD0] sticky top-0 z-40">
+    <V2HeaderChrome>
       <div className="v2-container h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center shrink-0" aria-label={`${SITE_CONFIG_V2.brandName} 홈`}>
           {logo ? (
@@ -85,6 +86,6 @@ export function V2Header() {
           />
         </div>
       </div>
-    </header>
+    </V2HeaderChrome>
   );
 }

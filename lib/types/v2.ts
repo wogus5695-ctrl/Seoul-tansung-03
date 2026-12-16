@@ -141,12 +141,14 @@ export interface CaseRecord {
 export interface HeroSectionData {
   readonly id: string;
   readonly type: 'hero';
+  readonly variant?: 'split' | 'fullwidth';
   readonly eyebrow?: string;
   readonly heading?: string; // Falls back to page.h1 if omitted
   readonly subtitle: string;
   readonly imageId?: string | null;
   readonly imageAlt?: string;
   readonly showCta?: boolean;
+  readonly primaryCtaLabel?: string;
   readonly secondaryLinkLabel?: string;
   readonly secondaryLinkHref?: string;
 }
@@ -172,6 +174,7 @@ export interface ImageTextSectionData {
 export interface ServiceCardsSectionData {
   readonly id: string;
   readonly type: 'service_cards';
+  readonly variant?: 'standard' | 'portfolio';
   readonly heading: string;
   readonly subtitle?: string;
   readonly serviceIds?: readonly string[]; // If omitted, uses published service pages
@@ -184,11 +187,13 @@ export interface CaseCardsSectionData {
   readonly subtitle?: string;
   readonly caseIds?: readonly string[]; // Explicit case IDs; if omitted, resolves by page's regionId/serviceIds
   readonly allowAdjacentRegionFallback?: boolean;
+  readonly hideWhenUnapproved?: boolean;
 }
 
 export interface CtaSectionData {
   readonly id: string;
   readonly type: 'cta';
+  readonly variant?: 'standard' | 'portfolio';
   readonly heading: string;
   readonly description: string;
   readonly emphasizePhone?: boolean;
@@ -202,6 +207,7 @@ export interface FaqItemData {
 export interface FaqSectionData {
   readonly id: string;
   readonly type: 'faq';
+  readonly variant?: 'standard' | 'split';
   readonly eyebrow?: string;
   readonly heading: string;
   readonly subtitle?: string;
@@ -213,6 +219,7 @@ export interface BeforeAfterPairData {
   readonly label: string;
   readonly spaceTitle: string;
   readonly summary: string;
+  readonly comparisonMode?: 'slider' | 'side_by_side';
   readonly beforeImageId: string;
   readonly beforeAlt?: string;
   readonly afterImageId: string;
@@ -222,6 +229,7 @@ export interface BeforeAfterPairData {
 export interface BeforeAfterSectionData {
   readonly id: string;
   readonly type: 'before_after';
+  readonly variant?: 'standard' | 'showcase';
   readonly eyebrow?: string;
   readonly heading: string;
   readonly subtitle?: string;
@@ -297,6 +305,27 @@ export interface GallerySectionData {
   readonly pendingNotice?: string;
 }
 
+export interface BentoGridItemData {
+  readonly id: string;
+  readonly kind: 'photo' | 'dark' | 'stone' | 'olive';
+  readonly span: 'wide' | 'medium' | 'narrow';
+  readonly label?: string;
+  readonly title: string;
+  readonly description: string;
+  readonly imageId?: string;
+  readonly imageAlt?: string;
+  readonly links?: readonly { readonly label: string; readonly href: string }[];
+}
+
+export interface BentoGridSectionData {
+  readonly id: string;
+  readonly type: 'bento_grid';
+  readonly heading: string;
+  readonly subtitle?: string;
+  readonly items: readonly BentoGridItemData[];
+  readonly cautionNote?: string;
+}
+
 export type ContentSection =
   | HeroSectionData
   | RichTextSectionData
@@ -310,7 +339,8 @@ export type ContentSection =
   | ComparisonSectionData
   | RegionLinksSectionData
   | CaseSummarySectionData
-  | GallerySectionData;
+  | GallerySectionData
+  | BentoGridSectionData;
 
 // ============================================================================
 // Page Content Data Contract (Section 10)
