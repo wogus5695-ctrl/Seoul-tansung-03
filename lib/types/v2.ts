@@ -168,7 +168,7 @@ export interface CaseRecord {
 export interface HeroSectionData {
   readonly id: string;
   readonly type: 'hero';
-  readonly variant?: 'split' | 'fullwidth' | 'service_portfolio';
+  readonly variant?: 'split' | 'fullwidth' | 'service_portfolio' | 'regional_centered';
   readonly eyebrow?: string;
   readonly heading?: string; // Falls back to page.h1 if omitted
   readonly subtitle: string;
@@ -368,8 +368,20 @@ export interface BentoGridSectionData {
   readonly cautionNote?: string;
 }
 
+export interface RegionalIntroSectionData {
+  readonly id: string;
+  readonly type: 'regional_intro';
+  readonly eyebrow?: string;
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+  readonly sourceNote?: string;
+  readonly consultCardTitle: string;
+  readonly consultCardItems: readonly string[];
+}
+
 export type ContentSection =
   | HeroSectionData
+  | RegionalIntroSectionData
   | RichTextSectionData
   | ImageTextSectionData
   | ServiceCardsSectionData

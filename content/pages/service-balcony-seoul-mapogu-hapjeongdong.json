@@ -27,22 +27,36 @@
     "description": "서울 마포구 합정동 아파트 베란다·세탁실·다용도실 탄성코트 시공 안내. 공간별 마감, 창호·가전 보양, 바탕면 준비와 견적 기준을 확인해 보세요.",
     "ogImageId": "hero-01"
   },
-  "h1": "마포구 합정동 베란다 탄성코트",
+  "h1": "서울 마포구 합정동 베란다 탄성코트 올케어",
   "sections": [
     {
       "id": "seoul-mapogu-hapjeongdong-balcony-hero",
       "type": "hero",
-      "variant": "service_portfolio",
-      "eyebrow": "서울 마포구 합정동 · 베란다 탄성코트",
-      "heading": "마포구 합정동 베란다 탄성코트\n공간에 맞춘 깔끔한 벽면 마감",
-      "subtitle": "서울 마포구 합정동 주거 공간의 앞·뒤 베란다, 세탁실, 다용도실 마감 시공을 안내합니다. 입주 전 공실부터 기존 수성페인트 노후 벽면까지 보양과 바탕면 정리 기준을 확인해 보세요.",
-      "imageId": "hero-01",
-      "imageAlt": "탄성코트 시공이 완료된 일반 주거공간 베란다 벽면 참고 사진",
-      "imageCaption": "※ 일반 주거공간 베란다 시공 완료 참고 사진 (마포구 합정동 특정 현장 사진 아님)",
+      "variant": "regional_centered",
+      "eyebrow": "서울 마포구 합정동 · BALCONY COATING",
+      "heading": "서울 마포구 합정동 베란다 탄성코트 올케어",
+      "subtitle": "베란다 · 세탁실 · 다용도실 · 벽면 마감",
       "showCta": true,
-      "primaryCtaLabel": "카카오톡 사진 상담",
-      "secondaryLinkLabel": "공간별 시공 안내",
-      "secondaryLinkHref": "#seoul-mapogu-hapjeongdong-balcony-spaces"
+      "primaryCtaLabel": "카카오톡 사진 상담"
+    },
+    {
+      "id": "seoul-mapogu-hapjeongdong-b-regional-intro",
+      "type": "regional_intro",
+      "eyebrow": "마포구 합정동 베란다 탄성코트",
+      "heading": "마포구 합정동 베란다 탄성코트, 공간에 맞춰 시공합니다.",
+      "paragraphs": [
+        "서울특별시 마포구 합정동 지역은 2026년 11월 행정안전부 주민등록 기준 8,843세대(15,377명) 규모로, 마포구 내 주요 주거 생활권 중 하나입니다.",
+        "마포구 합정동 베란다 탄성코트는 입주 전 공실 베란다 마감부터 거주 중 세대의 노후 수성페인트 정리까지 공간별 조건에 맞춰 준비합니다. 창틀·바닥 타일·세탁기 주변 보양과 바탕면 균열 보수 여부를 먼저 점검한 뒤 도포합니다.",
+        "시공할 공간 개수와 가전 배치 사진을 보내주시면 마포구 합정동 방문 가능 일정과 필요한 보양·밑작업 범위를 안내해 드립니다."
+      ],
+      "sourceNote": "지역 행정구역 및 인구·세대수 기준: 행정안전부 공식 공개자료 (2026-11 기준). 실제 방문 시공 가능 여부 및 일정은 상담 시 확인합니다.",
+      "consultCardTitle": "마포구 합정동 베란다 탄성코트 상담 안내",
+      "consultCardItems": [
+        "베란다·세탁실 벽면 사진 상담",
+        "입주 전 공실·거주 중 보양 범위 확인",
+        "기존 수성페인트 상태 및 바탕면 정리 안내",
+        "방문 가능 여부와 일정 협의"
+      ]
     },
     {
       "id": "seoul-mapogu-hapjeongdong-balcony-spaces",

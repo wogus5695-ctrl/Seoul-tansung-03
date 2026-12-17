@@ -57,6 +57,58 @@ export function V2SectionRenderer({
         const section = resolveSharedSection(rawSection);
         switch (section.type) {
           case 'hero': {
+            if (section.variant === 'regional_centered') {
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className="w-full py-14 sm:py-20 lg:py-24 bg-gradient-to-br from-[#283024] via-[#343F2F] to-[#232B20] text-white border-b border-[#3F4A38]"
+                >
+                  <div className="v2-container max-w-[960px] text-center space-y-5 sm:space-y-6">
+                    {section.eyebrow && (
+                      <p className="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-white/10 border border-white/20 text-xs sm:text-[13px] font-semibold text-[#DCE6D3] tracking-wide">
+                        {section.eyebrow}
+                      </p>
+                    )}
+                    <h1
+                      id={`${section.id}-heading`}
+                      className="text-[30px] sm:text-[42px] lg:text-[48px] font-bold text-white tracking-tight leading-[1.2] break-keep"
+                    >
+                      {section.heading || page.h1}
+                    </h1>
+                    <p className="text-[15px] sm:text-[18px] text-[#E2DBD0] leading-[1.65] max-w-2xl mx-auto break-keep">
+                      {section.subtitle}
+                    </p>
+                    {section.showCta !== false && (
+                      <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                        {SITE_CONFIG_V2.phone && (
+                          <a
+                            href={SITE_CONFIG_V2.phoneHref || `tel:${SITE_CONFIG_V2.phone}`}
+                            {...buildCtaDataAttributes(measurementCtx, 'phone', `hero:${section.id}`)}
+                            className="inline-flex items-center justify-center rounded-full bg-white text-[#1F241E] font-bold px-6 py-3.5 text-sm sm:text-[15px] hover:bg-[#F6F4EF] transition-colors shadow-sm"
+                          >
+                            전화 상담 ({SITE_CONFIG_V2.phone})
+                          </a>
+                        )}
+                        {SITE_CONFIG_V2.kakaoConsultUrl && (
+                          <a
+                            href={SITE_CONFIG_V2.kakaoConsultUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            {...buildCtaDataAttributes(measurementCtx, 'kakao', `hero:${section.id}`)}
+                            className="inline-flex items-center justify-center rounded-full bg-white/10 border border-white/35 text-white font-semibold px-6 py-3.5 text-sm sm:text-[15px] hover:bg-white/20 transition-colors"
+                          >
+                            {section.primaryCtaLabel || '카카오톡 사진 상담'}
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              );
+            }
+
             const heroImg = getApprovedMediaAsset(section.imageId, media);
             const hasImageSlot = Boolean(section.imageId);
             if (section.variant === 'fullwidth' && heroImg) {
@@ -844,6 +896,84 @@ export function V2SectionRenderer({
             );
           }
 
+          case 'regional_intro': {
+            return (
+              <section
+                id={section.id}
+                key={section.id}
+                aria-labelledby={`${section.id}-heading`}
+                className="w-full py-14 sm:py-20 bg-white border-b border-[#E2DBD0]"
+              >
+                <div className="v2-container max-w-[1240px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start text-left">
+                  <div className="lg:col-span-7 space-y-5">
+                    {section.eyebrow && (
+                      <p className="text-xs sm:text-[13px] font-semibold tracking-wide text-[#5A6550]">
+                        {section.eyebrow}
+                      </p>
+                    )}
+                    <h2
+                      id={`${section.id}-heading`}
+                      className="text-[26px] sm:text-[34px] font-bold tracking-tight leading-[1.24] text-[#1F241E] break-keep"
+                    >
+                      {section.heading}
+                    </h2>
+                    <div className="space-y-4 text-[15px] sm:text-[17px] text-[#46423B] leading-[1.78] break-keep">
+                      {section.paragraphs.map((p, idx) => (
+                        <p key={idx}>{p}</p>
+                      ))}
+                    </div>
+                    {section.sourceNote && (
+                      <p className="pt-1 text-xs text-[#787268] leading-relaxed">
+                        ※ {section.sourceNote}
+                      </p>
+                    )}
+                  </div>
+
+                  <aside className="lg:col-span-5 rounded-2xl border border-[#E2DBD0] bg-[#F6F4EF] p-6 sm:p-8 space-y-5">
+                    <div className="space-y-1.5 border-b border-[#E2DBD0] pb-4">
+                      <p className="text-xs font-semibold text-[#5A6550]">상담 안내</p>
+                      <h3 className="text-lg sm:text-xl font-bold text-[#1F241E] leading-snug break-keep">
+                        {section.consultCardTitle}
+                      </h3>
+                    </div>
+
+                    <ul className="space-y-3 text-sm sm:text-[15px] text-[#3E3A33]">
+                      {section.consultCardItems.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
+                          <span aria-hidden="true" className="text-[#3F4A38] font-bold mt-0.5 shrink-0">✓</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="pt-2 flex flex-col gap-2.5">
+                      {SITE_CONFIG_V2.phone && (
+                        <a
+                          href={SITE_CONFIG_V2.phoneHref || `tel:${SITE_CONFIG_V2.phone}`}
+                          {...buildCtaDataAttributes(measurementCtx, 'phone', `regional_intro:${section.id}`)}
+                          className="w-full inline-flex items-center justify-center rounded-full bg-[#283024] text-white font-bold px-5 py-3 text-sm hover:bg-[#3F4A38] transition-colors"
+                        >
+                          전화 상담 ({SITE_CONFIG_V2.phone})
+                        </a>
+                      )}
+                      {SITE_CONFIG_V2.kakaoConsultUrl && (
+                        <a
+                          href={SITE_CONFIG_V2.kakaoConsultUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          {...buildCtaDataAttributes(measurementCtx, 'kakao', `regional_intro:${section.id}`)}
+                          className="w-full inline-flex items-center justify-center rounded-full border border-[#CFC7B8] bg-white text-[#1F241E] font-semibold px-5 py-3 text-sm hover:border-[#3F4A38] transition-colors"
+                        >
+                          카카오톡 사진 상담
+                        </a>
+                      )}
+                    </div>
+                  </aside>
+                </div>
+              </section>
+            );
+          }
+
           case 'rich_text': {
             if (section.variant === 'criteria_grid') {
               return (
@@ -1139,12 +1269,35 @@ export function V2SectionRenderer({
               );
             }
 
-            // Keep top-level directory & service-page region links focused on SIGUGUN representative AREA pages
-            // so hundreds of sub-dongs never dump flatly onto /areas or /services/balcony (Section 19).
+            // Keep top-level directory & service-page region links focused on SIGUGUN representative pages
+            // so hundreds of sub-dongs never dump flatly onto /areas or /services/* (Section 13 & 19).
+            const isCommonServicePage = page.pageType === 'SERVICE' && Boolean(page.serviceIds?.[0]);
+            const targetServiceSlug = isCommonServicePage ? page.serviceIds?.[0] : undefined;
+
             const areaPages = allPages.filter((p) => {
-              if (p.pageType !== 'AREA' || !isPageAccessible(p, includeUnpublished)) return false;
+              if (!isPageAccessible(p, includeUnpublished)) return false;
               const reg = p.regionId ? regions.find((r) => r.regionId === p.regionId) : undefined;
-              return !reg || reg.level !== 'DONG';
+              if (reg && reg.level === 'DONG') return false;
+
+              if (section.variant !== 'directory' && targetServiceSlug) {
+                if (p.pageType === 'SERVICE_AREA' && p.serviceIds?.[0] === targetServiceSlug) {
+                  return true;
+                }
+                if (p.pageType === 'AREA' && p.regionId) {
+                  // Fallback to AREA page if no dedicated SERVICE_AREA exists for this region+service (e.g. incheon-gyeyang)
+                  const hasDedicatedSvcArea = allPages.some(
+                    (sp) =>
+                      sp.pageType === 'SERVICE_AREA' &&
+                      sp.regionId === p.regionId &&
+                      sp.serviceIds?.[0] === targetServiceSlug &&
+                      isPageAccessible(sp, includeUnpublished)
+                  );
+                  return !hasDedicatedSvcArea;
+                }
+                return false;
+              }
+
+              return p.pageType === 'AREA';
             });
 
             if (section.variant === 'directory') {
@@ -1209,36 +1362,104 @@ export function V2SectionRenderer({
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                              {groupPages.map((ap) => (
-                                <Link
-                                  key={ap.pageId}
-                                  href={ap.path}
-                                  className="group flex flex-col justify-between gap-4 rounded-xl border border-[#E2DBD0] bg-white p-5 sm:p-6 hover:border-[#3F4A38] hover:shadow-sm transition-all"
-                                >
-                                  <div className="space-y-2">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#F6F4EF] text-xs font-semibold text-[#3F4A38]">
-                                        {ap.primaryKeyword}
-                                      </span>
-                                      <span
-                                        aria-hidden="true"
-                                        className="text-sm font-semibold text-[#5A6550] group-hover:translate-x-0.5 transition-transform"
+                              {groupPages.map((ap) => {
+                                const rid = ap.regionId;
+                                const balconyPage = rid
+                                  ? allPages.find(
+                                      (p) =>
+                                        p.pageType === 'SERVICE_AREA' &&
+                                        p.regionId === rid &&
+                                        p.serviceIds?.[0] === 'balcony' &&
+                                        isPageAccessible(p, includeUnpublished)
+                                    )
+                                  : undefined;
+                                const recoatingPage = rid
+                                  ? allPages.find(
+                                      (p) =>
+                                        p.pageType === 'SERVICE_AREA' &&
+                                        p.regionId === rid &&
+                                        p.serviceIds?.[0] === 'recoating' &&
+                                        isPageAccessible(p, includeUnpublished)
+                                    )
+                                  : undefined;
+                                const childDongCount = rid
+                                  ? allPages.filter((p) => {
+                                      if (p.pageType !== 'AREA' || !p.regionId || !isPageAccessible(p, includeUnpublished)) return false;
+                                      const cReg = regions.find((r) => r.regionId === p.regionId);
+                                      return cReg?.parentRegionId === rid;
+                                    }).length
+                                  : 0;
+                                const regionMeta = rid ? regions.find((r) => r.regionId === rid) : undefined;
+                                const districtHeading = regionMeta
+                                  ? `${regionMeta.sido} ${regionMeta.name}`
+                                  : ap.navigation?.cardLabel || ap.h1;
+
+                                return (
+                                  <article
+                                    key={ap.pageId}
+                                    className="flex flex-col justify-between gap-4 rounded-xl border border-[#E2DBD0] bg-white p-5 sm:p-6 hover:border-[#3F4A38] hover:shadow-sm transition-all"
+                                  >
+                                    <div className="space-y-3">
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#F6F4EF] text-xs font-semibold text-[#3F4A38]">
+                                          {ap.primaryKeyword}
+                                        </span>
+                                        {childDongCount > 0 && (
+                                          <span className="text-[11px] font-medium text-[#787268]">
+                                            하위 동 {childDongCount}곳
+                                          </span>
+                                        )}
+                                      </div>
+
+                                      <h4 className="text-lg sm:text-xl font-bold text-[#1F241E] leading-snug break-keep">
+                                        <Link href={ap.path} className="hover:text-[#3F4A38] transition-colors">
+                                          {districtHeading}
+                                        </Link>
+                                      </h4>
+
+                                      <nav
+                                        aria-label={`${districtHeading} 시공 작업명 탐색`}
+                                        className="flex flex-col gap-1.5 pt-1"
                                       >
-                                        →
-                                      </span>
+                                        <Link
+                                          href={ap.path}
+                                          className="flex items-center justify-between rounded-lg bg-[#F6F4EF] px-3 py-2 text-sm font-semibold text-[#1F241E] hover:bg-[#E9EFE5] hover:text-[#283024] transition-colors"
+                                        >
+                                          <span>탄성코트</span>
+                                          <span aria-hidden="true" className="text-[#5A6550]">→</span>
+                                        </Link>
+                                        {balconyPage && (
+                                          <Link
+                                            href={balconyPage.path}
+                                            className="flex items-center justify-between rounded-lg bg-[#F6F4EF] px-3 py-2 text-sm font-semibold text-[#1F241E] hover:bg-[#E9EFE5] hover:text-[#283024] transition-colors"
+                                          >
+                                            <span>베란다 탄성코트</span>
+                                            <span aria-hidden="true" className="text-[#5A6550]">→</span>
+                                          </Link>
+                                        )}
+                                        {recoatingPage && (
+                                          <Link
+                                            href={recoatingPage.path}
+                                            className="flex items-center justify-between rounded-lg bg-[#F6F4EF] px-3 py-2 text-sm font-semibold text-[#1F241E] hover:bg-[#E9EFE5] hover:text-[#283024] transition-colors"
+                                          >
+                                            <span>탄성코트 재시공</span>
+                                            <span aria-hidden="true" className="text-[#5A6550]">→</span>
+                                          </Link>
+                                        )}
+                                      </nav>
                                     </div>
-                                    <p className="text-lg sm:text-xl font-bold text-[#1F241E] group-hover:text-[#3F4A38] leading-snug break-keep">
-                                      {ap.h1}
-                                    </p>
-                                    <p className="text-sm text-[#57524A] leading-relaxed line-clamp-2">
-                                      {ap.seo.description}
-                                    </p>
-                                  </div>
-                                  <span className="text-xs font-semibold text-[#3F4A38] pt-2 border-t border-[#F0ECE3]">
-                                    지역 시공 안내 보기 →
-                                  </span>
-                                </Link>
-                              ))}
+
+                                    {childDongCount > 0 && (
+                                      <Link
+                                        href={`${ap.path}#${rid}-related-regions`}
+                                        className="text-xs font-semibold text-[#3F4A38] pt-2.5 border-t border-[#F0ECE3] hover:underline"
+                                      >
+                                        하위 지역 {childDongCount}곳 보기 →
+                                      </Link>
+                                    )}
+                                  </article>
+                                );
+                              })}
                             </div>
                           </div>
                         ))}

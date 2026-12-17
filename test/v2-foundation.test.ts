@@ -775,6 +775,63 @@ runTest('24. Batch 01 Regional Service Page Production QA (243 Pages: 8 Seoul Di
   assert.equal(report.errors.length, 0);
 });
 
+runTest('25. Regional Landing Enhancement QA (STEP 08-04-07-E3-B3: Centered Hero, Regional Intro, /areas 3-Link Hub, Service Links, CTA & 255-Doc Guard)', () => {
+  // 7. Strictly 255 total pages (0 new regional pages created)
+  assert.equal(prodPages.length, 255, 'Total page count must remain strictly 255');
+
+  // 1. Existing Home & Service Heroes unaffected
+  const homePage = prodPages.find((p) => p.path === '/')!;
+  const balconySvcPage = prodPages.find((p) => p.path === '/services/balcony')!;
+  const recoatingSvcPage = prodPages.find((p) => p.path === '/services/recoating')!;
+  const homeHero = homePage.sections.find((s) => s.type === 'hero');
+  const balconyHero = balconySvcPage.sections.find((s) => s.type === 'hero');
+  assert.equal(homeHero?.type === 'hero' ? homeHero.variant : null, 'fullwidth');
+  assert.equal(balconyHero?.type === 'hero' ? balconyHero.variant : null, 'service_portfolio');
+
+  // 2. Regional centered Hero + regional_intro + consultation info card + protected bottom CTA in initial SSR HTML
+  const gsA = prodPages.find((p) => p.path === '/areas/seoul-gangseogu')!;
+  const gsB = prodPages.find((p) => p.path === '/services/balcony/seoul-gangseogu')!;
+  const gsC = prodPages.find((p) => p.path === '/services/recoating/seoul-gangseogu')!;
+  for (const p of [gsA, gsB, gsC]) {
+    const html = renderToStaticMarkup(
+      React.createElement(V2SectionRenderer, { page: p, allPages: prodPages, includeUnpublished: true })
+    );
+    assert.ok(html.includes(p.h1), `Missing H1 on ${p.path}`);
+    assert.ok(html.includes('상담 안내'), `Missing regional_intro consultation card on ${p.path}`);
+    assert.ok(html.includes('/images/allcare/web/consultation-work-bg.jpg'), `Missing protected bottom CTA bg on ${p.path}`);
+    assert.ok(html.includes('010-8492-6900') && html.includes('https://pf.kakao.com/_UjxcFX'));
+  }
+
+  // 3 & 4. /areas hub shows 3 work-type links for Gangseo-gu and omits non-existent Gyeyang balcony/recoating links
+  const areasHub = prodPages.find((p) => p.path === '/areas')!;
+  const areasHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: areasHub, allPages: prodPages, includeUnpublished: true })
+  );
+  assert.ok(areasHtml.includes('href="/areas/seoul-gangseogu"'));
+  assert.ok(areasHtml.includes('href="/services/balcony/seoul-gangseogu"'));
+  assert.ok(areasHtml.includes('href="/services/recoating/seoul-gangseogu"'));
+  assert.ok(areasHtml.includes('href="/areas/incheon-gyeyang"'));
+  assert.ok(!areasHtml.includes('href="/services/balcony/incheon-gyeyang"'), 'Non-existent Gyeyang balcony link must NOT render');
+  assert.ok(!areasHtml.includes('href="/services/recoating/incheon-gyeyang"'), 'Non-existent Gyeyang recoating link must NOT render');
+
+  // Common service pages link to same-service regional pages in preview, and 0 in production
+  const balconySvcHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: balconySvcPage, allPages: prodPages, includeUnpublished: true })
+  );
+  const recoatingSvcHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: recoatingSvcPage, allPages: prodPages, includeUnpublished: true })
+  );
+  assert.ok(balconySvcHtml.includes('href="/services/balcony/seoul-gangseogu"'));
+  assert.ok(recoatingSvcHtml.includes('href="/services/recoating/seoul-gangseogu"'));
+
+  // 5. Production mode hides all unapproved regional links & keeps Sitemap empty
+  const areasProdHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: areasHub, allPages: prodPages, includeUnpublished: false })
+  );
+  assert.ok(!areasProdHtml.includes('href="/areas/seoul-gangseogu"'));
+  assert.ok(!generateSitemapXml(prodPages).includes('<url>'));
+});
+
 // ============================================================================
 // SECTION 23: VERIFICATIONS A, B, C, D (ISOLATED TEMP DIR — ZERO PROD MUTATION)
 // ============================================================================
