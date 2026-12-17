@@ -792,16 +792,27 @@ export function V2SectionRenderer({
 
                             <div className="p-7 sm:p-9 flex flex-col flex-1 space-y-5">
                               <div className="space-y-2">
-                                <span
-                                  className={`inline-block text-xs font-mono font-bold tracking-wider ${
-                                    isDark ? 'text-[#C8D4BD]' : 'text-[#5A6550]'
-                                  }`}
-                                >
-                                  {item.num}
-                                </span>
+                                {item.num && (
+                                  <span
+                                    className={`inline-block text-xs font-mono font-bold tracking-wider ${
+                                      isDark ? 'text-[#C8D4BD]' : 'text-[#5A6550]'
+                                    }`}
+                                  >
+                                    {item.num}
+                                  </span>
+                                )}
                                 <h3 className="text-xl sm:text-[23px] font-bold leading-snug break-keep">
                                   {item.title}
                                 </h3>
+                                {item.description && (
+                                  <p
+                                    className={`text-[15px] leading-[1.65] pt-1 break-keep ${
+                                      isDark ? 'text-white/85' : 'text-[#57524A]'
+                                    }`}
+                                  >
+                                    {item.description}
+                                  </p>
+                                )}
                               </div>
 
                               {item.checklist && item.checklist.length > 0 && (
@@ -869,13 +880,23 @@ export function V2SectionRenderer({
                     </div>
 
                     {section.bottomGuide && (
-                      <div className="pt-4 sm:pt-6 text-center max-w-xl mx-auto space-y-2">
+                      <div className="pt-4 sm:pt-6 text-center max-w-xl mx-auto space-y-2.5">
                         <h3 className="text-lg sm:text-xl font-bold text-[#1F241E] tracking-tight break-keep">
                           {section.bottomGuide.title}
                         </h3>
                         <p className="text-[15px] sm:text-base text-[#57524A] leading-relaxed break-keep">
                           {section.bottomGuide.description}
                         </p>
+                        {section.bottomGuide.ctaLabel && section.bottomGuide.ctaHref && (
+                          <div className="pt-2">
+                            <Link
+                              href={section.bottomGuide.ctaHref}
+                              className="inline-flex items-center justify-center rounded-full bg-[#283024] text-white px-6 py-3 text-sm font-bold hover:bg-[#3F4A38] transition-colors"
+                            >
+                              {section.bottomGuide.ctaLabel}
+                            </Link>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -2540,7 +2561,7 @@ export function V2SectionRenderer({
           }
 
           case 'estimate_guide': {
-            const renderFactorIcon = (icon: 'space' | 'area' | 'wall_state' | 'prep_tool' | 'appliance' | 'residence') => {
+            const renderFactorIcon = (icon: 'space' | 'area' | 'wall_state' | 'prep_tool' | 'wall_repair' | 'appliance' | 'residence') => {
               switch (icon) {
                 case 'space':
                   return (
@@ -2569,6 +2590,13 @@ export function V2SectionRenderer({
                       <path strokeLinecap="round" strokeLinejoin="round" d="M5 10l4-6h6l4 6H5z" />
                       <path strokeLinecap="round" strokeLinejoin="round" d="M10 10v3.5a2 2 0 004 0V10" />
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 15.5V20" />
+                    </svg>
+                  );
+                case 'wall_repair':
+                  return (
+                    <svg className="w-6 h-6 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="1.5" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M9 10v9M15 5v5" />
                     </svg>
                   );
                 case 'appliance':

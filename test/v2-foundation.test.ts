@@ -1390,9 +1390,109 @@ runTest('32. Balcony Service Content & Visual Redesign QA (STEP 08-04-07-L1-B)',
   const faqSchema = schemas.find((s) => s['@type'] === 'FAQPage') as { mainEntity?: unknown[] } | undefined;
   assert.ok(faqSchema && Array.isArray(faqSchema.mainEntity) && faqSchema.mainEntity.length === 6, 'Balcony FAQPage JSON-LD must sync to 6 FAQs');
 
-  // 5. Verify estimate_guide does NOT leak onto /services/recoating
+  // 5. Verify estimate_guide does NOT leak onto /services/elastic-coating
+  const elasticCheck = prodPages.find((p) => p.path === '/services/elastic-coating')!;
+  assert.ok(!elasticCheck.sections.some((s) => s.type === 'estimate_guide'), '/services/elastic-coating must not be auto-modified by estimate_guide');
+});
+
+runTest('33. Recoating Service Content & Visual Redesign QA (STEP 08-04-07-L1-C)', () => {
+  assert.equal(prodPages.length, 265, 'Total PageDocument count must remain strictly 265');
+
   const recoating = prodPages.find((p) => p.path === '/services/recoating')!;
-  assert.ok(!recoating.sections.some((s) => s.type === 'estimate_guide'), '/services/recoating must not be auto-modified by estimate_guide');
+  assert.ok(recoating, 'Missing /services/recoating page');
+  assert.equal(recoating.governance.editorialStatus, 'DRAFT');
+  assert.equal(recoating.governance.visibility, 'PRIVATE');
+  assert.equal(recoating.governance.indexPolicy, 'NOINDEX');
+  assert.equal(recoating.governance.isOperatorApproved, false);
+
+  // 1. Exact 9-section order (Hero -> Damage Portfolio -> Wall Diagram -> Recoating Scope Guide -> Process Timeline -> Estimate Guide -> FAQ -> Region Navigator -> Existing CTA)
+  assert.deepEqual(
+    recoating.sections.map((s) => s.type),
+    ['hero', 'gallery', 'wall_prep_diagram', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
+  );
+
+  const html = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: recoating, allPages: prodPages, includeUnpublished: true })
+  );
+
+  const mustContain = [
+    '탄성코트 재시공 전문 · 올케어',
+    '들뜨고 벗겨진 탄성코트,',
+    '다시 제대로 시공합니다.',
+    '기존 탄성코트가 부풀어 오르거나 껍질처럼 벗겨지고 있나요?',
+    '올케어는 기존 탄성코트가 손상된 원인과 벽면 상태를 살피고, 필요한 제거와 보수 작업을 거쳐 다시 시공합니다.',
+    '오래된 벽면의 고민부터 깔끔한 마감까지, 올케어와 함께 해결해 보세요.',
+    '재시공 과정 보기 ↓',
+    'href="#recoating-process"',
+    '우리 집 탄성코트, 이런 상태인가요?',
+    '들뜨고 부풀어 오른 탄성코트',
+    '껍질처럼 벗겨지는 탄성코트',
+    '오염과 습기 흔적이 남은 벽면',
+    '덧칠보다 중요한 밑작업',
+    '/images/allcare/web/wall-preparation-comparison.webp',
+    '모든 벽면을 무조건 제거할 필요는 없습니다.',
+    '일부 벽면만 손상된 경우',
+    '손상이 넓게 퍼진 경우',
+    '기존 벽면이 일반 페인트라면?',
+    '베란다 탄성코트 보기 →',
+    'href="/services/balcony"',
+    '탄성코트 재시공, 밑작업부터 다릅니다.',
+    '기존 벽면 상태 확인',
+    '손상된 탄성코트 정리',
+    '바탕면 정리 및 보수',
+    '탄성코트 재시공 및 마무리',
+    '탄성코트 마감 결과 참고 사진',
+    '탄성코트 재시공, 견적은 어떻게 달라질까요?',
+    '손상된 벽면의 범위',
+    '기존 탄성코트의 상태',
+    '기존 마감 제거 범위',
+    '바탕면 보수 범위',
+    '시공할 공간과 면적',
+    '가전제품과 거주 환경',
+    '사진을 보내주시면 상담이 더욱 수월합니다.',
+    '탄성코트 재시공이 궁금하신가요?',
+    '기존 탄성코트를 전부 제거해야 하나요?',
+    '우리 지역 탄성코트 재시공 안내',
+    '서울 탄성코트 재시공',
+    '인천 탄성코트 재시공',
+    '경기 탄성코트 재시공',
+    'href="/services/recoating/seoul"',
+    'href="/services/recoating/incheon"',
+    'href="/services/recoating/gyeonggi"',
+    '지역 보기 →',
+    '기존 벽면 손상 상태를 사진으로 먼저 점검해 보세요',
+    '/images/allcare/web/consultation-work-bg.jpg',
+  ];
+  for (const snippet of mustContain) {
+    assert.ok(html.includes(snippet), `/services/recoating SSR HTML missing confirmed item: ${snippet}`);
+  }
+
+  // 2. Zero system labels, Region Navigator strictly after FAQ and before Existing CTA
+  assert.ok(!html.includes('등록 시·구'));
+  assert.ok(!html.includes('광역 안내 확인'));
+  assert.ok(html.indexOf('탄성코트 재시공이 궁금하신가요?') < html.indexOf('우리 지역 탄성코트 재시공 안내'));
+  assert.ok(html.indexOf('우리 지역 탄성코트 재시공 안내') < html.indexOf('기존 벽면 손상 상태를 사진으로 먼저 점검해 보세요'));
+
+  // 3. Production gate: includeUnpublished=false must NOT expose PRIVATE regional hub links
+  const prodHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: recoating, allPages: prodPages, includeUnpublished: false })
+  );
+  assert.ok(!prodHtml.includes('href="/services/recoating/seoul"'), 'Recoating prod must NOT link to PRIVATE metropolitan hubs');
+
+  // 4. FAQPage JSON-LD synced to 6 FAQs
+  const schemas = buildPageJsonLd({ page: recoating, breadcrumbs: [] });
+  const faqSchema = schemas.find((s) => s['@type'] === 'FAQPage') as { mainEntity?: unknown[] } | undefined;
+  assert.ok(faqSchema && Array.isArray(faqSchema.mainEntity) && faqSchema.mainEntity.length === 6, 'Recoating FAQPage JSON-LD must sync to 6 FAQs');
+
+  // 5. REGIONAL TOP 2 LOCK: all 244 regional detail pages preserve section[0]=hero and section[1]=regional_intro
+  const detailRegions = prodPages.filter(
+    (p) => (p.pageType === 'AREA' || p.pageType === 'SERVICE_AREA') && p.regionId && !['seoul', 'incheon', 'gyeonggi'].includes(p.regionId)
+  );
+  assert.equal(detailRegions.length, 244);
+  for (const rp of detailRegions) {
+    assert.equal(rp.sections[0]?.type, 'hero', `Regional page ${rp.path} must keep hero as section[0]`);
+    assert.equal(rp.sections[1]?.type, 'regional_intro', `Regional page ${rp.path} must keep regional_intro as section[1]`);
+  }
 });
 
 // ============================================================================

@@ -319,8 +319,9 @@ export interface ProcessSectionData {
 }
 
 export interface ComparisonItemData {
-  readonly num: string;
+  readonly num?: string;
   readonly title: string;
+  readonly description?: string;
   readonly symptom?: string;
   readonly checkPoint?: string;
   readonly imageId?: string;
@@ -334,6 +335,8 @@ export interface ComparisonItemData {
 export interface ComparisonBottomGuide {
   readonly title: string;
   readonly description: string;
+  readonly ctaLabel?: string;
+  readonly ctaHref?: string;
 }
 
 export interface ComparisonSectionData {
@@ -467,6 +470,7 @@ export type EstimateFactorIcon =
   | 'area'
   | 'wall_state'
   | 'prep_tool'
+  | 'wall_repair'
   | 'appliance'
   | 'residence';
 
