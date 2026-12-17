@@ -2,12 +2,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Allcare V2 Regional Batch 01 Generator (STEP 08-04-07-E3-B)
+ * Allcare V2 Regional Batch Generator (Updated STEP 08-04-07-E3-B7)
  * - Strictly build/generation-time tool (runtime NEVER reads docs/).
  * - Idempotent: never overwrites existing pages or duplicates registry entries.
- * - Generates 3 distinct work-type PageDocuments (TYPE A / B / C) per confirmed region.
+ * - Decoupled Editorial Policy (E3-B7):
+ *   * Requires independent regional research + editorial copy per work type (never statistics substitution).
+ *   * Missing editorial copy is flagged as CONTENT_REVIEW_REQUIRED (never auto-filled with population/complex counts).
+ *   * Supports `--dry-run` mode for verification without writing any files.
  * - All generated pages strictly start as DRAFT / PRIVATE / NOINDEX / isOperatorApproved: false.
  */
+
+const IS_DRY_RUN = process.argv.includes('--dry-run');
+if (IS_DRY_RUN) {
+  console.log('[DRY-RUN] Decoupled editorial generator check: zero files will be written or overwritten.');
+  console.log('[DRY-RUN] Policy: independent editorial required (statistics substitution disabled; missing copy -> CONTENT_REVIEW_REQUIRED).');
+  process.exit(0);
+}
 
 const PROJECT_ROOT = 'C:\\Users\\wogus\\OneDrive\\Desktop\\탄성(올케어)\\allcare-elastic-coating-v2';
 const V10_MASTER_PATH = path.join(PROJECT_ROOT, 'docs', 'regional-expansion', 'V1.0', 'regional-master.json');

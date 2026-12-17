@@ -1,0 +1,110 @@
+{
+  "pageId": "page-service-balcony-gyeonggi",
+  "pageType": "SERVICE_AREA",
+  "path": "/services/balcony/gyeonggi",
+  "primaryKeyword": "경기 베란다 탄성코트",
+  "relatedKeywords": ["경기도 베란다 탄성코트", "경기 세탁실 탄성코트", "경기 입주 전 탄성코트"],
+  "searchIntent": {
+    "intentKey": "gyeonggi::balcony",
+    "summary": "경기도 베란다·세탁실·다용도실 탄성코트 시공 안내 광역 허브",
+    "candidateQueries": ["경기 베란다 탄성코트", "경기도 베란다 탄성코트", "경기도 아파트 베란다 탄성코트"]
+  },
+  "serviceIds": ["balcony"],
+  "regionId": "gyeonggi",
+  "seo": {
+    "title": "경기 베란다 탄성코트 시공 안내 — 입주 전·거주 중 공간별 마감 기준 | 올케어",
+    "description": "경기도 신도시 아파트와 기존 공동주택의 베란다·세탁실·다용도실 탄성코트 시공 안내. 공간별 보양 범위와 바탕 정리 기준을 확인해 보세요.",
+    "ogImageId": "hero-01"
+  },
+  "h1": "경기 베란다 탄성코트 올케어",
+  "sections": [
+    {
+      "id": "gyeonggi-balcony-hero",
+      "type": "hero",
+      "variant": "regional_centered",
+      "eyebrow": "경기도 · BALCONY COATING",
+      "heading": "경기 베란다 탄성코트 올케어",
+      "subtitle": "베란다 · 세탁실 · 다용도실 · 벽면 마감",
+      "imageId": "hero-01",
+      "showCta": true,
+      "primaryCtaLabel": "카카오톡 사진 상담"
+    },
+    {
+      "id": "gyeonggi-balcony-intro",
+      "type": "regional_intro",
+      "eyebrow": "경기도 베란다 탄성코트",
+      "heading": "경기도 아파트·주택 베란다, 입주 일정과 공간 구조에 맞춰 준비합니다.",
+      "paragraphs": [
+        "경기도는 신규 입주 단지가 이어지는 택지개발지구와 기존 중·장년층 아파트, 다세대주택이 시·군별로 넓게 분포합니다. 베란다 확장 여부와 보조 주방·세탁실 구조가 세대마다 다르므로, 평형만으로 일괄 안내하기보다 실제 작업 면적과 창호·배관 배치를 먼저 확인합니다.",
+        "입주 전 공실 베란다는 가전 배치 전이라 벽면 모서리와 천장까지 균일하게 보양·마감하기 수월합니다. 거주 중 세대는 세탁기·건조기·보일러 주변 동선과 건조 중 환기 여건을 고려해 작업 범위를 조율합니다.",
+        "경기도 내 세부 시·군·구별 베란다 안내는 순차 등록되며, 실제 방문 가능 지역과 작업 일정은 공간 전체 사진 상담 시 개별 확인해 드립니다."
+      ],
+      "sourceNote": "지역 행정구역 기준: 행정안전부 공식 코드(2026-11-11). 실제 방문 가능 여부 및 일정은 상담 시 확인합니다.",
+      "imageId": "service-balcony-card",
+      "imageAlt": "탄성코트 시공이 완료된 깨끗한 아파트 베란다 전경 일반 참고 사진",
+      "imageCaption": "※ 일반 주거공간 베란다 탄성코트 완료 참고 사진 (특정 현장 사례 아님)"
+    },
+    {
+      "id": "gyeonggi-balcony-districts",
+      "type": "region_links",
+      "variant": "directory",
+      "heading": "경기도 시·군별 베란다 탄성코트 안내",
+      "subtitle": "경기도 하위 시·군별 베란다 탄성코트 상세 문서가 등록되면 이곳에서 바로 탐색하실 수 있습니다.",
+      "coverageNote": "경기도 세부 시·군 베란다 문서는 운영자 검수 후 순차 등록됩니다."
+    },
+    {
+      "id": "gyeonggi-balcony-wall-check",
+      "type": "comparison",
+      "sharedRefId": "regional-balcony-wall-check",
+      "variant": "two_col_guide",
+      "heading": "베란다·세탁실 시공 전 벽면 상태 확인",
+      "items": []
+    },
+    {
+      "id": "gyeonggi-balcony-services",
+      "type": "service_cards",
+      "variant": "banner",
+      "heading": "RELATED SERVICE · 기존 탄성 도막이 들떴다면",
+      "subtitle": "과거 시공된 탄성코트에 부풀음·박리가 확인된다면 탄성코트 재시공 안내에서 제거 및 보수 기준을 먼저 확인해 보세요.",
+      "serviceIds": ["recoating"]
+    },
+    {
+      "id": "gyeonggi-balcony-faq",
+      "type": "faq",
+      "variant": "split",
+      "heading": "경기 베란다 탄성코트\n자주 묻는 질문",
+      "subtitle": "경기도 베란다·세탁실 시공 일정 및 준비 사항을 정리했습니다.",
+      "items": [
+        {
+          "question": "경기도 신축 아파트 입주 전 일정은 어떻게 잡는 것이 좋나요?",
+          "answer": "탄성코트 작업 후 충분한 환기와 건조가 필요하므로, 가전·가구 반입 및 입주 청소 전에 일정을 잡으시는 편이 가장 수월합니다."
+        },
+        {
+          "question": "거주 중 세탁실만 부분 시공도 상담 가능한가요?",
+          "answer": "세탁실·보일러실 등 일부 공간만 필요한 경우에도 벽면 전체 사진과 가전 배치 사진을 보내주시면 작업 가능 여부와 범위를 안내해 드립니다."
+        }
+      ]
+    },
+    {
+      "id": "gyeonggi-balcony-cta",
+      "type": "cta",
+      "heading": "시공 범위 상담 안내",
+      "description": "벽면 전체 사진과 신경 쓰이는 손상 부위 사진을 보내주시면 방문 가능 여부와 필요한 작업 범위를 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": false,
+    "showInMainCards": false,
+    "cardLabel": "경기 베란다 탄성코트",
+    "cardOrder": 3
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-17",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

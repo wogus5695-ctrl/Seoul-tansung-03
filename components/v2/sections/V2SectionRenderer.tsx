@@ -1302,10 +1302,11 @@ export function V2SectionRenderer({
             }
 
             // Scope directory & service-page region links cleanly:
-            // - On SIDO hubs (/areas/seoul, /areas/incheon, /services/balcony/seoul, /services/recoating/seoul):
-            //   show ONLY that SIDO's SIGUGUN pages for that exact pageType/service.
-            // - On /services/balcony & /services/recoating: show accessible SIDO hubs first + SIGUGUN pages.
-            // - On /areas: show all SIGUGUN AREA pages grouped by metropolitan region (with links to SIDO hubs).
+            // - On common SERVICE pages (/services/elastic-coating, /services/balcony, /services/recoating):
+            //   show the 3 metropolitan hubs (서울, 인천, 경기) for that work type as clean cards.
+            // - On SIDO hubs (/areas/{sido}, /services/{svc}/{sido}):
+            //   show ONLY that SIDO's SIGUGUN pages for that exact pageType/service (or honest pending notice if 0).
+            // - On /areas: show all SIGUGUN AREA pages grouped by metropolitan region.
             const currentRegionMeta = page.regionId ? regions.find((r) => r.regionId === page.regionId) : undefined;
             const isSidoHubPage = currentRegionMeta?.level === 'SIDO';
             const isCommonServicePage = page.pageType === 'SERVICE' && Boolean(page.serviceIds?.[0]);
@@ -1313,6 +1314,113 @@ export function V2SectionRenderer({
               isCommonServicePage || (isSidoHubPage && page.pageType === 'SERVICE_AREA')
                 ? page.serviceIds?.[0]
                 : undefined;
+
+            if (isCommonServicePage && targetServiceSlug && section.variant !== 'directory') {
+              const SIDO_ORDER = ['seoul', 'incheon', 'gyeonggi'];
+              const metroHubs = allPages
+                .filter((p) => {
+                  if (!isPageAccessible(p, includeUnpublished) || !p.regionId) return false;
+                  const reg = regions.find((r) => r.regionId === p.regionId);
+                  if (reg?.level !== 'SIDO') return false;
+                  if (targetServiceSlug === 'elastic-coating') {
+                    return p.pageType === 'AREA';
+                  }
+                  return p.pageType === 'SERVICE_AREA' && p.serviceIds?.[0] === targetServiceSlug;
+                })
+                .sort((a, b) => {
+                  const ia = SIDO_ORDER.indexOf(a.regionId || '');
+                  const ib = SIDO_ORDER.indexOf(b.regionId || '');
+                  return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+                });
+
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className="w-full py-14 sm:py-20 bg-[#F6F4EF] border-b border-[#E2DBD0]"
+                >
+                  <div className="v2-container max-w-[1240px] space-y-8 text-left">
+                    <div className="max-w-2xl space-y-2.5">
+                      {section.eyebrow && (
+                        <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#5A6550]">
+                          {section.eyebrow}
+                        </p>
+                      )}
+                      <h2
+                        id={`${section.id}-heading`}
+                        className="text-[28px] sm:text-[36px] font-bold tracking-tight leading-[1.22] text-[#1F241E] break-keep"
+                      >
+                        {section.heading}
+                      </h2>
+                      {section.subtitle && (
+                        <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed break-keep">
+                          {section.subtitle}
+                        </p>
+                      )}
+                    </div>
+
+                    {metroHubs.length > 0 ? (
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        {metroHubs.map((hub) => {
+                          const reg = regions.find((r) => r.regionId === hub.regionId);
+                          const childDistrictCount = allPages.filter((cp) => {
+                            if (!cp.regionId || !isPageAccessible(cp, includeUnpublished)) return false;
+                            const cReg = regions.find((r) => r.regionId === cp.regionId);
+                            if (cReg?.parentRegionId !== hub.regionId || cReg?.level === 'DONG') return false;
+                            if (targetServiceSlug === 'elastic-coating') return cp.pageType === 'AREA';
+                            return cp.pageType === 'SERVICE_AREA' && cp.serviceIds?.[0] === targetServiceSlug;
+                          }).length;
+
+                          return (
+                            <Link
+                              key={hub.pageId}
+                              href={hub.path}
+                              className="group flex flex-col justify-between gap-4 rounded-2xl border border-[#E2DBD0] bg-white p-6 hover:border-[#3F4A38] hover:shadow-sm transition-all"
+                            >
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#F6F4EF] text-xs font-semibold text-[#3F4A38]">
+                                    {reg?.fullName || hub.regionId}
+                                  </span>
+                                  <span className="text-[11px] font-medium text-[#787268]">
+                                    {childDistrictCount > 0
+                                      ? `등록 시·구 ${childDistrictCount}곳`
+                                      : '광역 안내 확인'}
+                                  </span>
+                                </div>
+                                <h3 className="text-lg sm:text-xl font-bold text-[#1F241E] group-hover:text-[#3F4A38] transition-colors">
+                                  {hub.navigation?.cardLabel || hub.h1}
+                                </h3>
+                                <p className="text-sm text-[#57524A] leading-relaxed line-clamp-2">
+                                  {hub.seo.description}
+                                </p>
+                              </div>
+                              <span className="inline-flex items-center justify-between text-xs font-semibold text-[#3F4A38] pt-3 border-t border-[#F0ECE3]">
+                                <span>광역 시공 안내 보기</span>
+                                <span aria-hidden="true">→</span>
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      section.coverageNote && (
+                        <p className="text-sm text-[#57524A] bg-white border border-[#E2DBD0] rounded-xl px-5 py-4 leading-relaxed">
+                          {section.coverageNote}
+                        </p>
+                      )
+                    )}
+
+                    {section.coverageNote && metroHubs.length > 0 && (
+                      <p className="text-xs sm:text-[13px] text-[#787268] leading-relaxed">
+                        ※ {section.coverageNote}
+                      </p>
+                    )}
+                  </div>
+                </section>
+              );
+            }
 
             const areaPages = allPages.filter((p) => {
               if (p.pageId === page.pageId || !isPageAccessible(p, includeUnpublished)) return false;
@@ -1527,6 +1635,15 @@ export function V2SectionRenderer({
                             </div>
                           </div>
                         ))}
+                      </div>
+                    ) : isSidoHubPage ? (
+                      <div className="rounded-2xl border border-[#E2DBD0] bg-[#F6F4EF] p-6 sm:p-8 space-y-2">
+                        <p className="text-sm sm:text-[15px] font-semibold text-[#1F241E]">
+                          등록된 하위 시·구별 상세 안내 문서를 순차 준비 중입니다.
+                        </p>
+                        <p className="text-sm text-[#57524A] leading-relaxed">
+                          개별 시·구 문서가 운영자 검수를 거쳐 등록되면 이곳에 자동으로 목록이 표시됩니다. 현재도 시공 희망 공간의 벽면 사진을 보내주시면 방문 가능 일정과 작업 범위를 상담 시 확인해 드립니다.
+                        </p>
                       </div>
                     ) : null}
 

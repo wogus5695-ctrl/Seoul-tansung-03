@@ -1,0 +1,110 @@
+{
+  "pageId": "page-service-recoating-gyeonggi",
+  "pageType": "SERVICE_AREA",
+  "path": "/services/recoating/gyeonggi",
+  "primaryKeyword": "경기 탄성코트 재시공",
+  "relatedKeywords": ["경기도 탄성코트 재시공", "경기 베란다 페인트 벗겨짐", "경기 기존 탄성코트 제거"],
+  "searchIntent": {
+    "intentKey": "gyeonggi::recoating",
+    "summary": "경기도 기존 탄성 도막 들뜸·박리 보수 및 재시공 안내 광역 허브",
+    "candidateQueries": ["경기 탄성코트 재시공", "경기도 탄성코트 재시공", "경기도 베란다 탄성코트 벗겨짐"]
+  },
+  "serviceIds": ["recoating"],
+  "regionId": "gyeonggi",
+  "seo": {
+    "title": "경기 탄성코트 재시공 안내 — 기존 도막 들뜸·박리 정리 기준 | 올케어",
+    "description": "경기도 공동주택 및 구축 세대의 기존 탄성코트 들뜸·박리·벗겨짐 재시공 안내. 바탕면 정리와 부분·광범위 제거 판단 기준을 확인해 보세요.",
+    "ogImageId": "service-recoating-card"
+  },
+  "h1": "경기 탄성코트 재시공 올케어",
+  "sections": [
+    {
+      "id": "gyeonggi-recoating-hero",
+      "type": "hero",
+      "variant": "regional_centered",
+      "eyebrow": "경기도 · RECOATING",
+      "heading": "경기 탄성코트 재시공 올케어",
+      "subtitle": "들뜸 · 박리 · 벗겨짐 · 바탕면 정리",
+      "imageId": "service-recoating-card",
+      "showCta": true,
+      "primaryCtaLabel": "손상 벽면 사진 상담"
+    },
+    {
+      "id": "gyeonggi-recoating-intro",
+      "type": "regional_intro",
+      "eyebrow": "경기도 탄성코트 재시공",
+      "heading": "경기도 구축·기존 도막 손상 벽면, 바탕 안정화부터 판단합니다.",
+      "paragraphs": [
+        "경기도 1기 신도시와 기존 시가지 아파트, 그리고 입주 후 여러 해가 지난 공동주택에서는 과거 시공된 탄성코트가 창틀 하단이나 배관 모서리부터 부풀어 오르거나 갈라져 떨어지는 사례가 종종 확인됩니다.",
+        "이미 접착력을 잃은 도막 위에 새 도료를 덧칠하면 단기간에 다시 박리가 이어질 수 있습니다. 따라서 건축 연식만으로 일괄 전면 제거를 권하지 않으며, 실제 들뜬 범위와 기존 바탕면의 건조·접착 상태를 확인해 선별 제거·퍼티 보수 후 재도포 범위를 결정합니다.",
+        "경기도 각 시·군별 세부 재시공 문서는 순차 등록 예정이며, 현재도 손상 부위 근접 사진과 공간 전체 사진을 보내주시면 방문 가능 여부와 필요한 바탕 정리 범위를 상담 시 안내해 드립니다."
+      ],
+      "sourceNote": "지역 행정구역 기준: 행정안전부 공식 코드(2026-11-11). 실제 방문 가능 여부 및 일정은 상담 시 확인합니다.",
+      "imageId": "content-final-cta",
+      "imageAlt": "기존 들뜬 도막을 스크래퍼로 정리하는 실제 바탕면 작업 참고 사진",
+      "imageCaption": "※ 일반 주거공간 기존 도막 손상 상태 참고 사진 (특정 현장 사례 아님)"
+    },
+    {
+      "id": "gyeonggi-recoating-districts",
+      "type": "region_links",
+      "variant": "directory",
+      "heading": "경기도 시·군별 탄성코트 재시공 안내",
+      "subtitle": "경기도 하위 시·군별 재시공 상세 문서가 등록되면 이곳에서 바로 탐색하실 수 있습니다.",
+      "coverageNote": "경기도 세부 시·군 재시공 문서는 운영자 검수 후 순차 등록됩니다."
+    },
+    {
+      "id": "gyeonggi-recoating-compare",
+      "type": "comparison",
+      "sharedRefId": "regional-recoating-compare",
+      "variant": "dark_split",
+      "heading": "단순 덧칠과 탄성코트 재시공의 차이",
+      "items": []
+    },
+    {
+      "id": "gyeonggi-recoating-services",
+      "type": "service_cards",
+      "variant": "banner",
+      "heading": "RELATED SERVICE · 일반 수성페인트 벽면이라면",
+      "subtitle": "기존 탄성 도막 박리가 없는 신축·일반 수성페인트 벽면이라면 베란다 탄성코트 안내를 먼저 확인해 보세요.",
+      "serviceIds": ["balcony"]
+    },
+    {
+      "id": "gyeonggi-recoating-faq",
+      "type": "faq",
+      "variant": "split",
+      "heading": "경기 탄성코트 재시공\n자주 묻는 질문",
+      "subtitle": "경기도 탄성코트 재시공 상담 시 자주 문의하시는 내용을 정리했습니다.",
+      "items": [
+        {
+          "question": "재시공하면 습기나 결로로 인한 벗겨짐이 다시는 안 생기나요?",
+          "answer": "재시공은 들뜬 기존 도막을 정리해 접착 바탕을 안정화하는 작업이며, 외벽 누수나 구조적 결로를 없애는 단열·방수 공사가 아닙니다. 원인 습기 점검과 시공 후 정기 환기가 함께 필요합니다."
+        },
+        {
+          "question": "경기도 거주 중 세대에서도 재시공 작업이 가능한가요?",
+          "answer": "네, 가능합니다. 다만 기존 도막 정리 과정에서 분진이 발생할 수 있어 창호·바닥·가전 보양과 짐 이동 범위를 사전 사진으로 확인한 뒤 진행합니다."
+        }
+      ]
+    },
+    {
+      "id": "gyeonggi-recoating-cta",
+      "type": "cta",
+      "heading": "시공 범위 상담 안내",
+      "description": "벽면 전체 사진과 신경 쓰이는 손상 부위 사진을 보내주시면 방문 가능 여부와 필요한 작업 범위를 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": false,
+    "showInMainCards": false,
+    "cardLabel": "경기 탄성코트 재시공",
+    "cardOrder": 3
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-17",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

@@ -23,6 +23,10 @@ import {
 } from '../lib/routing/link-engine';
 import { resolveSharedSection } from '../content/shared/regional-common-sections';
 import { resolveCasesForPage, isCasePublishable } from '../lib/content/case-engine';
+import {
+  buildRegionalDraftDocument,
+  hasStatisticsSubstitution,
+} from '../lib/content/regional-editorial-generator';
 import { buildPageMetadata } from '../lib/seo/meta-engine';
 import { buildPageJsonLd } from '../lib/seo/schema-engine';
 import { evaluatePageIndexing, generateSitemapXml, generateRobotsTxt } from '../lib/seo/indexing-engine';
@@ -265,7 +269,7 @@ runTest('16c. Balcony & Recoating pages have distinct H1/Title/Description/Secti
   assert.ok(servicesMenu, 'Hierarchical menu must include /services top-level item');
   assert.equal(servicesMenu.label, '시공서비스');
   assert.equal(servicesMenu.children?.length, 3, '시공서비스 must contain 3 service categories (탄성코트, 베란다 탄성코트, 탄성코트 재시공)');
-  assert.equal(servicesMenu.children?.[0].href, '/areas');
+  assert.equal(servicesMenu.children?.[0].href, '/services/elastic-coating');
   assert.equal(servicesMenu.children?.[1].href, '/services/balcony');
   assert.equal(servicesMenu.children?.[2].href, '/services/recoating');
 });
@@ -471,8 +475,8 @@ runTest('21. Regional Pilot QA (/areas & /areas/incheon-gyeyang): Routing, Meta,
   const balconyProdHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, { page: balconyPage, allPages: prodPages, includeUnpublished: false })
   );
-  assert.ok(balconyPreviewHtml.includes('href="/areas/incheon-gyeyang"'), 'Balcony preview must link to Gyeyang page');
-  assert.ok(!balconyProdHtml.includes('href="/areas/incheon-gyeyang"'), 'Balcony prod must NOT link to PRIVATE Gyeyang page');
+  assert.ok(balconyPreviewHtml.includes('href="/services/balcony/incheon"'), 'Balcony preview must link to Incheon metropolitan hub');
+  assert.ok(!balconyProdHtml.includes('href="/services/balcony/incheon"'), 'Balcony prod must NOT link to PRIVATE metropolitan hubs');
 
   // 6. Preview header nav includes 시공지역 (/areas) and production Sitemap stays 0
   const previewNav = getHeaderNavLinks(prodPages, true);
@@ -724,10 +728,10 @@ runTest('23. Regional Master Data Integrity & V2 Bridge QA (STEP 08-04-07-E3: Ze
 
 runTest('24. Batch 01 Regional Service Page Production QA (243 Pages: 8 Seoul Districts x 3 Work Types, Differentiation, Cross-Links, Prod 404)', () => {
   const allAreaAndSvcArea = prodPages.filter((p) => p.pageType === 'AREA' || p.pageType === 'SERVICE_AREA');
-  assert.equal(allAreaAndSvcArea.length, 248, 'Must contain 1 Gyeyang + 243 Batch 01 + 4 SIDO hubs (248 total)');
+  assert.equal(allAreaAndSvcArea.length, 253, 'Must contain 1 Gyeyang + 243 Batch 01 + 9 SIDO hubs (253 total)');
 
   const batch01 = allAreaAndSvcArea.filter(
-    (p) => p.regionId !== 'incheon-gyeyang' && p.regionId !== 'seoul' && p.regionId !== 'incheon'
+    (p) => p.regionId !== 'incheon-gyeyang' && p.regionId !== 'seoul' && p.regionId !== 'incheon' && p.regionId !== 'gyeonggi'
   );
   assert.equal(batch01.length, 243);
 
@@ -778,9 +782,9 @@ runTest('24. Batch 01 Regional Service Page Production QA (243 Pages: 8 Seoul Di
   assert.equal(report.errors.length, 0);
 });
 
-runTest('25. Regional Landing Enhancement QA (STEP 08-04-07-E3-B3: Centered Hero, Regional Intro, /areas 3-Link Hub, Service Links, CTA & 255-Doc Guard)', () => {
-  // 7. Strictly 259 total pages (255 + 4 SIDO metropolitan hubs)
-  assert.equal(prodPages.length, 259, 'Total page count must be strictly 259 (255 + 4 SIDO hubs)');
+runTest('25. Regional Landing Enhancement QA (STEP 08-04-07-E3-B3: Centered Hero, Regional Intro, /areas 3-Link Hub, Service Links, CTA & Doc Guard)', () => {
+  // Strictly 265 total pages (12 base + 243 Batch 01 + 1 elastic-coating + 9 SIDO hubs)
+  assert.equal(prodPages.length, 265, 'Total page count must be strictly 265 (259 + 1 elastic-coating + 5 new SIDO hubs)');
 
   // 1. Existing Home & Service Heroes unaffected
   const homePage = prodPages.find((p) => p.path === '/')!;
@@ -801,7 +805,6 @@ runTest('25. Regional Landing Enhancement QA (STEP 08-04-07-E3-B3: Centered Hero
     );
     assert.ok(html.includes(p.h1), `Missing H1 on ${p.path}`);
     assert.ok(html.includes('일반 시공 참고 이미지'), `Missing Hero background photo notice on ${p.path}`);
-    assert.ok(html.includes('한국부동산원'), `Missing official 2026-08-31 housing source on ${p.path}`);
     assert.ok(html.includes('/images/allcare/web/consultation-work-bg.jpg'), `Missing protected bottom CTA bg on ${p.path}`);
     assert.ok(html.includes('010-8492-6900') && html.includes('https://pf.kakao.com/_UjxcFX'));
   }
@@ -818,15 +821,19 @@ runTest('25. Regional Landing Enhancement QA (STEP 08-04-07-E3-B3: Centered Hero
   assert.ok(!areasHtml.includes('href="/services/balcony/incheon-gyeyang"'), 'Non-existent Gyeyang balcony link must NOT render');
   assert.ok(!areasHtml.includes('href="/services/recoating/incheon-gyeyang"'), 'Non-existent Gyeyang recoating link must NOT render');
 
-  // Common service pages link to same-service regional pages in preview, and 0 in production
+  // Common service pages link to their 3 metropolitan hubs in preview
   const balconySvcHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, { page: balconySvcPage, allPages: prodPages, includeUnpublished: true })
   );
   const recoatingSvcHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, { page: recoatingSvcPage, allPages: prodPages, includeUnpublished: true })
   );
-  assert.ok(balconySvcHtml.includes('href="/services/balcony/seoul-gangseogu"'));
-  assert.ok(recoatingSvcHtml.includes('href="/services/recoating/seoul-gangseogu"'));
+  assert.ok(balconySvcHtml.includes('href="/services/balcony/seoul"'));
+  assert.ok(balconySvcHtml.includes('href="/services/balcony/incheon"'));
+  assert.ok(balconySvcHtml.includes('href="/services/balcony/gyeonggi"'));
+  assert.ok(recoatingSvcHtml.includes('href="/services/recoating/seoul"'));
+  assert.ok(recoatingSvcHtml.includes('href="/services/recoating/incheon"'));
+  assert.ok(recoatingSvcHtml.includes('href="/services/recoating/gyeonggi"'));
 
   // 5. Production mode hides all unapproved regional links & keeps Sitemap empty
   const areasProdHtml = renderToStaticMarkup(
@@ -836,37 +843,119 @@ runTest('25. Regional Landing Enhancement QA (STEP 08-04-07-E3-B3: Centered Hero
   assert.ok(!generateSitemapXml(prodPages).includes('<url>'));
 });
 
-runTest('26. Service Hierarchy, 4 Metropolitan Hubs & 5-Level Breadcrumbs QA (STEP 08-04-07-E3-B5)', () => {
-  const hubPaths = ['/areas/seoul', '/areas/incheon', '/services/balcony/seoul', '/services/recoating/seoul'];
+runTest('26. Service Hierarchy, 9 Metropolitan Hubs & 5-Level Breadcrumbs QA (STEP 08-04-07-E3-B5/B7)', () => {
+  const hubPaths = [
+    '/areas/seoul',
+    '/areas/incheon',
+    '/areas/gyeonggi',
+    '/services/balcony/seoul',
+    '/services/balcony/incheon',
+    '/services/balcony/gyeonggi',
+    '/services/recoating/seoul',
+    '/services/recoating/incheon',
+    '/services/recoating/gyeonggi',
+  ];
   for (const hp of hubPaths) {
     const doc = getPageByPath(hp, { pages: prodPages, includeUnpublished: true });
     assert.ok(doc, `Metropolitan hub must exist in preview: ${hp}`);
     assert.equal(getPageByPath(hp, { pages: prodPages, includeUnpublished: false }), null, `Hub must 404 in prod: ${hp}`);
   }
-  assert.equal(getPageByPath('/areas/gyeonggi', { pages: prodPages, includeUnpublished: true }), null, 'Empty gyeonggi hub must NOT be created');
 
-  // Header nested service hierarchy
-  const nav = getHeaderNavLinks(prodPages, true);
-  const svcMenu = nav.find((n) => n.href === '/services')!;
-  assert.equal(svcMenu.children?.length, 3);
-  assert.ok(svcMenu.children?.[0].children?.some((c) => c.href === '/areas/seoul'));
-  assert.ok(svcMenu.children?.[0].children?.some((c) => c.href === '/areas/incheon'));
-  assert.ok(svcMenu.children?.[1].children?.some((c) => c.href === '/services/balcony/seoul'));
-  assert.ok(svcMenu.children?.[2].children?.some((c) => c.href === '/services/recoating/seoul'));
-
-  // 5-level Breadcrumbs for Magok-dong Balcony & Recoating
+  // 5-level Breadcrumbs for Magok-dong Elastic, Balcony & Recoating
+  const magokA = getPageByPath('/areas/seoul-gangseogu-magokdong', { pages: prodPages, includeUnpublished: true })!;
   const magokB = getPageByPath('/services/balcony/seoul-gangseogu-magokdong', { pages: prodPages, includeUnpublished: true })!;
   const magokC = getPageByPath('/services/recoating/seoul-gangseogu-magokdong', { pages: prodPages, includeUnpublished: true })!;
-  const crumbsB = buildBreadcrumbs(magokB, prodPages, true);
-  const crumbsC = buildBreadcrumbs(magokC, prodPages, true);
   assert.deepEqual(
-    crumbsB.map((c) => c.href),
+    buildBreadcrumbs(magokA, prodPages, true).map((c) => c.href),
+    ['/', '/services/elastic-coating', '/areas/seoul', '/areas/seoul-gangseogu', '/areas/seoul-gangseogu-magokdong']
+  );
+  assert.deepEqual(
+    buildBreadcrumbs(magokB, prodPages, true).map((c) => c.href),
     ['/', '/services/balcony', '/services/balcony/seoul', '/services/balcony/seoul-gangseogu', '/services/balcony/seoul-gangseogu-magokdong']
   );
   assert.deepEqual(
-    crumbsC.map((c) => c.href),
+    buildBreadcrumbs(magokC, prodPages, true).map((c) => c.href),
     ['/', '/services/recoating', '/services/recoating/seoul', '/services/recoating/seoul-gangseogu', '/services/recoating/seoul-gangseogu-magokdong']
   );
+});
+
+runTest('27. Service Architecture Redesign & Decoupled Regional Editorial QA (STEP 08-04-07-E3-B7)', () => {
+  // 1 & 2. Header menu has ONLY 3 work types and 탄성코트 links to /services/elastic-coating (no nested metro items, no ▼ in V2Header)
+  const nav = getHeaderNavLinks(prodPages, true);
+  const svcMenu = nav.find((n) => n.href === '/services')!;
+  assert.equal(svcMenu.children?.length, 3);
+  assert.deepEqual(
+    svcMenu.children?.map((c) => ({ label: c.label, href: c.href, subCount: c.children?.length ?? 0 })),
+    [
+      { label: '탄성코트', href: '/services/elastic-coating', subCount: 0 },
+      { label: '베란다 탄성코트', href: '/services/balcony', subCount: 0 },
+      { label: '탄성코트 재시공', href: '/services/recoating', subCount: 0 },
+    ]
+  );
+  const headerSrc = fs.readFileSync(path.join(process.cwd(), 'components', 'v2', 'common', 'V2Header.tsx'), 'utf8');
+  assert.ok(!headerSrc.includes('▼'), 'V2Header must not render ▼ dropdown arrow');
+
+  // Elastic-coating common service page renders all 3 metro hubs
+  const elasticSvc = getPageByPath('/services/elastic-coating', { pages: prodPages, includeUnpublished: true })!;
+  assert.ok(elasticSvc);
+  assert.equal(getPageByPath('/services/elastic-coating', { pages: prodPages, includeUnpublished: false }), null);
+  const elasticHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: elasticSvc, allPages: prodPages, includeUnpublished: true })
+  );
+  assert.ok(elasticHtml.includes('href="/areas/seoul"'));
+  assert.ok(elasticHtml.includes('href="/areas/incheon"'));
+  assert.ok(elasticHtml.includes('href="/areas/gyeonggi"'));
+  assert.ok(elasticHtml.includes('/images/allcare/web/consultation-work-bg.jpg'));
+
+  // 4. Empty SIDO hub renders honest pending notice with zero fake district links
+  const gyeonggiHub = getPageByPath('/areas/gyeonggi', { pages: prodPages, includeUnpublished: true })!;
+  const gyeonggiHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: gyeonggiHub, allPages: prodPages, includeUnpublished: true })
+  );
+  assert.ok(gyeonggiHtml.includes('순차 준비 중'));
+  assert.ok(!gyeonggiHtml.includes('href="/areas/seoul-gangseogu"'));
+
+  // 5 & 6. Strictly 244 regional detail pages preserved (0 new 시·구·동)
+  const detailRegionPages = prodPages.filter(
+    (p) => (p.pageType === 'AREA' || p.pageType === 'SERVICE_AREA') && p.regionId && !['seoul', 'incheon', 'gyeonggi'].includes(p.regionId)
+  );
+  assert.equal(detailRegionPages.length, 244, 'Regional detail pages must remain strictly 244');
+
+  // 7. Zero statistics-substitution boilerplate & zero repeated H2 across all 244 regional detail pages
+  for (const p of detailRegionPages) {
+    const intro = p.sections.find((s) => s.type === 'regional_intro');
+    assert.ok(intro && intro.type === 'regional_intro', `Missing regional_intro on ${p.path}`);
+    assert.ok(!hasStatisticsSubstitution(intro.paragraphs), `Statistics substitution leak on ${p.path}`);
+    assert.ok(!intro.heading.includes('이렇게 진행합니다'), `Repeated H2 template on ${p.path}`);
+  }
+
+  // 8. Decoupled generator dry-run: missing editorial copy -> CONTENT_REVIEW_REQUIRED (never stats substitution)
+  const missingEditorial = buildRegionalDraftDocument({
+    regionId: 'gyeonggi-goyang',
+    regionDisplayName: '경기 고양시',
+    sidoName: '경기도',
+    workType: 'elastic',
+  });
+  assert.equal(missingEditorial.editorialReviewStatus, 'CONTENT_REVIEW_REQUIRED');
+  assert.equal(missingEditorial.usesStatsSubstitution, false);
+  assert.equal(missingEditorial.requiresEditorialReview, true);
+  assert.equal(missingEditorial.document.governance.visibility, 'PRIVATE');
+
+  const withEditorial = buildRegionalDraftDocument({
+    regionId: 'gyeonggi-goyang',
+    regionDisplayName: '경기 고양시',
+    sidoName: '경기도',
+    workType: 'balcony',
+    heading: '일산·덕양 주거환경에 맞춘 고양시 베란다 탄성코트',
+    paragraphs: [
+      '경기도 고양시는 일산신도시 구축 아파트와 삼송·원흥·향동 택지지구 신축 단지가 공존하는 주거 지역입니다.',
+      '입주 전 공실과 거주 중 세대의 창호·세탁실 구조에 맞춰 보양과 바탕 정리 범위를 구분해 진행합니다.',
+    ],
+    editorialStatus: 'EDITORIAL_DRAFT',
+  });
+  assert.equal(withEditorial.editorialReviewStatus, 'EDITORIAL_DRAFT');
+  assert.equal(withEditorial.usesStatsSubstitution, false);
+  assert.equal(withEditorial.requiresEditorialReview, false);
 });
 
 // ============================================================================

@@ -4,7 +4,7 @@
   "path": "/services",
   "primaryKeyword": "탄성코트 시공 서비스",
   "relatedKeywords": ["베란다 탄성코트", "탄성코트 재시공", "세탁실 탄성코트"],
-  "serviceIds": ["balcony", "recoating"],
+  "serviceIds": ["elastic-coating", "balcony", "recoating"],
   "seo": {
     "title": "올케어 탄성코트 시공서비스 안내 | 베란다 탄성코트 · 재시공",
     "description": "공간과 기존 벽면 상태에 따라 선택하는 올케어 탄성코트 시공서비스. 베란다 탄성코트와 기존 도막 재시공의 차이와 작업 기준을 확인해 보세요.",
@@ -23,9 +23,9 @@
       "id": "services-portfolio",
       "type": "service_cards",
       "variant": "portfolio",
-      "heading": "두 가지 핵심 시공서비스",
-      "subtitle": "신규 베란다·세탁실 마감과 기존 탄성층 손상 재시공을 명확히 구분해 안내합니다.",
-      "serviceIds": ["balcony", "recoating"]
+      "heading": "탄성코트 핵심 시공서비스",
+      "subtitle": "탄성코트 종합 안내부터 베란다·세탁실 일반 시공, 기존 도막 재시공까지 공간 상태에 맞춰 확인해 보세요.",
+      "serviceIds": ["elastic-coating", "balcony", "recoating"]
     },
     {
       "id": "services-guide",

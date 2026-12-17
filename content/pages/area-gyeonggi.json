@@ -1,0 +1,110 @@
+{
+  "pageId": "page-area-gyeonggi",
+  "pageType": "AREA",
+  "path": "/areas/gyeonggi",
+  "primaryKeyword": "경기 탄성코트",
+  "relatedKeywords": ["경기도 탄성코트", "경기 베란다 탄성코트", "경기 탄성코트 재시공", "경기 아파트 탄성코트"],
+  "searchIntent": {
+    "intentKey": "gyeonggi::elastic-coating",
+    "summary": "경기도 시·군·일반구별 탄성코트 종합 시공 안내 및 광역 탐색 허브",
+    "candidateQueries": ["경기 탄성코트", "경기도 탄성코트", "경기도 아파트 탄성코트"]
+  },
+  "serviceIds": ["balcony", "recoating"],
+  "regionId": "gyeonggi",
+  "seo": {
+    "title": "경기 탄성코트 시공 안내 — 수도권 주거환경별 작업 기준 | 올케어",
+    "description": "경기도 신도시 대단지 아파트부터 원도심 공동주택·다세대까지 벽면 상태에 맞춘 탄성코트 종합 안내. 일반 시공과 재시공 판단 기준을 확인해 보세요.",
+    "ogImageId": "service-balcony-card"
+  },
+  "h1": "경기 탄성코트 올케어",
+  "sections": [
+    {
+      "id": "gyeonggi-hero",
+      "type": "hero",
+      "variant": "regional_centered",
+      "eyebrow": "경기도 · ELASTIC COATING",
+      "heading": "경기 탄성코트 올케어",
+      "subtitle": "베란다 · 세탁실 · 다용도실 · 기존 도막 재시공",
+      "imageId": "service-balcony-card",
+      "showCta": true,
+      "primaryCtaLabel": "카카오톡 사진 상담"
+    },
+    {
+      "id": "gyeonggi-regional-intro",
+      "type": "regional_intro",
+      "eyebrow": "경기도 탄성코트",
+      "heading": "신도시 택지지구부터 원도심 주거지까지, 벽면 상태에 맞춰 구분합니다.",
+      "paragraphs": [
+        "경기도는 1·2·3기 신도시와 대규모 택지개발지구 아파트부터 원도심 저층 주거지·연립·다세대주택까지 시·군별로 주거 형태와 건축 시기의 스펙트럼이 넓습니다. 같은 시 안에서도 택지지구와 기존 시가지의 베란다 구조와 창호 사양이 서로 다르게 나타납니다.",
+        "입주 전 공실 상태의 수성페인트 벽면이라면 보양과 실금 보수 후 일반 베란다 탄성코트로 진행하고, 과거에 탄성코트가 시공되어 부풀음이나 박리가 생긴 구축 세대라면 기존 도막의 접착 상태를 먼저 확인해 재시공 범위를 판단합니다.",
+        "경기도는 시·군 및 일반구·읍·면·동 단위로 행정구역 깊이가 다양하므로, 향후 세부 지역 안내 문서를 순차 등록하면서 실제 방문 가능 여부와 일정은 벽면 사진 상담 시 개별 확인해 드립니다."
+      ],
+      "sourceNote": "지역 행정구역 기준: 행정안전부 공식 코드(2026-11-11). 실제 방문 가능 지역과 일정은 상담 시 확인합니다.",
+      "imageId": "hero-01",
+      "imageAlt": "탄성코트 시공이 완료된 일반 주거공간 베란다 벽면 참고 사진",
+      "imageCaption": "※ 일반 주거공간 탄성코트 시공 완료 참고 사진 (특정 현장 사례 아님)"
+    },
+    {
+      "id": "gyeonggi-districts",
+      "type": "region_links",
+      "variant": "directory",
+      "heading": "경기도 시·군별 탄성코트 안내",
+      "subtitle": "경기도 내 등록된 시·군·구 상세 안내가 준비되면 이곳에서 바로 탐색하실 수 있습니다.",
+      "coverageNote": "경기도 세부 시·군 문서는 운영자 검수 후 순차 등록됩니다."
+    },
+    {
+      "id": "gyeonggi-wall-check",
+      "type": "comparison",
+      "sharedRefId": "regional-balcony-wall-check",
+      "variant": "two_col_guide",
+      "heading": "경기도 탄성코트 시공 전 벽면 판단 기준",
+      "items": []
+    },
+    {
+      "id": "gyeonggi-services",
+      "type": "service_cards",
+      "variant": "portfolio",
+      "heading": "세부 시공서비스 안내",
+      "subtitle": "신규 베란다 시공과 기존 도막 재시공의 차이를 먼저 확인해 보세요.",
+      "serviceIds": ["balcony", "recoating"]
+    },
+    {
+      "id": "gyeonggi-faq",
+      "type": "faq",
+      "variant": "split",
+      "heading": "경기 탄성코트\n자주 묻는 질문",
+      "subtitle": "경기도 지역 상담 시 자주 문의하시는 방문 확인 및 작업 기준을 정리했습니다.",
+      "items": [
+        {
+          "question": "경기도 전 지역 모두 방문 시공이 가능한가요?",
+          "answer": "경기도는 시·군별 이동 거리와 일정 조건이 다르므로, 거주 중인 시·군·동과 시공 희망 공간의 사진을 보내주시면 방문 가능 여부와 일정을 상담 시 정확히 안내해 드립니다."
+        },
+        {
+          "question": "신축 아파트 입주 전과 구축 재시공 중 어떤 안내를 봐야 하나요?",
+          "answer": "기존 벽면이 일반 수성페인트인 신축·공실 세대는 베란다 탄성코트 안내를, 이미 시공된 탄성 도막이 들뜨거나 벗겨진 세대는 탄성코트 재시공 안내를 참고하시면 됩니다."
+        }
+      ]
+    },
+    {
+      "id": "gyeonggi-cta",
+      "type": "cta",
+      "heading": "시공 범위 상담 안내",
+      "description": "벽면 전체 사진과 신경 쓰이는 손상 부위 사진을 보내주시면 방문 가능 여부와 필요한 작업 범위를 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": false,
+    "showInMainCards": false,
+    "cardLabel": "경기 탄성코트",
+    "cardOrder": 3
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-17",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

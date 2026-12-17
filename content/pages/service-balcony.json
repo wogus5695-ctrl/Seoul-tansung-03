@@ -210,8 +210,9 @@
     {
       "id": "balcony-related-regions",
       "type": "region_links",
-      "heading": "관련 지역 서비스 안내",
-      "subtitle": "등록된 지역별 탄성코트 안내 문서를 확인하실 수 있습니다.",
+      "eyebrow": "METROPOLITAN AREAS",
+      "heading": "서울 · 인천 · 경기 베란다 탄성코트 지역 선택",
+      "subtitle": "광역지역을 선택하시면 해당 권역의 베란다 탄성코트 안내와 등록된 시·구·동 상세 페이지를 확인하실 수 있습니다.",
       "coverageNote": "거주 지역과 벽면 사진을 보내주시면 방문 가능 여부와 작업 범위를 안내해 드립니다."
     },
     {

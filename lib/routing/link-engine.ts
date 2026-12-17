@@ -44,61 +44,17 @@ export function getHeaderNavLinks(
     return true;
   });
 
-  const serviceChildren: NavLinkItem[] = [];
-
-  // 1. 탄성코트 (/areas) + accessible SIDO AREA hubs (/areas/seoul, /areas/incheon, ...)
-  const areasIndexPage = pages.find((p) => p.pageType === 'AREA_INDEX' && isPageAccessible(p, includeUnpublished));
-  const sidoAreaHubs: NavLinkItem[] = pages
-    .filter((p) => {
-      if (p.pageType !== 'AREA' || !p.regionId || !isPageAccessible(p, includeUnpublished)) return false;
-      const reg = REGION_REGISTRY.find((r) => r.regionId === p.regionId);
-      return reg?.level === 'SIDO';
-    })
-    .map((p, idx) => ({
-      pageId: p.pageId,
-      label: p.navigation?.cardLabel || p.h1,
-      href: p.path,
-      order: p.navigation?.cardOrder ?? idx + 1,
-    }))
-    .sort((a, b) => a.order - b.order);
-
-  if (areasIndexPage) {
-    serviceChildren.push({
-      pageId: 'nav-service-elastic-coating',
-      label: '탄성코트',
-      href: areasIndexPage.path,
-      order: 0,
-      ...(sidoAreaHubs.length > 0 ? { children: sidoAreaHubs } : {}),
-    });
-  }
-
-  // 2. 베란다 탄성코트 & 탄성코트 재시공 + their accessible SIDO SERVICE_AREA hubs
-  for (const p of visible.filter((pg) => pg.pageType === 'SERVICE').sort((a, b) => (a.navigation?.cardOrder ?? 99) - (b.navigation?.cardOrder ?? 99))) {
-    const svcId = p.serviceIds?.[0];
-    const sidoSvcHubs: NavLinkItem[] = svcId
-      ? pages
-          .filter((hp) => {
-            if (hp.pageType !== 'SERVICE_AREA' || !hp.regionId || hp.serviceIds?.[0] !== svcId || !isPageAccessible(hp, includeUnpublished)) return false;
-            const reg = REGION_REGISTRY.find((r) => r.regionId === hp.regionId);
-            return reg?.level === 'SIDO';
-          })
-          .map((hp, idx) => ({
-            pageId: hp.pageId,
-            label: hp.navigation?.cardLabel || hp.h1,
-            href: hp.path,
-            order: hp.navigation?.cardOrder ?? idx + 1,
-          }))
-          .sort((a, b) => a.order - b.order)
-      : [];
-
-    serviceChildren.push({
+  // Header 시공서비스 dropdown: ONLY the 3 work types (탄성코트, 베란다 탄성코트, 탄성코트 재시공).
+  // Metropolitan (서울·인천·경기) and district/dong links live inside each common service page body, never in Header.
+  const serviceChildren: NavLinkItem[] = visible
+    .filter((pg) => pg.pageType === 'SERVICE')
+    .sort((a, b) => (a.navigation?.cardOrder ?? 99) - (b.navigation?.cardOrder ?? 99))
+    .map((p) => ({
       pageId: p.pageId,
       label: p.navigation?.cardLabel || p.h1,
       href: p.path,
       order: p.navigation?.cardOrder ?? 99,
-      ...(sidoSvcHubs.length > 0 ? { children: sidoSvcHubs } : {}),
-    });
-  }
+    }));
 
   const topLevel: NavLinkItem[] = [];
 
@@ -424,8 +380,13 @@ export function buildBreadcrumbs(
       }
     }
   } else if (page.pageType === 'AREA') {
-    const areaIdx = findIfAccessible('/areas');
-    if (areaIdx) crumbs.push({ label: '시공 지역', href: '/areas' });
+    const elasticSvc = findIfAccessible('/services/elastic-coating');
+    if (elasticSvc) {
+      crumbs.push({ label: elasticSvc.navigation?.cardLabel || '탄성코트', href: elasticSvc.path });
+    } else {
+      const areaIdx = findIfAccessible('/areas');
+      if (areaIdx) crumbs.push({ label: '시공 지역', href: '/areas' });
+    }
     if (page.regionId) {
       const hier = resolveRegionHierarchy(page.regionId, REGION_REGISTRY);
       for (const anc of hier.ancestors) {

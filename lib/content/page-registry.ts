@@ -31,6 +31,7 @@ const VERCEL_PREVIEW_ALLOWED_TYPES: ReadonlySet<PageType> = new Set([
   'HOME',
   'SERVICE_INDEX',
   'SERVICE',
+  'SERVICE_AREA',
   'AREA_INDEX',
   'AREA',
   'ABOUT',
