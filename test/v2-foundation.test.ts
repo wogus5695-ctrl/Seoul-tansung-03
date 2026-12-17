@@ -958,6 +958,49 @@ runTest('27. Service Architecture Redesign & Decoupled Regional Editorial QA (ST
   assert.equal(withEditorial.requiresEditorialReview, false);
 });
 
+runTest('28. Gemini Final Editorial Import & Preservation QA (STEP 08-04-07-E3-C6)', () => {
+  assert.equal(prodPages.length, 265, 'Total page count must remain strictly 265');
+
+  // Representative verbatim H2 + 2-paragraph + no-sourceNote checks (detail + hubs + same-name dongs)
+  const samples: Array<{ path: string; expectedH2: string; snippet: string }> = [
+    { path: '/areas/seoul-gangseogu-magokdong', expectedH2: '마곡동 공동주택 구조에 맞춰 진행하는 탄성코트', snippet: '마곡지구를 중심으로 조성된 마곡동은' },
+    { path: '/areas/seoul-geumcheon', expectedH2: '금천구 주거 형태에 따라 달라지는 탄성코트 시공 범위', snippet: '서쪽으로 안양천이 흐르고 동쪽으로 관악산과 호암산 자락이 이어지는 금천구는' },
+    { path: '/areas/seoul-eunpyeonggu-bulgwangdong', expectedH2: '북한산 아래 불광동 주거지를 위한 탄성코트 안내', snippet: '북한산 자락과 맞닿아 있고 불광역을 중심으로' },
+    { path: '/areas/seoul-gangbukgu-suyudong', expectedH2: '수유동 주택과 아파트 벽면 상태를 고려한 탄성코트', snippet: '북한산 자락 아래 넓게 자리 잡은 수유동은' },
+    { path: '/areas/seoul-yangcheongu-sinjeongdong', expectedH2: '양천구 신정동 대단지와 뉴타운을 위한 탄성코트', snippet: '계남근린공원과 신정네거리역' },
+    { path: '/areas/seoul-mapogu-sinjeongdong', expectedH2: '광흥창역 인근 아담한 주거지, 마포구 신정동 탄성코트', snippet: '6호선 광흥창역과 서강대교 북단 인근' },
+    { path: '/areas/seoul', expectedH2: '도심 대단지부터 저층 주택까지, 서울 탄성코트 안내', snippet: '한강을 중심으로 산지와 평지' },
+    { path: '/areas/incheon', expectedH2: '해안 신도시부터 내륙 기존 주거지까지, 인천 탄성코트', snippet: '서해 연안의 송도·청라·영종 신도시부터' },
+    { path: '/areas/gyeonggi', expectedH2: '신도시 대단지와 기존 주거지를 아우르는 경기 탄성코트', snippet: '1기·2기 신도시의 대규모 계획 아파트 단지부터' },
+    { path: '/areas/incheon-gyeyang', expectedH2: '계양산 아래 택지 단지와 주택가, 계양구 탄성코트', snippet: '계양산 남쪽 자락과 굴포천' },
+  ];
+
+  for (const s of samples) {
+    const doc = getPageByPath(s.path, { pages: prodPages, includeUnpublished: true })!;
+    assert.ok(doc, `Missing page ${s.path}`);
+    const intro = doc.sections.find((sec) => sec.type === 'regional_intro');
+    assert.ok(intro && intro.type === 'regional_intro');
+    assert.equal(intro.heading, s.expectedH2, `H2 mismatch on ${s.path}`);
+    assert.equal(intro.paragraphs.length, 2, `Expected 2 paragraphs on ${s.path}`);
+    assert.ok(intro.paragraphs.join('\n').includes(s.snippet), `Body snippet missing on ${s.path}`);
+    assert.equal(intro.sourceNote, undefined, `Old sourceNote must be removed on imported ${s.path}`);
+    assert.ok(intro.imageId && intro.imageCaption, `Intro image & caption must be preserved on ${s.path}`);
+  }
+
+  // All 9 hold pages (과해동, 오곡동, 오쇠동 x 3 work types) must NOT be overwritten and must keep existing sourceNote
+  const holdRegions = ['seoul-gangseogu-gwahaedong', 'seoul-gangseogu-ogokdong', 'seoul-gangseogu-osoedong'];
+  let holdCount = 0;
+  for (const p of prodPages) {
+    if (p.regionId && holdRegions.includes(p.regionId)) {
+      const intro = p.sections.find((sec) => sec.type === 'regional_intro');
+      assert.ok(intro && intro.type === 'regional_intro');
+      assert.ok(intro.sourceNote && intro.sourceNote.includes('행정안전부'), `Hold page ${p.path} must remain untouched`);
+      holdCount++;
+    }
+  }
+  assert.equal(holdCount, 9, 'Strictly 9 hold pages must remain preserved');
+});
+
 // ============================================================================
 // SECTION 23: VERIFICATIONS A, B, C, D (ISOLATED TEMP DIR — ZERO PROD MUTATION)
 // ============================================================================
