@@ -1,0 +1,85 @@
+{
+  "pageId": "page-area-seoul",
+  "pageType": "AREA",
+  "path": "/areas/seoul",
+  "primaryKeyword": "서울 탄성코트",
+  "relatedKeywords": ["서울특별시 탄성코트", "서울 베란다 탄성코트", "서울 탄성코트 재시공", "서울 탄성코트 업체"],
+  "searchIntent": {
+    "intentKey": "seoul::elastic-coating",
+    "summary": "서울특별시 내 등록된 자치구별 탄성코트 종합 안내 및 작업명·하위 지역 탐색",
+    "candidateQueries": ["서울 탄성코트", "서울특별시 탄성코트", "서울 아파트 탄성코트"]
+  },
+  "serviceIds": ["balcony", "recoating"],
+  "regionId": "seoul",
+  "seo": {
+    "title": "서울 탄성코트 시공 안내 — 자치구별 작업 범위 확인 | 올케어",
+    "description": "서울특별시 강서구·양천구·구로구·금천구·관악구·마포구·은평구·강북구 탄성코트 시공 안내. 자치구별 베란다 시공과 재시공 기준을 확인해 보세요.",
+    "ogImageId": "service-balcony-card"
+  },
+  "h1": "서울 탄성코트 올케어",
+  "sections": [
+    {
+      "id": "seoul-hero",
+      "type": "hero",
+      "variant": "regional_centered",
+      "eyebrow": "서울특별시 · ELASTIC COATING",
+      "heading": "서울 탄성코트 올케어",
+      "subtitle": "베란다 · 세탁실 · 다용도실 · 기존 도막 재시공",
+      "imageId": "service-balcony-card",
+      "showCta": true,
+      "primaryCtaLabel": "카카오톡 사진 상담"
+    },
+    {
+      "id": "seoul-regional-intro",
+      "type": "regional_intro",
+      "eyebrow": "서울특별시 탄성코트",
+      "heading": "서울 지역 탄성코트, 자치구와 생활권에 맞춰 안내합니다.",
+      "paragraphs": [
+        "서울특별시는 대단지 아파트와 연립·다세대주택이 권역별로 혼재해 있어, 거주 중인 주택 유형과 기존 벽면 마감 상태에 따라 베란다 신규 탄성코트와 기존 탄성층 재시공의 판단 기준이 달라집니다.",
+        "현재 서울 서남·서북·동북 권역 8개 자치구(강서·양천·구로·금천·관악·마포·은평·강북구)와 하위 73개 동의 상세 안내 문서를 순차 구축해 운영 중이며, 각 구·동 페이지에서 작업명 3종 안내를 바로 확인하실 수 있습니다.",
+        "실제 방문 시공 가능 여부와 세부 작업 일정은 시공 희망 공간의 전체 사진과 손상 부위 사진을 통해 상담 시 확인해 드립니다."
+      ],
+      "sourceNote": "지역 행정구역 기준: 행정안전부 공식 코드(2026-11-11). 실제 방문 가능 여부 및 일정은 상담 시 확인합니다.",
+      "imageId": "hero-01",
+      "imageAlt": "탄성코트 시공이 완료된 일반 주거공간 베란다 벽면 참고 사진",
+      "imageCaption": "※ 일반 주거공간 탄성코트 시공 완료 참고 사진 (특정 현장 사례 아님)"
+    },
+    {
+      "id": "seoul-districts",
+      "type": "region_links",
+      "variant": "directory",
+      "heading": "서울특별시 등록 자치구별 탄성코트 안내",
+      "subtitle": "자치구를 선택하면 탄성코트 종합 안내, 베란다 탄성코트, 탄성코트 재시공 및 하위 동 상세 페이지로 이동하실 수 있습니다.",
+      "coverageNote": "추가 자치구 문서는 준비되는 대로 순차 등록됩니다."
+    },
+    {
+      "id": "seoul-services",
+      "type": "service_cards",
+      "variant": "portfolio",
+      "heading": "서울 탄성코트 핵심 시공서비스",
+      "subtitle": "신규 베란다 마감과 기존 도막 재시공의 차이를 먼저 확인해 보세요.",
+      "serviceIds": ["balcony", "recoating"]
+    },
+    {
+      "id": "seoul-cta",
+      "type": "cta",
+      "heading": "시공 범위 상담 안내",
+      "description": "거주 지역과 베란다 벽면 사진을 전달해 주시면 방문 가능 여부와 필요한 작업 범위를 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": false,
+    "showInMainCards": false,
+    "cardLabel": "서울 탄성코트",
+    "cardOrder": 1
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-17",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

@@ -45,15 +45,29 @@ export function V2Header() {
                   <span className="text-[10px] text-[#787268]" aria-hidden="true">▼</span>
                 </Link>
                 <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity absolute left-0 top-full pt-1 z-50">
-                  <div className="min-w-[180px] rounded-md border border-[#E2DBD0] bg-white shadow-md py-1.5">
+                  <div className="min-w-[230px] rounded-lg border border-[#E2DBD0] bg-white shadow-lg py-2 divide-y divide-[#F0ECE3]">
                     {item.children.map((child) => (
-                      <Link
-                        key={child.pageId}
-                        href={child.href}
-                        className="block px-4 py-2 text-sm font-medium text-[#1F241E] hover:bg-[#F6F4EF] hover:text-[#3F4A38]"
-                      >
-                        {child.label}
-                      </Link>
+                      <div key={child.pageId} className="py-1 first:pt-0 last:pb-0">
+                        <Link
+                          href={child.href}
+                          className="block px-4 py-1.5 text-sm font-bold text-[#1F241E] hover:bg-[#F6F4EF] hover:text-[#3F4A38]"
+                        >
+                          {child.label}
+                        </Link>
+                        {child.children && child.children.length > 0 && (
+                          <div className="pl-3 pb-1">
+                            {child.children.map((sub) => (
+                              <Link
+                                key={sub.pageId}
+                                href={sub.href}
+                                className="block px-4 py-1 text-xs font-medium text-[#57524A] hover:bg-[#F6F4EF] hover:text-[#283024]"
+                              >
+                                └ {sub.label}
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     ))}
                   </div>
                 </div>

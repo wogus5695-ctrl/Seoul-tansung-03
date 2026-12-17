@@ -69,14 +69,29 @@ export function V2MobileMenu({
                     {item.children && item.children.length > 0 && (
                       <div className="mt-1.5 pl-4 border-l-2 border-[#E2DBD0] flex flex-col gap-1">
                         {item.children.map((child) => (
-                          <Link
-                            key={child.pageId}
-                            href={child.href}
-                            onClick={() => setOpen(false)}
-                            className="py-2 text-sm font-medium text-[#57524A] hover:text-[#1F241E]"
-                          >
-                            {child.label}
-                          </Link>
+                          <div key={child.pageId} className="flex flex-col">
+                            <Link
+                              href={child.href}
+                              onClick={() => setOpen(false)}
+                              className="py-1.5 text-sm font-semibold text-[#1F241E] hover:text-[#3F4A38]"
+                            >
+                              {child.label}
+                            </Link>
+                            {child.children && child.children.length > 0 && (
+                              <div className="pl-3 pb-1 flex flex-wrap gap-1.5">
+                                {child.children.map((sub) => (
+                                  <Link
+                                    key={sub.pageId}
+                                    href={sub.href}
+                                    onClick={() => setOpen(false)}
+                                    className="px-2.5 py-1 rounded-full bg-[#F6F4EF] border border-[#E2DBD0] text-xs font-medium text-[#3F4A38] hover:border-[#3F4A38]"
+                                  >
+                                    {sub.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         ))}
                       </div>
                     )}

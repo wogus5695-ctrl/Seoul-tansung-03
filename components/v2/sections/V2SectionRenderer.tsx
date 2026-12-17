@@ -57,17 +57,40 @@ export function V2SectionRenderer({
         const section = resolveSharedSection(rawSection);
         switch (section.type) {
           case 'hero': {
+            const heroImg = getApprovedMediaAsset(section.imageId, media);
             if (section.variant === 'regional_centered') {
               return (
                 <section
                   id={section.id}
                   key={section.id}
                   aria-labelledby={`${section.id}-heading`}
-                  className="w-full py-14 sm:py-20 lg:py-24 bg-gradient-to-br from-[#283024] via-[#343F2F] to-[#232B20] text-white border-b border-[#3F4A38]"
+                  className="relative overflow-hidden w-full py-14 sm:py-20 lg:py-24 bg-[#283024] text-white border-b border-[#3F4A38]"
                 >
-                  <div className="v2-container max-w-[960px] text-center space-y-5 sm:space-y-6">
+                  {heroImg && (
+                    <>
+                      <img
+                        src={heroImg.filePath}
+                        alt=""
+                        aria-hidden="true"
+                        width={heroImg.width}
+                        height={heroImg.height}
+                        fetchPriority="high"
+                        loading="eager"
+                        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                          backgroundImage:
+                            'linear-gradient(180deg, rgba(31,38,28,0.80) 0%, rgba(40,48,36,0.86) 52%, rgba(29,36,26,0.84) 100%)',
+                        }}
+                      />
+                    </>
+                  )}
+                  <div className="relative z-10 v2-container max-w-[960px] text-center space-y-5 sm:space-y-6">
                     {section.eyebrow && (
-                      <p className="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-white/10 border border-white/20 text-xs sm:text-[13px] font-semibold text-[#DCE6D3] tracking-wide">
+                      <p className="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-white/12 backdrop-blur-xs border border-white/25 text-xs sm:text-[13px] font-semibold text-[#DCE6D3] tracking-wide">
                         {section.eyebrow}
                       </p>
                     )}
@@ -77,7 +100,7 @@ export function V2SectionRenderer({
                     >
                       {section.heading || page.h1}
                     </h1>
-                    <p className="text-[15px] sm:text-[18px] text-[#E2DBD0] leading-[1.65] max-w-2xl mx-auto break-keep">
+                    <p className="text-[15px] sm:text-[18px] text-[#E6E1D8] leading-[1.65] max-w-2xl mx-auto break-keep">
                       {section.subtitle}
                     </p>
                     {section.showCta !== false && (
@@ -97,19 +120,22 @@ export function V2SectionRenderer({
                             target="_blank"
                             rel="noopener noreferrer"
                             {...buildCtaDataAttributes(measurementCtx, 'kakao', `hero:${section.id}`)}
-                            className="inline-flex items-center justify-center rounded-full bg-white/10 border border-white/35 text-white font-semibold px-6 py-3.5 text-sm sm:text-[15px] hover:bg-white/20 transition-colors"
+                            className="inline-flex items-center justify-center rounded-full bg-white/12 backdrop-blur-xs border border-white/35 text-white font-semibold px-6 py-3.5 text-sm sm:text-[15px] hover:bg-white/22 transition-colors"
                           >
                             {section.primaryCtaLabel || '카카오톡 사진 상담'}
                           </a>
                         )}
                       </div>
                     )}
+                    {heroImg && (
+                      <p className="pt-1 text-[11px] text-white/65">
+                        ※ 배경 사진은 올케어 일반 시공 참고 이미지입니다.
+                      </p>
+                    )}
                   </div>
                 </section>
               );
             }
-
-            const heroImg = getApprovedMediaAsset(section.imageId, media);
             const hasImageSlot = Boolean(section.imageId);
             if (section.variant === 'fullwidth' && heroImg) {
               const headingLines = (section.heading || page.h1).split('\n');
@@ -897,6 +923,7 @@ export function V2SectionRenderer({
           }
 
           case 'regional_intro': {
+            const introImg = getApprovedMediaAsset(section.imageId, media);
             return (
               <section
                 id={section.id}
@@ -904,7 +931,7 @@ export function V2SectionRenderer({
                 aria-labelledby={`${section.id}-heading`}
                 className="w-full py-14 sm:py-20 bg-white border-b border-[#E2DBD0]"
               >
-                <div className="v2-container max-w-[1240px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start text-left">
+                <div className="v2-container max-w-[1240px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center text-left">
                   <div className="lg:col-span-7 space-y-5">
                     {section.eyebrow && (
                       <p className="text-xs sm:text-[13px] font-semibold tracking-wide text-[#5A6550]">
@@ -929,46 +956,25 @@ export function V2SectionRenderer({
                     )}
                   </div>
 
-                  <aside className="lg:col-span-5 rounded-2xl border border-[#E2DBD0] bg-[#F6F4EF] p-6 sm:p-8 space-y-5">
-                    <div className="space-y-1.5 border-b border-[#E2DBD0] pb-4">
-                      <p className="text-xs font-semibold text-[#5A6550]">상담 안내</p>
-                      <h3 className="text-lg sm:text-xl font-bold text-[#1F241E] leading-snug break-keep">
-                        {section.consultCardTitle}
-                      </h3>
-                    </div>
-
-                    <ul className="space-y-3 text-sm sm:text-[15px] text-[#3E3A33]">
-                      {section.consultCardItems.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
-                          <span aria-hidden="true" className="text-[#3F4A38] font-bold mt-0.5 shrink-0">✓</span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="pt-2 flex flex-col gap-2.5">
-                      {SITE_CONFIG_V2.phone && (
-                        <a
-                          href={SITE_CONFIG_V2.phoneHref || `tel:${SITE_CONFIG_V2.phone}`}
-                          {...buildCtaDataAttributes(measurementCtx, 'phone', `regional_intro:${section.id}`)}
-                          className="w-full inline-flex items-center justify-center rounded-full bg-[#283024] text-white font-bold px-5 py-3 text-sm hover:bg-[#3F4A38] transition-colors"
-                        >
-                          전화 상담 ({SITE_CONFIG_V2.phone})
-                        </a>
+                  {introImg && (
+                    <figure className="lg:col-span-5 space-y-2.5">
+                      <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#F6F4EF]">
+                        <img
+                          src={introImg.filePath}
+                          alt={section.imageAlt || introImg.defaultAlt}
+                          width={introImg.width}
+                          height={introImg.height}
+                          loading="lazy"
+                          className="w-full h-full object-cover object-center"
+                        />
+                      </div>
+                      {section.imageCaption && (
+                        <figcaption className="text-xs text-[#787268] leading-relaxed">
+                          {section.imageCaption}
+                        </figcaption>
                       )}
-                      {SITE_CONFIG_V2.kakaoConsultUrl && (
-                        <a
-                          href={SITE_CONFIG_V2.kakaoConsultUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          {...buildCtaDataAttributes(measurementCtx, 'kakao', `regional_intro:${section.id}`)}
-                          className="w-full inline-flex items-center justify-center rounded-full border border-[#CFC7B8] bg-white text-[#1F241E] font-semibold px-5 py-3 text-sm hover:border-[#3F4A38] transition-colors"
-                        >
-                          카카오톡 사진 상담
-                        </a>
-                      )}
-                    </div>
-                  </aside>
+                    </figure>
+                  )}
                 </div>
               </section>
             );
@@ -1228,6 +1234,9 @@ export function V2SectionRenderer({
                 REGIONAL_SERVICE: '세부 시공',
                 RELATED_REGION: '관련 지역',
               };
+              const childLinks = crossLinks.filter((l) => l.relation === 'CHILD_REGION');
+              const primaryCrossLinks = crossLinks.filter((l) => l.relation !== 'CHILD_REGION');
+
               return (
                 <section
                   id={section.id}
@@ -1249,42 +1258,80 @@ export function V2SectionRenderer({
                         </p>
                       )}
                     </div>
-                    <div className="flex flex-wrap gap-3">
-                      {crossLinks.map((lnk) => (
-                        <Link
-                          key={lnk.href}
-                          href={lnk.href}
-                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E2DBD0] bg-white text-sm font-semibold text-[#1F241E] hover:border-[#3F4A38] transition-colors"
-                        >
-                          <span className="text-[11px] font-medium text-[#5A6550]">
-                            {RELATION_LABELS[lnk.relation] || '관련 지역'}
-                          </span>
-                          <span>{lnk.label}</span>
-                          <span aria-hidden="true" className="text-[#5A6550]">→</span>
-                        </Link>
-                      ))}
-                    </div>
+
+                    {primaryCrossLinks.length > 0 && (
+                      <div className="flex flex-wrap gap-3">
+                        {primaryCrossLinks.map((lnk) => (
+                          <Link
+                            key={lnk.href}
+                            href={lnk.href}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E2DBD0] bg-white text-sm font-semibold text-[#1F241E] hover:border-[#3F4A38] transition-colors"
+                          >
+                            <span className="text-[11px] font-medium text-[#5A6550]">
+                              {RELATION_LABELS[lnk.relation] || '관련 지역'}
+                            </span>
+                            <span>{lnk.label}</span>
+                            <span aria-hidden="true" className="text-[#5A6550]">→</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+
+                    {childLinks.length > 0 && (
+                      <div className="space-y-3 pt-2 border-t border-[#E2DBD0]">
+                        <p className="text-xs font-semibold text-[#5A6550]">
+                          하위 동별 안내 ({childLinks.length}곳)
+                        </p>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                          {childLinks.map((lnk) => (
+                            <Link
+                              key={lnk.href}
+                              href={lnk.href}
+                              className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-[#E2DBD0] bg-white text-sm font-semibold text-[#1F241E] hover:border-[#3F4A38] hover:text-[#283024] transition-colors"
+                            >
+                              <span className="truncate">{lnk.label}</span>
+                              <span aria-hidden="true" className="text-[#5A6550] shrink-0">→</span>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </section>
               );
             }
 
-            // Keep top-level directory & service-page region links focused on SIGUGUN representative pages
-            // so hundreds of sub-dongs never dump flatly onto /areas or /services/* (Section 13 & 19).
+            // Scope directory & service-page region links cleanly:
+            // - On SIDO hubs (/areas/seoul, /areas/incheon, /services/balcony/seoul, /services/recoating/seoul):
+            //   show ONLY that SIDO's SIGUGUN pages for that exact pageType/service.
+            // - On /services/balcony & /services/recoating: show accessible SIDO hubs first + SIGUGUN pages.
+            // - On /areas: show all SIGUGUN AREA pages grouped by metropolitan region (with links to SIDO hubs).
+            const currentRegionMeta = page.regionId ? regions.find((r) => r.regionId === page.regionId) : undefined;
+            const isSidoHubPage = currentRegionMeta?.level === 'SIDO';
             const isCommonServicePage = page.pageType === 'SERVICE' && Boolean(page.serviceIds?.[0]);
-            const targetServiceSlug = isCommonServicePage ? page.serviceIds?.[0] : undefined;
+            const targetServiceSlug =
+              isCommonServicePage || (isSidoHubPage && page.pageType === 'SERVICE_AREA')
+                ? page.serviceIds?.[0]
+                : undefined;
 
             const areaPages = allPages.filter((p) => {
-              if (!isPageAccessible(p, includeUnpublished)) return false;
+              if (p.pageId === page.pageId || !isPageAccessible(p, includeUnpublished)) return false;
               const reg = p.regionId ? regions.find((r) => r.regionId === p.regionId) : undefined;
               if (reg && reg.level === 'DONG') return false;
+
+              if (isSidoHubPage && currentRegionMeta) {
+                if (reg?.parentRegionId !== currentRegionMeta.regionId) return false;
+                if (page.pageType === 'SERVICE_AREA' && targetServiceSlug) {
+                  return p.pageType === 'SERVICE_AREA' && p.serviceIds?.[0] === targetServiceSlug;
+                }
+                return p.pageType === 'AREA';
+              }
 
               if (section.variant !== 'directory' && targetServiceSlug) {
                 if (p.pageType === 'SERVICE_AREA' && p.serviceIds?.[0] === targetServiceSlug) {
                   return true;
                 }
-                if (p.pageType === 'AREA' && p.regionId) {
-                  // Fallback to AREA page if no dedicated SERVICE_AREA exists for this region+service (e.g. incheon-gyeyang)
+                if (p.pageType === 'AREA' && p.regionId && reg?.level !== 'SIDO') {
                   const hasDedicatedSvcArea = allPages.some(
                     (sp) =>
                       sp.pageType === 'SERVICE_AREA' &&
@@ -1297,7 +1344,7 @@ export function V2SectionRenderer({
                 return false;
               }
 
-              return p.pageType === 'AREA';
+              return p.pageType === 'AREA' && reg?.level !== 'SIDO';
             });
 
             if (section.variant === 'directory') {
@@ -1394,6 +1441,13 @@ export function V2SectionRenderer({
                                   ? `${regionMeta.sido} ${regionMeta.name}`
                                   : ap.navigation?.cardLabel || ap.h1;
 
+                                const isSingleServiceHub = Boolean(isSidoHubPage && page.pageType === 'SERVICE_AREA' && targetServiceSlug);
+                                const singleServiceLabel =
+                                  targetServiceSlug === 'balcony' ? '베란다 탄성코트 안내 보기' : '탄성코트 재시공 안내 보기';
+                                const childSectionAnchor = isSingleServiceHub
+                                  ? `${ap.path}#${rid}-${targetServiceSlug}-links`
+                                  : `${ap.path}#${rid}-related-regions`;
+
                                 return (
                                   <article
                                     key={ap.pageId}
@@ -1417,41 +1471,51 @@ export function V2SectionRenderer({
                                         </Link>
                                       </h4>
 
-                                      <nav
-                                        aria-label={`${districtHeading} 시공 작업명 탐색`}
-                                        className="flex flex-col gap-1.5 pt-1"
-                                      >
+                                      {isSingleServiceHub ? (
                                         <Link
                                           href={ap.path}
-                                          className="flex items-center justify-between rounded-lg bg-[#F6F4EF] px-3 py-2 text-sm font-semibold text-[#1F241E] hover:bg-[#E9EFE5] hover:text-[#283024] transition-colors"
+                                          className="flex items-center justify-between rounded-lg bg-[#F6F4EF] px-3 py-2.5 text-sm font-semibold text-[#1F241E] hover:bg-[#E9EFE5] hover:text-[#283024] transition-colors"
                                         >
-                                          <span>탄성코트</span>
+                                          <span>{singleServiceLabel}</span>
                                           <span aria-hidden="true" className="text-[#5A6550]">→</span>
                                         </Link>
-                                        {balconyPage && (
+                                      ) : (
+                                        <nav
+                                          aria-label={`${districtHeading} 시공 작업명 탐색`}
+                                          className="flex flex-col gap-1.5 pt-1"
+                                        >
                                           <Link
-                                            href={balconyPage.path}
+                                            href={ap.path}
                                             className="flex items-center justify-between rounded-lg bg-[#F6F4EF] px-3 py-2 text-sm font-semibold text-[#1F241E] hover:bg-[#E9EFE5] hover:text-[#283024] transition-colors"
                                           >
-                                            <span>베란다 탄성코트</span>
+                                            <span>탄성코트</span>
                                             <span aria-hidden="true" className="text-[#5A6550]">→</span>
                                           </Link>
-                                        )}
-                                        {recoatingPage && (
-                                          <Link
-                                            href={recoatingPage.path}
-                                            className="flex items-center justify-between rounded-lg bg-[#F6F4EF] px-3 py-2 text-sm font-semibold text-[#1F241E] hover:bg-[#E9EFE5] hover:text-[#283024] transition-colors"
-                                          >
-                                            <span>탄성코트 재시공</span>
-                                            <span aria-hidden="true" className="text-[#5A6550]">→</span>
-                                          </Link>
-                                        )}
-                                      </nav>
+                                          {balconyPage && (
+                                            <Link
+                                              href={balconyPage.path}
+                                              className="flex items-center justify-between rounded-lg bg-[#F6F4EF] px-3 py-2 text-sm font-semibold text-[#1F241E] hover:bg-[#E9EFE5] hover:text-[#283024] transition-colors"
+                                            >
+                                              <span>베란다 탄성코트</span>
+                                              <span aria-hidden="true" className="text-[#5A6550]">→</span>
+                                            </Link>
+                                          )}
+                                          {recoatingPage && (
+                                            <Link
+                                              href={recoatingPage.path}
+                                              className="flex items-center justify-between rounded-lg bg-[#F6F4EF] px-3 py-2 text-sm font-semibold text-[#1F241E] hover:bg-[#E9EFE5] hover:text-[#283024] transition-colors"
+                                            >
+                                              <span>탄성코트 재시공</span>
+                                              <span aria-hidden="true" className="text-[#5A6550]">→</span>
+                                            </Link>
+                                          )}
+                                        </nav>
+                                      )}
                                     </div>
 
                                     {childDongCount > 0 && (
                                       <Link
-                                        href={`${ap.path}#${rid}-related-regions`}
+                                        href={childSectionAnchor}
                                         className="text-xs font-semibold text-[#3F4A38] pt-2.5 border-t border-[#F0ECE3] hover:underline"
                                       >
                                         하위 지역 {childDongCount}곳 보기 →

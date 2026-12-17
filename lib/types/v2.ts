@@ -375,8 +375,11 @@ export interface RegionalIntroSectionData {
   readonly heading: string;
   readonly paragraphs: readonly string[];
   readonly sourceNote?: string;
-  readonly consultCardTitle: string;
-  readonly consultCardItems: readonly string[];
+  readonly imageId?: string;
+  readonly imageAlt?: string;
+  readonly imageCaption?: string;
+  readonly consultCardTitle?: string;
+  readonly consultCardItems?: readonly string[];
 }
 
 export type ContentSection =

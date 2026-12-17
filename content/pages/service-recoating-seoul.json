@@ -1,0 +1,83 @@
+{
+  "pageId": "page-service-recoating-seoul",
+  "pageType": "SERVICE_AREA",
+  "path": "/services/recoating/seoul",
+  "primaryKeyword": "서울 탄성코트 재시공",
+  "relatedKeywords": ["서울특별시 탄성코트 재시공", "서울 베란다 탄성코트 벗겨짐", "서울 기존 도막 제거"],
+  "searchIntent": {
+    "intentKey": "seoul::recoating",
+    "summary": "서울특별시 자치구별 기존 탄성코트 들뜸·박리 재시공 판단 및 탐색 허브",
+    "candidateQueries": ["서울 탄성코트 재시공", "서울 탄성코트 벗겨짐", "서울 탄성코트 들뜸 보수"]
+  },
+  "serviceIds": ["recoating"],
+  "regionId": "seoul",
+  "seo": {
+    "title": "서울 탄성코트 재시공 안내 — 자치구별 탐색 | 올케어",
+    "description": "서울특별시 8개 자치구 및 하위 동별 탄성코트 재시공 안내. 기존 도막 들뜸·박리 진단과 필요한 제거·보수 기준을 확인해 보세요.",
+    "ogImageId": "service-recoating-card"
+  },
+  "h1": "서울 탄성코트 재시공 올케어",
+  "sections": [
+    {
+      "id": "seoul-recoating-hero",
+      "type": "hero",
+      "variant": "regional_centered",
+      "eyebrow": "서울특별시 · RECOATING",
+      "heading": "서울 탄성코트 재시공 올케어",
+      "subtitle": "들뜸 · 박리 · 벗겨짐 · 바탕면 정리",
+      "imageId": "service-recoating-card",
+      "showCta": true,
+      "primaryCtaLabel": "손상 벽면 사진 상담"
+    },
+    {
+      "id": "seoul-recoating-intro",
+      "type": "regional_intro",
+      "eyebrow": "서울특별시 탄성코트 재시공",
+      "heading": "서울 탄성코트 재시공, 자치구와 동별로 바로 확인하세요.",
+      "paragraphs": [
+        "기존 탄성 도막이 부풀거나 껍질처럼 벗겨진 벽면은 단순 덧칠 시 재박리 우려가 있어, 손상 범위와 접착 상태를 기준으로 부분 정리 또는 제거 후 재도포 여부를 판단해야 합니다.",
+        "아래 서울 8개 자치구(강서·양천·구로·금천·관악·마포·은평·강북구) 재시공 페이지에서 각 구와 하위 73개 동의 재시공 판단 기준을 바로 확인하실 수 있습니다."
+      ],
+      "sourceNote": "지역 행정구역 기준: 행정안전부 공식 코드(2026-11-11). 실제 방문 가능 여부 및 일정은 상담 시 확인합니다.",
+      "imageId": "content-final-cta",
+      "imageAlt": "기존 도막 박리와 창호 하단 습기 및 오염 흔적이 나타난 벽면 일반 참고 사진",
+      "imageCaption": "※ 일반 주거공간 기존 도막 손상 상태 참고 사진 (특정 현장 사례 아님)"
+    },
+    {
+      "id": "seoul-recoating-districts",
+      "type": "region_links",
+      "variant": "directory",
+      "heading": "서울 자치구별 탄성코트 재시공 안내",
+      "subtitle": "자치구를 선택하면 해당 구의 재시공 안내 및 하위 동별 재시공 페이지로 이동합니다."
+    },
+    {
+      "id": "seoul-recoating-compare",
+      "type": "comparison",
+      "sharedRefId": "regional-recoating-overcoat-vs-recoat",
+      "variant": "two_col_guide",
+      "heading": "단순 덧칠과 탄성코트 재시공의 차이",
+      "items": []
+    },
+    {
+      "id": "seoul-recoating-cta",
+      "type": "cta",
+      "heading": "시공 범위 상담 안내",
+      "description": "벽면 전체 사진과 신경 쓰이는 손상 부위 사진을 보내주시면 방문 가능 여부와 필요한 작업 범위를 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": false,
+    "showInMainCards": false,
+    "cardLabel": "서울 탄성코트 재시공",
+    "cardOrder": 1
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-17",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

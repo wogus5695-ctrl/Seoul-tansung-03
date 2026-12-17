@@ -264,9 +264,10 @@ runTest('16c. Balcony & Recoating pages have distinct H1/Title/Description/Secti
   const servicesMenu = previewNav.find((item) => item.href === '/services');
   assert.ok(servicesMenu, 'Hierarchical menu must include /services top-level item');
   assert.equal(servicesMenu.label, '시공서비스');
-  assert.equal(servicesMenu.children?.length, 2, '시공서비스 must contain 2 child services');
-  assert.equal(servicesMenu.children?.[0].href, '/services/balcony');
-  assert.equal(servicesMenu.children?.[1].href, '/services/recoating');
+  assert.equal(servicesMenu.children?.length, 3, '시공서비스 must contain 3 service categories (탄성코트, 베란다 탄성코트, 탄성코트 재시공)');
+  assert.equal(servicesMenu.children?.[0].href, '/areas');
+  assert.equal(servicesMenu.children?.[1].href, '/services/balcony');
+  assert.equal(servicesMenu.children?.[2].href, '/services/recoating');
 });
 
 // Check 17: JSON-LD parses cleanly and references verified logo (no 404 logo-allcare.png)
@@ -723,9 +724,11 @@ runTest('23. Regional Master Data Integrity & V2 Bridge QA (STEP 08-04-07-E3: Ze
 
 runTest('24. Batch 01 Regional Service Page Production QA (243 Pages: 8 Seoul Districts x 3 Work Types, Differentiation, Cross-Links, Prod 404)', () => {
   const allAreaAndSvcArea = prodPages.filter((p) => p.pageType === 'AREA' || p.pageType === 'SERVICE_AREA');
-  assert.equal(allAreaAndSvcArea.length, 244, 'Must contain 1 Gyeyang + 243 Batch 01 pages (244 total)');
+  assert.equal(allAreaAndSvcArea.length, 248, 'Must contain 1 Gyeyang + 243 Batch 01 + 4 SIDO hubs (248 total)');
 
-  const batch01 = allAreaAndSvcArea.filter((p) => p.regionId !== 'incheon-gyeyang');
+  const batch01 = allAreaAndSvcArea.filter(
+    (p) => p.regionId !== 'incheon-gyeyang' && p.regionId !== 'seoul' && p.regionId !== 'incheon'
+  );
   assert.equal(batch01.length, 243);
 
   const typeA = batch01.filter((p) => p.pageType === 'AREA');
@@ -776,8 +779,8 @@ runTest('24. Batch 01 Regional Service Page Production QA (243 Pages: 8 Seoul Di
 });
 
 runTest('25. Regional Landing Enhancement QA (STEP 08-04-07-E3-B3: Centered Hero, Regional Intro, /areas 3-Link Hub, Service Links, CTA & 255-Doc Guard)', () => {
-  // 7. Strictly 255 total pages (0 new regional pages created)
-  assert.equal(prodPages.length, 255, 'Total page count must remain strictly 255');
+  // 7. Strictly 259 total pages (255 + 4 SIDO metropolitan hubs)
+  assert.equal(prodPages.length, 259, 'Total page count must be strictly 259 (255 + 4 SIDO hubs)');
 
   // 1. Existing Home & Service Heroes unaffected
   const homePage = prodPages.find((p) => p.path === '/')!;
@@ -788,7 +791,7 @@ runTest('25. Regional Landing Enhancement QA (STEP 08-04-07-E3-B3: Centered Hero
   assert.equal(homeHero?.type === 'hero' ? homeHero.variant : null, 'fullwidth');
   assert.equal(balconyHero?.type === 'hero' ? balconyHero.variant : null, 'service_portfolio');
 
-  // 2. Regional centered Hero + regional_intro + consultation info card + protected bottom CTA in initial SSR HTML
+  // 2. Regional centered Hero with background photo + regional_intro with photo + protected bottom CTA
   const gsA = prodPages.find((p) => p.path === '/areas/seoul-gangseogu')!;
   const gsB = prodPages.find((p) => p.path === '/services/balcony/seoul-gangseogu')!;
   const gsC = prodPages.find((p) => p.path === '/services/recoating/seoul-gangseogu')!;
@@ -797,7 +800,8 @@ runTest('25. Regional Landing Enhancement QA (STEP 08-04-07-E3-B3: Centered Hero
       React.createElement(V2SectionRenderer, { page: p, allPages: prodPages, includeUnpublished: true })
     );
     assert.ok(html.includes(p.h1), `Missing H1 on ${p.path}`);
-    assert.ok(html.includes('상담 안내'), `Missing regional_intro consultation card on ${p.path}`);
+    assert.ok(html.includes('일반 시공 참고 이미지'), `Missing Hero background photo notice on ${p.path}`);
+    assert.ok(html.includes('한국부동산원'), `Missing official 2026-08-31 housing source on ${p.path}`);
     assert.ok(html.includes('/images/allcare/web/consultation-work-bg.jpg'), `Missing protected bottom CTA bg on ${p.path}`);
     assert.ok(html.includes('010-8492-6900') && html.includes('https://pf.kakao.com/_UjxcFX'));
   }
@@ -830,6 +834,39 @@ runTest('25. Regional Landing Enhancement QA (STEP 08-04-07-E3-B3: Centered Hero
   );
   assert.ok(!areasProdHtml.includes('href="/areas/seoul-gangseogu"'));
   assert.ok(!generateSitemapXml(prodPages).includes('<url>'));
+});
+
+runTest('26. Service Hierarchy, 4 Metropolitan Hubs & 5-Level Breadcrumbs QA (STEP 08-04-07-E3-B5)', () => {
+  const hubPaths = ['/areas/seoul', '/areas/incheon', '/services/balcony/seoul', '/services/recoating/seoul'];
+  for (const hp of hubPaths) {
+    const doc = getPageByPath(hp, { pages: prodPages, includeUnpublished: true });
+    assert.ok(doc, `Metropolitan hub must exist in preview: ${hp}`);
+    assert.equal(getPageByPath(hp, { pages: prodPages, includeUnpublished: false }), null, `Hub must 404 in prod: ${hp}`);
+  }
+  assert.equal(getPageByPath('/areas/gyeonggi', { pages: prodPages, includeUnpublished: true }), null, 'Empty gyeonggi hub must NOT be created');
+
+  // Header nested service hierarchy
+  const nav = getHeaderNavLinks(prodPages, true);
+  const svcMenu = nav.find((n) => n.href === '/services')!;
+  assert.equal(svcMenu.children?.length, 3);
+  assert.ok(svcMenu.children?.[0].children?.some((c) => c.href === '/areas/seoul'));
+  assert.ok(svcMenu.children?.[0].children?.some((c) => c.href === '/areas/incheon'));
+  assert.ok(svcMenu.children?.[1].children?.some((c) => c.href === '/services/balcony/seoul'));
+  assert.ok(svcMenu.children?.[2].children?.some((c) => c.href === '/services/recoating/seoul'));
+
+  // 5-level Breadcrumbs for Magok-dong Balcony & Recoating
+  const magokB = getPageByPath('/services/balcony/seoul-gangseogu-magokdong', { pages: prodPages, includeUnpublished: true })!;
+  const magokC = getPageByPath('/services/recoating/seoul-gangseogu-magokdong', { pages: prodPages, includeUnpublished: true })!;
+  const crumbsB = buildBreadcrumbs(magokB, prodPages, true);
+  const crumbsC = buildBreadcrumbs(magokC, prodPages, true);
+  assert.deepEqual(
+    crumbsB.map((c) => c.href),
+    ['/', '/services/balcony', '/services/balcony/seoul', '/services/balcony/seoul-gangseogu', '/services/balcony/seoul-gangseogu-magokdong']
+  );
+  assert.deepEqual(
+    crumbsC.map((c) => c.href),
+    ['/', '/services/recoating', '/services/recoating/seoul', '/services/recoating/seoul-gangseogu', '/services/recoating/seoul-gangseogu-magokdong']
+  );
 });
 
 // ============================================================================
