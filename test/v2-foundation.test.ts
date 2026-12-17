@@ -1646,12 +1646,12 @@ runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C
   assert.ok(mapAsset, 'capital-service-coverage-map must be registered');
   assert.equal(mapAsset.usageScope, 'GLOBAL');
   assert.equal(mapAsset.regionAttribution, 'GENERAL_REFERENCE');
-  assert.equal(mapAsset.approvedForPublic, false, 'C-option: map image held until rights confirmed');
-  assert.equal(mapAsset.width, 1024);
-  assert.equal(mapAsset.height, 989);
+  assert.equal(mapAsset.approvedForPublic, true, 'Licensed geoBoundaries/Natural Earth SVG map approved for public');
+  assert.equal(mapAsset.width, 1000);
+  assert.equal(mapAsset.height, 960);
   assert.ok(
     fs.existsSync(path.join(process.cwd(), 'public', mapAsset.filePath.replace(/^\//, ''))),
-    'allcare-capital-coverage.webp must exist in public/'
+    'allcare-capital-coverage.svg must exist in public/'
   );
 
   // 2. Total document counts unchanged
@@ -1675,7 +1675,8 @@ runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C
   );
   assert.ok(areasHtml.includes('ALLCARE SERVICE AREAS'));
   assert.ok(areasHtml.includes('서울·경기·인천,'));
-  assert.ok(!areasHtml.includes('/images/allcare/web/allcare-capital-coverage.webp'), 'C-option: unverified map image excluded');
+  assert.ok(areasHtml.includes('/images/allcare/web/allcare-capital-coverage.svg'), 'Licensed SVG map must render on /areas');
+  assert.ok(areasHtml.includes('geoBoundaries / Natural Earth'), 'Map license attribution must render on /areas');
   assert.ok(!areasHtml.includes('현재 지역'), '/areas must not highlight a single active region');
   assert.ok(areasHtml.includes('href="/areas/seoul"'));
   assert.ok(areasHtml.includes('href="/areas/gyeonggi"'));
@@ -1800,7 +1801,8 @@ runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C
     assert.ok(html.includes(hub.h1), `Missing H1 on ${spec.path}`);
     assert.ok(html.includes(intro.heading), `Missing locked regional_intro H2 on ${spec.path}`);
     assert.ok(html.includes(cta.heading), `Missing locked CTA heading on ${spec.path}`);
-    assert.ok(!html.includes('/images/allcare/web/allcare-capital-coverage.webp'), `C-option: unverified map image excluded on ${spec.path}`);
+    assert.ok(html.includes('/images/allcare/web/allcare-capital-coverage.svg'), `Licensed SVG map must render on ${spec.path}`);
+    assert.ok(html.includes('geoBoundaries / Natural Earth'), `Map attribution must render on ${spec.path}`);
     assert.ok(html.includes('현재 지역'), `Missing active region badge on ${spec.path}`);
     assert.ok(!html.includes(`href="${spec.path}"`), `Self-referencing href found on ${spec.path}`);
     assert.ok(!restrictedSvcImgRe.test(html), `Restricted SERVICES_ONLY image leaked onto ${spec.path}`);
