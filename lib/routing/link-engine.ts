@@ -164,6 +164,183 @@ export function getRelatedRegionLinks(params: {
   return links;
 }
 
+export type RegionalLinkRelation =
+  | 'REGIONAL_MAIN'
+  | 'PARENT_REGION'
+  | 'CHILD_REGION'
+  | 'RELATED_REGION'
+  | 'REGIONAL_SERVICE';
+
+export interface RegionalCrossLinkItem {
+  readonly relation: RegionalLinkRelation;
+  readonly pageId: string;
+  readonly regionId: string | null;
+  readonly label: string;
+  readonly href: string;
+}
+
+export interface RegionHierarchyResolution {
+  readonly current: RegionDefinition | null;
+  readonly ancestors: readonly RegionDefinition[]; // Ordered top-down (e.g. [SIDO, SIGUGUN])
+  readonly children: readonly RegionDefinition[];
+  readonly sameNameRegions: readonly RegionDefinition[]; // Distinct regions sharing the same `name`
+}
+
+/**
+ * Resolves arbitrary-depth administrative hierarchy (SIDO -> SIGUGUN -> DONG)
+ * purely from RegionDefinition data (never inferred from URL folder depth).
+ * Distinguishes identical region names across different parents via `regionId` + `parentRegionId`.
+ */
+export function resolveRegionHierarchy(
+  regionId: string,
+  regions: readonly RegionDefinition[] = REGION_REGISTRY
+): RegionHierarchyResolution {
+  const byId = new Map(regions.map((r) => [r.regionId, r]));
+  const current = byId.get(regionId) ?? null;
+  if (!current) {
+    return { current: null, ancestors: [], children: [], sameNameRegions: [] };
+  }
+
+  const ancestors: RegionDefinition[] = [];
+  const visited = new Set<string>([current.regionId]);
+  let cursor = current.parentRegionId ? byId.get(current.parentRegionId) : undefined;
+  while (cursor && !visited.has(cursor.regionId)) {
+    visited.add(cursor.regionId);
+    ancestors.unshift(cursor);
+    cursor = cursor.parentRegionId ? byId.get(cursor.parentRegionId) : undefined;
+  }
+
+  const children = regions.filter((r) => r.parentRegionId === current.regionId);
+  const sameNameRegions = regions.filter(
+    (r) => r.name === current.name && r.regionId !== current.regionId
+  );
+
+  return { current, ancestors, children, sameNameRegions };
+}
+
+/**
+ * Resolves accessible cross-region & regional-service links for a regional page.
+ * Strictly enforces:
+ * - Only real, accessible pages (`isPageAccessible`)
+ * - Zero links to unregistered or private/draft pages in production
+ * - Deduplicated by canonical `href`
+ */
+export function getRegionalCrossLinks(params: {
+  page: PageDocument;
+  pages: readonly PageDocument[];
+  regions?: readonly RegionDefinition[];
+  includeUnpublished?: boolean;
+}): RegionalCrossLinkItem[] {
+  const includeUnpublished = params.includeUnpublished ?? isLocalPreviewEnabled();
+  const regions = params.regions ?? REGION_REGISTRY;
+  const currentRegionId = params.page.regionId;
+  if (!currentRegionId) return [];
+
+  const hierarchy = resolveRegionHierarchy(currentRegionId, regions);
+  const accessibleAreaPages = params.pages.filter(
+    (p) =>
+      p.pageId !== params.page.pageId &&
+      (p.pageType === 'AREA' || p.pageType === 'SERVICE_AREA') &&
+      isPageAccessible(p, includeUnpublished)
+  );
+
+  const seenHref = new Set<string>([params.page.path]);
+  const results: RegionalCrossLinkItem[] = [];
+
+  const pushIfNew = (relation: RegionalLinkRelation, target: PageDocument) => {
+    if (seenHref.has(target.path)) return;
+    seenHref.add(target.path);
+    results.push({
+      relation,
+      pageId: target.pageId,
+      regionId: target.regionId ?? null,
+      label: target.navigation?.cardLabel || target.h1,
+      href: target.path,
+    });
+  };
+
+  const isServiceArea = params.page.pageType === 'SERVICE_AREA';
+  const currentPrimarySvc = params.page.serviceIds?.[0];
+
+  if (isServiceArea && currentPrimarySvc) {
+    // On TYPE B/C (/services/{svc}/{region}):
+    // 1. Same region's main AREA page (/areas/{region})
+    const mainAreaPage = accessibleAreaPages.find(
+      (p) => p.pageType === 'AREA' && p.regionId === currentRegionId
+    );
+    if (mainAreaPage) pushIfNew('REGIONAL_MAIN', mainAreaPage);
+
+    // 2. Same region's sibling SERVICE_AREA page (e.g. balcony <-> recoating)
+    for (const sib of accessibleAreaPages) {
+      if (sib.pageType === 'SERVICE_AREA' && sib.regionId === currentRegionId) {
+        pushIfNew('REGIONAL_SERVICE', sib);
+      }
+    }
+
+    // 3. Parent region's SAME service page (/services/{svc}/{parent})
+    for (const anc of [...hierarchy.ancestors].reverse()) {
+      const parentSvcPage = accessibleAreaPages.find(
+        (p) =>
+          p.pageType === 'SERVICE_AREA' &&
+          p.regionId === anc.regionId &&
+          p.serviceIds?.[0] === currentPrimarySvc
+      );
+      if (parentSvcPage) pushIfNew('PARENT_REGION', parentSvcPage);
+    }
+
+    // 4. Child regions' SAME service pages (/services/{svc}/{child})
+    for (const child of hierarchy.children) {
+      const childSvcPage = accessibleAreaPages.find(
+        (p) =>
+          p.pageType === 'SERVICE_AREA' &&
+          p.regionId === child.regionId &&
+          p.serviceIds?.[0] === currentPrimarySvc
+      );
+      if (childSvcPage) pushIfNew('CHILD_REGION', childSvcPage);
+    }
+
+    return results;
+  }
+
+  // On TYPE A (/areas/{region}):
+  // 1. REGIONAL_SERVICE (same region's balcony & recoating pages)
+  for (const svcAreaPage of accessibleAreaPages) {
+    if (svcAreaPage.pageType === 'SERVICE_AREA' && svcAreaPage.regionId === currentRegionId) {
+      pushIfNew('REGIONAL_SERVICE', svcAreaPage);
+    }
+  }
+
+  // 2. PARENT_REGION (closest accessible ancestor first)
+  for (const anc of [...hierarchy.ancestors].reverse()) {
+    const parentPage = accessibleAreaPages.find(
+      (p) => p.pageType === 'AREA' && p.regionId === anc.regionId
+    );
+    if (parentPage) pushIfNew('PARENT_REGION', parentPage);
+  }
+
+  // 3. CHILD_REGION (only actually registered & accessible child region pages)
+  for (const child of hierarchy.children) {
+    const childPage = accessibleAreaPages.find(
+      (p) => p.pageType === 'AREA' && p.regionId === child.regionId
+    );
+    if (childPage) pushIfNew('CHILD_REGION', childPage);
+  }
+
+  // 4. RELATED_REGION (explicit page.relatedRegionIds + registry adjacentRegionIds)
+  const relatedIds = new Set<string>([
+    ...(params.page.relatedRegionIds ?? []),
+    ...(hierarchy.current?.adjacentRegionIds ?? []),
+  ]);
+  for (const rid of relatedIds) {
+    const relPage = accessibleAreaPages.find(
+      (p) => p.pageType === 'AREA' && p.regionId === rid
+    );
+    if (relPage) pushIfNew('RELATED_REGION', relPage);
+  }
+
+  return results;
+}
+
 export function buildBreadcrumbs(
   page: PageDocument,
   pages: readonly PageDocument[],
@@ -178,9 +355,24 @@ export function buildBreadcrumbs(
   if (page.pageType === 'SERVICE' || page.pageType === 'SERVICE_AREA') {
     const svcIdx = findIfAccessible('/services');
     if (svcIdx) crumbs.push({ label: '서비스 안내', href: '/services' });
+    if (page.pageType === 'SERVICE_AREA' && page.serviceIds?.[0]) {
+      const parentSvc = findIfAccessible(`/services/${page.serviceIds[0]}`);
+      if (parentSvc) {
+        crumbs.push({ label: parentSvc.navigation?.cardLabel || parentSvc.h1, href: parentSvc.path });
+      }
+    }
   } else if (page.pageType === 'AREA') {
     const areaIdx = findIfAccessible('/areas');
     if (areaIdx) crumbs.push({ label: '시공 지역', href: '/areas' });
+    if (page.regionId) {
+      const hier = resolveRegionHierarchy(page.regionId, REGION_REGISTRY);
+      for (const anc of hier.ancestors) {
+        const ancPage = pages.find(
+          (p) => p.pageType === 'AREA' && p.regionId === anc.regionId && isPageAccessible(p, includeUnpublished)
+        );
+        if (ancPage) crumbs.push({ label: ancPage.navigation?.cardLabel || ancPage.h1, href: ancPage.path });
+      }
+    }
   } else if (page.pageType === 'CASE') {
     const caseIdx = findIfAccessible('/cases');
     if (caseIdx) crumbs.push({ label: '시공사례', href: '/cases' });

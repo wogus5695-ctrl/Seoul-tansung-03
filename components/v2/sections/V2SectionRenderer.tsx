@@ -14,7 +14,8 @@ import { SERVICE_REGISTRY } from '../../../content/services/services.registry';
 import { REGION_REGISTRY } from '../../../content/regions/regions.registry';
 import { CASE_REGISTRY } from '../../../content/cases/cases.registry';
 import { getApprovedMediaAsset } from '../../../lib/content/image-engine';
-import { getServiceCards } from '../../../lib/routing/link-engine';
+import { getRegionalCrossLinks, getServiceCards } from '../../../lib/routing/link-engine';
+import { resolveSharedSection } from '../../../content/shared/regional-common-sections';
 import { isPageAccessible } from '../../../lib/content/page-registry';
 import { resolveCasesForPage } from '../../../lib/content/case-engine';
 import { isLocalPreviewEnabled } from '../../../lib/content/page-registry';
@@ -52,7 +53,8 @@ export function V2SectionRenderer({
 
   return (
     <div className="flex flex-col">
-      {page.sections.map((section: ContentSection) => {
+      {page.sections.map((rawSection: ContentSection) => {
+        const section = resolveSharedSection(rawSection);
         switch (section.type) {
           case 'hero': {
             const heroImg = getApprovedMediaAsset(section.imageId, media);
@@ -1079,11 +1081,71 @@ export function V2SectionRenderer({
           }
 
           case 'region_links': {
-            const areaPages = allPages.filter(
-              (p) =>
-                (p.pageType === 'AREA' || p.pageType === 'SERVICE_AREA') &&
-                isPageAccessible(p, includeUnpublished)
-            );
+            if (section.mode === 'contextual') {
+              const crossLinks = getRegionalCrossLinks({
+                page,
+                pages: allPages,
+                regions,
+                includeUnpublished,
+              });
+              if (crossLinks.length === 0) {
+                return null;
+              }
+              const RELATION_LABELS: Record<string, string> = {
+                REGIONAL_MAIN: '지역 대표',
+                PARENT_REGION: '상위 지역',
+                CHILD_REGION: '하위 동',
+                REGIONAL_SERVICE: '세부 시공',
+                RELATED_REGION: '관련 지역',
+              };
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className="w-full py-12 sm:py-16 bg-[#F6F4EF] border-b border-[#E2DBD0]"
+                >
+                  <div className="v2-container max-w-[1240px] space-y-6 text-left">
+                    <div className="max-w-2xl space-y-2">
+                      <h2
+                        id={`${section.id}-heading`}
+                        className="text-[24px] sm:text-[32px] font-bold tracking-tight leading-[1.22] text-[#1F241E] break-keep"
+                      >
+                        {section.heading}
+                      </h2>
+                      {section.subtitle && (
+                        <p className="text-[15px] text-[#57524A] leading-relaxed">
+                          {section.subtitle}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                      {crossLinks.map((lnk) => (
+                        <Link
+                          key={lnk.href}
+                          href={lnk.href}
+                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E2DBD0] bg-white text-sm font-semibold text-[#1F241E] hover:border-[#3F4A38] transition-colors"
+                        >
+                          <span className="text-[11px] font-medium text-[#5A6550]">
+                            {RELATION_LABELS[lnk.relation] || '관련 지역'}
+                          </span>
+                          <span>{lnk.label}</span>
+                          <span aria-hidden="true" className="text-[#5A6550]">→</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              );
+            }
+
+            // Keep top-level directory & service-page region links focused on SIGUGUN representative AREA pages
+            // so hundreds of sub-dongs never dump flatly onto /areas or /services/balcony (Section 19).
+            const areaPages = allPages.filter((p) => {
+              if (p.pageType !== 'AREA' || !isPageAccessible(p, includeUnpublished)) return false;
+              const reg = p.regionId ? regions.find((r) => r.regionId === p.regionId) : undefined;
+              return !reg || reg.level !== 'DONG';
+            });
 
             if (section.variant === 'directory') {
               const GROUP_ORDER = ['서울특별시', '경기도', '인천광역시', '기타 확인된 지역'];

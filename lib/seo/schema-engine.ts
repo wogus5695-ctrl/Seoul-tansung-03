@@ -101,6 +101,13 @@ export function buildPageJsonLd(params: {
       ? regions.find((r) => r.regionId === params.page.regionId)
       : undefined;
 
+    // Only emit Service.areaServed when service coverage is explicitly CONFIRMED
+    // (or legacy region entries without a serviceCoverage status field).
+    // Never exaggerate UNVERIFIED / UNAVAILABLE regions as confirmed service areas.
+    const isAreaServedConfirmed =
+      Boolean(regionMeta) &&
+      (!regionMeta?.serviceCoverage || regionMeta.serviceCoverage.status === 'CONFIRMED');
+
     schemas.push({
       '@context': 'https://schema.org',
       '@type': 'Service',
@@ -114,7 +121,7 @@ export function buildPageJsonLd(params: {
         legalName: site.businessName,
         ...(site.phone ? { telephone: site.phone } : {}),
       },
-      ...(regionMeta
+      ...(isAreaServedConfirmed && regionMeta
         ? {
             areaServed: {
               '@type': 'AdministrativeArea',
@@ -122,6 +129,25 @@ export function buildPageJsonLd(params: {
             },
           }
         : {}),
+    });
+  }
+
+  // FAQPage schema strictly synced 1:1 with visible FAQ section items
+  const faqItems = params.page.sections.flatMap((sec) =>
+    sec.type === 'faq' ? sec.items : []
+  );
+  if (faqItems.length > 0) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqItems.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
     });
   }
 

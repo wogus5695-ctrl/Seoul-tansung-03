@@ -1,0 +1,158 @@
+{
+  "pageId": "page-service-balcony-seoul-mapogu-sinjeongdong",
+  "pageType": "SERVICE_AREA",
+  "path": "/services/balcony/seoul-mapogu-sinjeongdong",
+  "primaryKeyword": "신정동 베란다 탄성코트",
+  "relatedKeywords": [
+    "서울 마포구 신정동 베란다 탄성코트",
+    "신정동 세탁실 탄성코트",
+    "신정동 입주 전 탄성코트",
+    "신정동 베란다 페인트 시공"
+  ],
+  "searchIntent": {
+    "intentKey": "seoul-mapogu-sinjeongdong::balcony",
+    "summary": "서울특별시 마포구 신정동 베란다·세탁실·다용도실 신규 탄성코트 마감 및 보양·바탕면 준비 안내",
+    "candidateQueries": [
+      "신정동 베란다 탄성코트",
+      "서울 마포구 신정동 베란다 탄성코트",
+      "신정동 세탁실 탄성코트"
+    ]
+  },
+  "serviceIds": [
+    "balcony"
+  ],
+  "regionId": "seoul-mapogu-sinjeongdong",
+  "seo": {
+    "title": "서울 마포구 신정동 베란다 탄성코트 시공 | 올케어",
+    "description": "서울 마포구 신정동 아파트 베란다·세탁실·다용도실 탄성코트 시공 안내. 공간별 마감, 창호·가전 보양, 바탕면 준비와 견적 기준을 확인해 보세요.",
+    "ogImageId": "hero-01"
+  },
+  "h1": "마포구 신정동 베란다 탄성코트",
+  "sections": [
+    {
+      "id": "seoul-mapogu-sinjeongdong-balcony-hero",
+      "type": "hero",
+      "variant": "service_portfolio",
+      "eyebrow": "서울 마포구 신정동 · 베란다 탄성코트",
+      "heading": "마포구 신정동 베란다 탄성코트\n공간에 맞춘 깔끔한 벽면 마감",
+      "subtitle": "서울 마포구 신정동 주거 공간의 앞·뒤 베란다, 세탁실, 다용도실 마감 시공을 안내합니다. 입주 전 공실부터 기존 수성페인트 노후 벽면까지 보양과 바탕면 정리 기준을 확인해 보세요.",
+      "imageId": "hero-01",
+      "imageAlt": "탄성코트 시공이 완료된 일반 주거공간 베란다 벽면 참고 사진",
+      "imageCaption": "※ 일반 주거공간 베란다 시공 완료 참고 사진 (마포구 신정동 특정 현장 사진 아님)",
+      "showCta": true,
+      "primaryCtaLabel": "카카오톡 사진 상담",
+      "secondaryLinkLabel": "공간별 시공 안내",
+      "secondaryLinkHref": "#seoul-mapogu-sinjeongdong-balcony-spaces"
+    },
+    {
+      "id": "seoul-mapogu-sinjeongdong-balcony-spaces",
+      "type": "gallery",
+      "sharedRefId": "regional-spaces-asymmetric",
+      "variant": "asymmetric",
+      "heading": "신정동 베란다·세탁실·다용도실 공간별 마감",
+      "subtitle": "마포구 신정동의 베란다, 세탁실, 보일러실, 다용도 공간은 외기 노출과 습기 빈도가 달라 공간별 보양과 바탕 정리 방식이 중요합니다.",
+      "items": []
+    },
+    {
+      "id": "seoul-mapogu-sinjeongdong-balcony-before-after",
+      "type": "before_after",
+      "sharedRefId": "regional-before-after-reference",
+      "variant": "showcase",
+      "heading": "베란다·세탁실 시공 전후 참고 사진",
+      "subtitle": "일반 주거공간(지역 미특정) 베란다 및 보조공간 시공 전후 참고 사진입니다. 마포구 신정동 특정 현장 사진은 아닙니다.",
+      "items": [],
+      "disclaimer": "위 사진은 지역이 특정되지 않은 일반 주거공간 참고 사진이며, 마포구 신정동 실제 시공실적이 아닙니다."
+    },
+    {
+      "id": "seoul-mapogu-sinjeongdong-balcony-wall-check",
+      "type": "comparison",
+      "sharedRefId": "regional-balcony-wall-check",
+      "variant": "two_col_guide",
+      "heading": "베란다·세탁실 시공 전 벽면 상태 확인",
+      "items": []
+    },
+    {
+      "id": "seoul-mapogu-sinjeongdong-balcony-process",
+      "type": "process",
+      "sharedRefId": "regional-process-standard",
+      "heading": "보양부터 바탕 준비, 베란다 탄성코트 마감까지",
+      "steps": []
+    },
+    {
+      "id": "seoul-mapogu-sinjeongdong-balcony-estimate",
+      "type": "rich_text",
+      "variant": "criteria_grid",
+      "heading": "신정동 베란다 탄성코트 견적 판단 기준",
+      "paragraphs": [
+        "베란다 탄성코트 작업 범위와 견적은 시공 공간 개수, 창호·가전 보양 난이도, 기존 수성페인트 노후 및 균열 보수 필요량에 따라 산정됩니다.",
+        "서울 마포구 신정동 방문 가능 일정과 정확한 작업 범위는 베란다 전체 사진 상담으로 안내해 드립니다."
+      ],
+      "bullets": [
+        "시공 공간 수 (앞 베란다, 뒷 베란다, 세탁실, 대피공간 등)",
+        "입주 전 공실 여부 vs 거주 중 세탁기·건조기 보양 필요 여부",
+        "기존 수성페인트 분진·오염 정도 및 벽면 실금(크랙) 유무",
+        "입주 청소·줄눈 등 타 공정 일정과의 작업 순서 조율"
+      ]
+    },
+    {
+      "id": "seoul-mapogu-sinjeongdong-balcony-cases",
+      "type": "case_cards",
+      "heading": "마포구 신정동 베란다 탄성코트 시공사례",
+      "subtitle": "마포구 신정동 실제 베란다 시공 승인 사례가 등록되면 자동으로 연결됩니다.",
+      "hideWhenUnapproved": true
+    },
+    {
+      "id": "seoul-mapogu-sinjeongdong-balcony-links",
+      "type": "region_links",
+      "mode": "contextual",
+      "heading": "신정동 관련 시공 및 인근 베란다 안내",
+      "subtitle": "마포구 신정동 종합 탄성코트·재시공 문서와 연결된 지역의 베란다 탄성코트 안내로 이동하실 수 있습니다."
+    },
+    {
+      "id": "seoul-mapogu-sinjeongdong-balcony-faq",
+      "type": "faq",
+      "variant": "split",
+      "heading": "마포구 신정동 베란다 탄성코트\n자주 묻는 질문",
+      "subtitle": "입주 전 작업 순서, 보양, 건조 및 환기 등 베란다 시공 중심 질문을 정리했습니다.",
+      "items": [
+        {
+          "question": "입주 청소와 베란다 탄성코트 중 어떤 작업을 먼저 해야 하나요?",
+          "answer": "일반적으로 도료 분진과 보양 작업이 수반되는 탄성코트를 입주 청소 전에 진행하는 일정이 관리에 수월하며, 현장 일정에 맞춰 상담 시 안내해 드립니다."
+        },
+        {
+          "question": "세탁실이나 다용도실 한 공간만 부분 시공도 가능한가요?",
+          "answer": "네, 부분 시공 상담이 가능합니다. 다만 인접 벽면의 노후 상태에 따라 색상 차이가 보일 수 있어 사진을 확인하며 범위를 안내합니다."
+        },
+        {
+          "question": "서울 마포구 신정동 거주 중 세대도 세탁기 이동 없이 시공할 수 있나요?",
+          "answer": "이동이 어려운 세탁기·건조기 주변은 현장 사진으로 공간 간격과 보양 가능 여부를 먼저 확인해 작업 가능 범위를 안내해 드립니다."
+        },
+        {
+          "question": "기존에 탄성코트가 이미 칠해져 있는데 베란다 탄성코트로 진행하나요?",
+          "answer": "기존 탄성층에 들뜸·박리가 있다면 일반 신규 시공이 아닌 탄성코트 재시공 기준으로 손상 제거 범위를 판단해야 합니다."
+        }
+      ]
+    },
+    {
+      "id": "seoul-mapogu-sinjeongdong-balcony-cta",
+      "type": "cta",
+      "heading": "시공 범위 상담 안내",
+      "description": "벽면 전체 사진과 신경 쓰이는 손상 부위 사진을 보내주시면 방문 가능 여부와 필요한 작업 범위를 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": false,
+    "showInMainCards": false,
+    "cardLabel": "마포구 신정동 베란다 탄성코트",
+    "cardOrder": 20
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-17",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

@@ -15,6 +15,7 @@ import {
 import { detectPathCollisions, isValidV2Path } from '../routing/url-engine';
 import { mediaFileExistsOnDisk } from '../content/image-engine';
 import { evaluatePageIndexing } from '../seo/indexing-engine';
+import { resolveSharedSection } from '../../content/shared/regional-common-sections';
 
 /**
  * M10. QA / RELEASE VALIDATOR
@@ -47,8 +48,10 @@ export function validateV2Site(input: ValidatorInput): ValidationReport {
 
   const mediaMap = new Map(media.map((m) => [m.imageId, m]));
   const serviceSet = new Set(services.map((s) => s.serviceId));
+  const regionMap = new Map(regions.map((r) => [r.regionId, r]));
   const regionSet = new Set(regions.map((r) => r.regionId));
   const caseSet = new Set(cases.map((c) => c.caseId));
+  const seenIntentKeys = new Map<string, string>();
 
   // 1. Duplicate Page ID & Duplicate Path check (always ERROR)
   const collisions = detectPathCollisions(input.pages);
@@ -202,11 +205,51 @@ export function validateV2Site(input: ValidatorInput): ValidationReport {
       }
     }
 
-    // Image references (SEO, navigation, sections)
+    // Duplicate representative search intent detection (STEP 08-04-07-E2)
+    if (page.searchIntent?.intentKey) {
+      const normalizedKey = page.searchIntent.intentKey.trim().toLowerCase();
+      const existingPageId = seenIntentKeys.get(normalizedKey);
+      if (existingPageId) {
+        const issue: ValidationIssue = {
+          code: 'DUPLICATE_SEARCH_INTENT',
+          severity: isPublic ? 'ERROR' : 'WARNING',
+          scope: isPublic ? 'PUBLICATION' : 'DRAFT',
+          pageId: page.pageId,
+          path: page.path,
+          message: `Page "${page.pageId}" shares duplicate searchIntent.intentKey "${normalizedKey}" with "${existingPageId}".`,
+        };
+        if (issue.severity === 'ERROR') errors.push(issue);
+        else warnings.push(issue);
+      } else {
+        seenIntentKeys.set(normalizedKey, page.pageId);
+      }
+    }
+
+    // Region coverage publication guard (cannot publish UNVERIFIED/UNAVAILABLE region as PUBLIC)
+    if (
+      isPublic &&
+      (page.pageType === 'AREA' || page.pageType === 'SERVICE_AREA') &&
+      page.regionId
+    ) {
+      const regMeta = regionMap.get(page.regionId);
+      if (regMeta?.serviceCoverage && regMeta.serviceCoverage.status !== 'CONFIRMED') {
+        errors.push({
+          code: 'UNCONFIRMED_REGION_PUBLICATION',
+          severity: 'ERROR',
+          scope: 'PUBLICATION',
+          pageId: page.pageId,
+          path: page.path,
+          message: `PUBLIC regional page "${page.pageId}" cannot be published while region "${page.regionId}" serviceCoverage is "${regMeta.serviceCoverage.status}".`,
+        });
+      }
+    }
+
+    // Image references (SEO, navigation, sections — resolving shared templates too)
     const referencedImageIds = new Set<string>();
     if (page.seo.ogImageId) referencedImageIds.add(page.seo.ogImageId);
     if (page.navigation?.cardImageId) referencedImageIds.add(page.navigation.cardImageId);
-    for (const sec of page.sections) {
+    for (const rawSec of page.sections) {
+      const sec = resolveSharedSection(rawSec);
       if ((sec.type === 'hero' || sec.type === 'image_text') && sec.imageId) {
         referencedImageIds.add(sec.imageId);
       }
@@ -227,6 +270,7 @@ export function validateV2Site(input: ValidatorInput): ValidationReport {
         }
       }
     }
+    const isRegionalPage = page.pageType === 'AREA' || page.pageType === 'SERVICE_AREA';
     for (const iid of referencedImageIds) {
       const asset = mediaMap.get(iid);
       if (!asset) {
@@ -238,15 +282,27 @@ export function validateV2Site(input: ValidatorInput): ValidationReport {
           path: page.path,
           message: `Page "${page.pageId}" references non-existent imageId "${iid}".`,
         });
-      } else if (isPublic && !asset.approvedForPublic) {
-        errors.push({
-          code: 'UNAPPROVED_IMAGE_ON_PUBLIC_PAGE',
-          severity: 'ERROR',
-          scope: 'PUBLICATION',
-          pageId: page.pageId,
-          path: page.path,
-          message: `PUBLIC page "${page.pageId}" references unapproved image "${iid}".`,
-        });
+      } else {
+        if (isRegionalPage && asset.usageScope === 'SERVICES_ONLY') {
+          errors.push({
+            code: 'IMAGE_SCOPE_VIOLATION',
+            severity: 'ERROR',
+            scope: 'REGISTRY',
+            pageId: page.pageId,
+            path: page.path,
+            message: `Regional page "${page.pageId}" references SERVICES_ONLY image "${iid}" without regional approval.`,
+          });
+        }
+        if (isPublic && !asset.approvedForPublic) {
+          errors.push({
+            code: 'UNAPPROVED_IMAGE_ON_PUBLIC_PAGE',
+            severity: 'ERROR',
+            scope: 'PUBLICATION',
+            pageId: page.pageId,
+            path: page.path,
+            message: `PUBLIC page "${page.pageId}" references unapproved image "${iid}".`,
+          });
+        }
       }
     }
   }

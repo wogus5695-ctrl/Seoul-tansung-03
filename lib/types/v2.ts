@@ -53,6 +53,9 @@ export interface SiteConfigV2 {
   readonly brandMarkImageId: string;
 }
 
+export type MediaUsageScope = 'GLOBAL' | 'SERVICES_ONLY' | 'REGIONAL_CASE' | 'CTA_DECORATIVE';
+export type MediaRegionAttribution = 'GENERAL_REFERENCE' | 'CONFIRMED_SITE';
+
 export interface MediaAsset {
   readonly imageId: string;
   readonly filePath: string; // Public URL path starting with '/'
@@ -63,6 +66,8 @@ export interface MediaAsset {
   readonly source: string;
   readonly caseId?: string | null;
   readonly approvedForPublic: boolean;
+  readonly usageScope?: MediaUsageScope;
+  readonly regionAttribution?: MediaRegionAttribution;
 }
 
 export interface ServiceDefinition {
@@ -76,17 +81,39 @@ export interface ServiceDefinition {
 }
 
 export type RegionLevel = 'SIDO' | 'SIGUGUN' | 'DONG';
+export type RegionVerificationStatus = 'CONFIRMED' | 'UNVERIFIED' | 'UNAVAILABLE';
+export type RegionSubdivisionType =
+  | 'SIDO'
+  | 'SI'
+  | 'GU'
+  | 'GUN'
+  | 'HAENGJEONG_DONG'
+  | 'BEOPJEONG_DONG'
+  | 'EUP_MYEON';
+
+export interface RegionServiceCoverage {
+  readonly status: RegionVerificationStatus;
+  readonly scopeSummary?: string;
+  readonly scheduleConditions?: string;
+  readonly restrictions?: string;
+  readonly verifiedSource?: string;
+  readonly verifiedAt?: string;
+}
 
 export interface RegionDefinition {
   readonly regionId: string; // e.g. 'seoul-geumcheon'
   readonly name: string; // e.g. '금천구'
   readonly fullName: string; // e.g. '서울특별시 금천구'
   readonly level: RegionLevel;
+  readonly subdivisionType?: RegionSubdivisionType;
+  readonly officialCode?: string;
   readonly parentRegionId: string | null;
   readonly sido: string;
   readonly sigugun?: string;
   readonly dong?: string;
+  readonly aliases?: readonly string[];
   readonly adjacentRegionIds?: readonly string[];
+  readonly serviceCoverage?: RegionServiceCoverage;
 }
 
 export interface CasePublicationMeta {
@@ -232,6 +259,7 @@ export interface BeforeAfterPairData {
 export interface BeforeAfterSectionData {
   readonly id: string;
   readonly type: 'before_after';
+  readonly sharedRefId?: string;
   readonly variant?: 'standard' | 'showcase';
   readonly eyebrow?: string;
   readonly heading: string;
@@ -249,6 +277,7 @@ export interface ProcessStepData {
 export interface ProcessSectionData {
   readonly id: string;
   readonly type: 'process';
+  readonly sharedRefId?: string;
   readonly eyebrow?: string;
   readonly heading: string;
   readonly subtitle?: string;
@@ -266,6 +295,7 @@ export interface ComparisonItemData {
 export interface ComparisonSectionData {
   readonly id: string;
   readonly type: 'comparison';
+  readonly sharedRefId?: string;
   readonly variant?: 'standard' | 'two_col_guide';
   readonly eyebrow?: string;
   readonly heading: string;
@@ -278,6 +308,7 @@ export interface RegionLinksSectionData {
   readonly id: string;
   readonly type: 'region_links';
   readonly variant?: 'standard' | 'directory';
+  readonly mode?: 'all' | 'contextual';
   readonly eyebrow?: string;
   readonly heading: string;
   readonly subtitle?: string;
@@ -305,6 +336,7 @@ export interface GalleryPhotoItem {
 export interface GallerySectionData {
   readonly id: string;
   readonly type: 'gallery';
+  readonly sharedRefId?: string;
   readonly variant?: 'standard' | 'asymmetric' | 'process_strip' | 'work_gallery';
   readonly eyebrow?: string;
   readonly heading: string;
@@ -329,6 +361,7 @@ export interface BentoGridItemData {
 export interface BentoGridSectionData {
   readonly id: string;
   readonly type: 'bento_grid';
+  readonly sharedRefId?: string;
   readonly heading: string;
   readonly subtitle?: string;
   readonly items: readonly BentoGridItemData[];
@@ -381,12 +414,20 @@ export interface PageGovernance {
   readonly isOperatorApproved: boolean;
 }
 
+export interface SearchIntentSpec {
+  readonly intentKey: string; // Globally unique intent key, e.g. 'incheon-gyeyang::elastic-coating'
+  readonly summary: string;
+  readonly candidateQueries?: readonly string[]; // Internal editorial reference only (never rendered)
+  readonly splitRationale?: string;
+}
+
 export interface PageDocument {
   readonly pageId: string;
   readonly pageType: PageType;
   readonly path: string; // Canonical relative path, e.g. '/', '/services/balcony'
   readonly primaryKeyword: string;
   readonly relatedKeywords?: readonly string[];
+  readonly searchIntent?: SearchIntentSpec;
   readonly serviceIds?: readonly string[];
   readonly regionId?: string | null;
   readonly caseId?: string | null;
@@ -431,4 +472,44 @@ export interface MeasurementContext {
   readonly path: string;
   readonly regionId?: string | null;
   readonly serviceIds?: readonly string[];
+}
+
+// ============================================================================
+// Regional Master Candidate Data Contracts (STEP 08-04-07-E3)
+// Kept strictly separate from active REGION_REGISTRY & Page Registry.
+// ============================================================================
+
+export type RegionalMasterSelectionStatus =
+  | 'REGION_CANDIDATE'
+  | 'PRIORITY_CANDIDATE'
+  | 'CONTENT_CANDIDATE'
+  | 'DRAFT_PAGE'
+  | 'PUBLIC_PAGE';
+
+export interface RegionalMasterRecord {
+  readonly sido: string;
+  readonly siGun: string;
+  readonly gu: string;
+  readonly displayName: string;
+  readonly fullName: string;
+  readonly regionLevel: RegionLevel;
+  readonly subdivisionType: RegionSubdivisionType;
+  readonly legalDongNames: readonly string[];
+  readonly administrativeDongNames: readonly string[];
+  readonly aliases: readonly string[];
+  readonly officialCodes: readonly string[];
+  readonly regionId: string;
+  readonly parentRegionId: string | null;
+  readonly normalizationStatus: string;
+  readonly normalizationReason: string;
+  readonly primaryKeyword: string;
+  readonly candidateQueries: readonly string[];
+  readonly candidateUrl: string;
+  readonly population: number | null;
+  readonly households: number | null;
+  readonly priority: string;
+  readonly selectionStatus: RegionalMasterSelectionStatus;
+  readonly serviceCoverageStatus: RegionVerificationStatus;
+  readonly existingPageId: string | null;
+  readonly candidatePageType: PageType;
 }

@@ -1,0 +1,173 @@
+{
+  "pageId": "page-area-seoul-eunpyeonggu-eungamdong",
+  "pageType": "AREA",
+  "path": "/areas/seoul-eunpyeonggu-eungamdong",
+  "primaryKeyword": "응암동 탄성코트",
+  "relatedKeywords": [
+    "서울 은평구 응암동 탄성코트",
+    "응암동 베란다 탄성코트",
+    "응암동 탄성코트 재시공",
+    "응암동 탄성코트 시공",
+    "응암동 탄성코트 업체"
+  ],
+  "searchIntent": {
+    "intentKey": "seoul-eunpyeonggu-eungamdong::elastic-coating",
+    "summary": "서울특별시 은평구 응암동 지역의 탄성코트 종합 시공 안내, 서비스 선택 및 방문 상담 확인",
+    "candidateQueries": [
+      "응암동 탄성코트",
+      "은평구 응암동 탄성코트",
+      "응암동 베란다 탄성코트",
+      "응암제1동 탄성코트",
+      "응암제2동 탄성코트",
+      "응암제3동 탄성코트"
+    ]
+  },
+  "serviceIds": [
+    "balcony",
+    "recoating"
+  ],
+  "regionId": "seoul-eunpyeonggu-eungamdong",
+  "seo": {
+    "title": "서울 은평구 응암동 탄성코트 시공 안내 | 올케어",
+    "description": "서울 은평구 응암동 베란다·세탁실 탄성코트 종합 시공 안내. 일반 시공과 재시공 판단 기준을 확인하고 사진 상담으로 방문 가능 여부를 문의해 보세요.",
+    "ogImageId": "service-balcony-card"
+  },
+  "h1": "은평구 응암동 탄성코트",
+  "sections": [
+    {
+      "id": "seoul-eunpyeonggu-eungamdong-hero",
+      "type": "hero",
+      "variant": "service_portfolio",
+      "eyebrow": "서울 은평구 응암동 · 탄성코트 종합 안내",
+      "heading": "은평구 응암동 탄성코트\n벽면 상태부터 확인하는 시공 안내",
+      "subtitle": "서울 은평구 응암동 주거 공간의 베란다·세탁실 벽면 상태를 먼저 확인하고, 기존 도막 상태에 맞춰 일반 베란다 시공과 재시공 범위를 안내합니다. 실제 방문 가능 여부와 일정은 사진 상담으로 확인해 드립니다.",
+      "imageId": "service-balcony-card",
+      "imageAlt": "탄성코트 시공이 완료되어 밝고 깨끗하게 정돈된 아파트 베란다 일반 참고 사진",
+      "imageCaption": "※ 일반 주거공간 탄성코트 시공 완료 참고 사진 (은평구 응암동 특정 현장 사진 아님)",
+      "showCta": true,
+      "primaryCtaLabel": "카카오톡 사진 상담",
+      "secondaryLinkLabel": "시공 전후 참고 사진",
+      "secondaryLinkHref": "#seoul-eunpyeonggu-eungamdong-reference-photos"
+    },
+    {
+      "id": "seoul-eunpyeonggu-eungamdong-related-services",
+      "type": "service_cards",
+      "variant": "portfolio",
+      "heading": "응암동 주요 탄성코트 시공서비스",
+      "subtitle": "신규 베란다·세탁실 마감과 기존 탄성층 손상 재시공 중 우리 집 벽면에 맞는 서비스를 먼저 확인해 보세요.",
+      "serviceIds": [
+        "balcony",
+        "recoating"
+      ]
+    },
+    {
+      "id": "seoul-eunpyeonggu-eungamdong-spaces",
+      "type": "gallery",
+      "sharedRefId": "regional-spaces-asymmetric",
+      "variant": "asymmetric",
+      "heading": "응암동 베란다·세탁실 공간별 시공 안내",
+      "subtitle": "은평구 응암동에서는 앞·뒤 베란다, 세탁실, 보일러실, 다용도실처럼 습기와 외기 변화가 잦은 공간의 벽면 마감을 중심으로 상담이 이루어집니다. 입주 전 공실과 거주 중 세대 모두 기존 마감재와 가전 배치를 확인해 작업 범위를 안내합니다.",
+      "items": []
+    },
+    {
+      "id": "seoul-eunpyeonggu-eungamdong-reference-photos",
+      "type": "before_after",
+      "sharedRefId": "regional-before-after-reference",
+      "variant": "showcase",
+      "heading": "탄성코트 시공 전후 참고 사진",
+      "subtitle": "올케어에서 진행한 일반 주거공간(지역 미특정) 시공 전후 참고 사진입니다. 은평구 응암동 특정 현장 사진은 아닙니다.",
+      "items": [],
+      "disclaimer": "위 사진은 지역이 특정되지 않은 일반 주거공간 시공 참고 사진이며, 은평구 응암동 실제 시공실적이 아닙니다."
+    },
+    {
+      "id": "seoul-eunpyeonggu-eungamdong-wall-judgment",
+      "type": "bento_grid",
+      "sharedRefId": "regional-wall-judgment-bento",
+      "heading": "벽면 상태에 따라 일반 시공과 재시공이 달라집니다.",
+      "items": []
+    },
+    {
+      "id": "seoul-eunpyeonggu-eungamdong-process",
+      "type": "process",
+      "sharedRefId": "regional-process-standard",
+      "heading": "보양부터 마감까지, 필요한 작업을 준비합니다.",
+      "steps": []
+    },
+    {
+      "id": "seoul-eunpyeonggu-eungamdong-cases",
+      "type": "case_cards",
+      "heading": "은평구 응암동 관련 시공사례",
+      "subtitle": "은평구 응암동 실제 시공 및 사진 사용 승인이 완료된 사례가 등록되면 자동으로 연결됩니다.",
+      "hideWhenUnapproved": true
+    },
+    {
+      "id": "seoul-eunpyeonggu-eungamdong-estimate-guide",
+      "type": "rich_text",
+      "variant": "criteria_grid",
+      "heading": "응암동 견적 상담 전 준비 안내",
+      "paragraphs": [
+        "시공 범위와 비용은 평형만으로 일괄 결정되지 않으며, 시공 공간 개수, 기존 도막의 들뜸·박리 정도, 보양 및 밑작업 필요량에 따라 달라집니다.",
+        "서울 은평구 응암동 내 실제 방문 가능 여부와 일정은 아래 사진과 정보를 전달해 주시면 상담 시 정확히 안내해 드립니다."
+      ],
+      "bullets": [
+        "거주 지역(서울 은평구 응암동) 및 희망 일정 (입주 전 공실 또는 거주 중 여부)",
+        "시공 희망 공간 개수 (앞·뒤 베란다, 세탁실, 보일러실, 다용도실)",
+        "공간 전체 구조가 보이는 사진 1~2장 및 손상 부위 근접 사진",
+        "기존 도막 상태 (일반 수성페인트인지 기존 탄성코트 이력이 있는지)"
+      ]
+    },
+    {
+      "id": "seoul-eunpyeonggu-eungamdong-related-regions",
+      "type": "region_links",
+      "mode": "contextual",
+      "heading": "응암동 세부 시공 및 상위 지역 안내",
+      "subtitle": "은평구 응암동의 베란다 탄성코트·재시공 페이지와 연결된 지역 안내 문서로 바로 이동하실 수 있습니다."
+    },
+    {
+      "id": "seoul-eunpyeonggu-eungamdong-faq",
+      "type": "faq",
+      "variant": "split",
+      "heading": "은평구 응암동 탄성코트\n자주 묻는 질문",
+      "subtitle": "방문 가능 여부, 거주 중 작업, 일반 시공과 재시공 구분 기준을 정리했습니다.",
+      "items": [
+        {
+          "question": "서울 은평구 응암동 방문 시공 가능 여부와 일정은 어떻게 확인하나요?",
+          "answer": "서울 은평구 응암동 주거 공간 상담이 가능하며, 실제 방문 가능 여부와 작업 일정은 공간 사진과 희망 일정을 확인한 뒤 안내해 드립니다."
+        },
+        {
+          "question": "베란다 탄성코트와 탄성코트 재시공 중 어떤 시공을 선택해야 하나요?",
+          "answer": "입주 전 공실이나 일반 수성페인트 벽면은 베란다 탄성코트, 기존에 시공된 탄성층이 들뜨거나 박리된 벽면은 탄성코트 재시공 판단이 필요합니다."
+        },
+        {
+          "question": "거주 중이라 세탁기나 짐이 있어도 상담할 수 있나요?",
+          "answer": "소형 짐은 작업 동선 확보를 위해 이동이 필요하며, 세탁기·건조기 등 대형 가전은 현장 사진 확인 후 보양 가능 범위를 사전에 안내해 드립니다."
+        },
+        {
+          "question": "탄성코트 시공으로 결로와 곰팡이가 완전히 사라지나요?",
+          "answer": "탄성코트는 단열·방수 공사가 아니므로 실내외 온도차로 생기는 결로 자체를 없애지는 못합니다. 벽면 관리를 수월하게 돕는 마감 작업이며 시공 후에도 환기가 필요합니다."
+        }
+      ]
+    },
+    {
+      "id": "seoul-eunpyeonggu-eungamdong-cta",
+      "type": "cta",
+      "heading": "시공 범위 상담 안내",
+      "description": "벽면 전체 사진과 신경 쓰이는 손상 부위 사진을 보내주시면 방문 가능 여부와 필요한 작업 범위를 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": false,
+    "showInMainCards": false,
+    "cardLabel": "은평구 응암동 탄성코트",
+    "cardOrder": 10
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-17",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

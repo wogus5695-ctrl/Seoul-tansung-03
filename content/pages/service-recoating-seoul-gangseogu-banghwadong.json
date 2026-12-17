@@ -1,0 +1,148 @@
+{
+  "pageId": "page-service-recoating-seoul-gangseogu-banghwadong",
+  "pageType": "SERVICE_AREA",
+  "path": "/services/recoating/seoul-gangseogu-banghwadong",
+  "primaryKeyword": "방화동 탄성코트 재시공",
+  "relatedKeywords": [
+    "서울 강서구 방화동 탄성코트 재시공",
+    "방화동 베란다 탄성코트 벗겨짐",
+    "방화동 탄성코트 들뜸 보수",
+    "방화동 기존 도막 제거 재시공"
+  ],
+  "searchIntent": {
+    "intentKey": "seoul-gangseogu-banghwadong::recoating",
+    "summary": "서울특별시 강서구 방화동 기존 탄성코트 들뜸·박리·벗겨짐 상태 진단, 제거 범위 판단 및 재시공 안내",
+    "candidateQueries": [
+      "방화동 탄성코트 재시공",
+      "서울 강서구 방화동 탄성코트 재시공",
+      "방화동 탄성코트 들뜸"
+    ]
+  },
+  "serviceIds": [
+    "recoating"
+  ],
+  "regionId": "seoul-gangseogu-banghwadong",
+  "seo": {
+    "title": "서울 강서구 방화동 탄성코트 재시공 안내 | 올케어",
+    "description": "서울 강서구 방화동 기존 탄성코트 들뜸·박리·벗겨짐 재시공 안내. 단순 덧칠과 재시공의 차이, 필요한 기존 도막 정리와 바탕면 보수 기준을 확인해 보세요.",
+    "ogImageId": "service-recoating-card"
+  },
+  "h1": "강서구 방화동 탄성코트 재시공",
+  "sections": [
+    {
+      "id": "seoul-gangseogu-banghwadong-recoating-hero",
+      "type": "hero",
+      "variant": "service_portfolio",
+      "eyebrow": "서울 강서구 방화동 · 탄성코트 재시공",
+      "heading": "강서구 방화동 탄성코트 재시공\n기존 도막 손상 진단부터 시작합니다",
+      "subtitle": "서울 강서구 방화동 주거 공간에서 기존 탄성코트가 부풀거나 벗겨진 벽면의 재시공 기준을 안내합니다. 들뜸 범위에 따라 필요한 제거·보수 범위와 방문 가능 여부를 사진 상담으로 확인해 보세요.",
+      "imageId": "service-recoating-card",
+      "imageAlt": "기존 도막 정리 후 벽면 균열 퍼티 보수 및 바탕면 작업 모습 일반 참고 사진",
+      "imageCaption": "※ 일반 주거공간 기존 도막 정리·보수 참고 사진 (강서구 방화동 특정 현장 사진 아님)",
+      "showCta": true,
+      "primaryCtaLabel": "손상 벽면 사진 상담",
+      "secondaryLinkLabel": "손상 유형 확인",
+      "secondaryLinkHref": "#seoul-gangseogu-banghwadong-recoating-damage"
+    },
+    {
+      "id": "seoul-gangseogu-banghwadong-recoating-damage",
+      "type": "gallery",
+      "sharedRefId": "regional-recoating-damage-gallery",
+      "variant": "asymmetric",
+      "heading": "방화동 재시공이 필요한 기존 도막 손상 유형",
+      "subtitle": "강서구 방화동 재시공 상담에서 주로 확인하는 들뜸·박리·창호 하단 오염 상태를 참고 사진으로 정리했습니다. (일반 참고 사진)",
+      "items": []
+    },
+    {
+      "id": "seoul-gangseogu-banghwadong-recoating-compare",
+      "type": "comparison",
+      "sharedRefId": "regional-recoating-overcoat-vs-recoat",
+      "variant": "two_col_guide",
+      "heading": "단순 덧칠과 탄성코트 재시공의 차이",
+      "items": []
+    },
+    {
+      "id": "seoul-gangseogu-banghwadong-recoating-process",
+      "type": "process",
+      "sharedRefId": "regional-recoating-process-standard",
+      "heading": "손상 진단부터 필요한 제거·보수, 재도포까지",
+      "steps": []
+    },
+    {
+      "id": "seoul-gangseogu-banghwadong-recoating-estimate",
+      "type": "rich_text",
+      "variant": "criteria_grid",
+      "heading": "방화동 재시공 범위 및 견적 판단 기준",
+      "paragraphs": [
+        "탄성코트 재시공은 기존 도막의 접착력 저하 면적, 제거·연마 필요 범위, 바탕면 균열 보수량에 따라 작업 시간과 견적이 크게 달라집니다.",
+        "모든 재시공 현장에 전면 완전 제거가 일괄 필요한 것은 아니며, 서울 강서구 방화동 현장 사진을 확인해 합리적인 정리·보수 범위를 안내해 드립니다."
+      ],
+      "bullets": [
+        "들뜸·부풀음·박리가 발생한 벽면의 위치와 대략적 면적",
+        "손상 부위 근접 사진 및 공간 전체 구조 사진",
+        "창호 하단 물기·누수 흔적 등 반복 습기 유무",
+        "분진 보양이 필요한 세탁기·건조기·창틀 주변 시설물 배치"
+      ]
+    },
+    {
+      "id": "seoul-gangseogu-banghwadong-recoating-cases",
+      "type": "case_cards",
+      "heading": "강서구 방화동 탄성코트 재시공 시공사례",
+      "subtitle": "강서구 방화동 실제 재시공 승인 사례가 등록되면 자동으로 연결됩니다.",
+      "hideWhenUnapproved": true
+    },
+    {
+      "id": "seoul-gangseogu-banghwadong-recoating-links",
+      "type": "region_links",
+      "mode": "contextual",
+      "heading": "방화동 관련 시공 및 인근 재시공 안내",
+      "subtitle": "강서구 방화동 종합 탄성코트·베란다 탄성코트 문서와 연결된 지역의 재시공 안내로 이동하실 수 있습니다."
+    },
+    {
+      "id": "seoul-gangseogu-banghwadong-recoating-faq",
+      "type": "faq",
+      "variant": "split",
+      "heading": "강서구 방화동 탄성코트 재시공\n자주 묻는 질문",
+      "subtitle": "기존 도막 제거 여부, 단순 덧칠 한계, 재시공 보수 기준을 정리했습니다.",
+      "items": [
+        {
+          "question": "기존 탄성코트가 일부만 벗겨졌는데 전체를 다 벗겨내야 하나요?",
+          "answer": "반드시 전면 제거가 필요한 것은 아닙니다. 접착력이 약해 들뜬 구간과 단단히 붙어있는 구간을 구분해 필요한 범위만 정리·보수한 뒤 재도포할지 판단합니다."
+        },
+        {
+          "question": "들뜬 기존 탄성코트 위에 바로 덧칠하면 어떻게 되나요?",
+          "answer": "접착력이 떨어진 기존 도막 위에 새 도료를 올리면 건조 과정에서 기존 도막과 함께 다시 들뜨거나 박리될 가능성이 높아 사전 정리가 필요합니다."
+        },
+        {
+          "question": "서울 강서구 방화동 재시공 상담 시 어떤 사진을 보내면 좋나요?",
+          "answer": "벗겨지거나 부풀어 오른 부분의 근접 사진 2~3장과 베란다 전체 벽면 사진을 함께 보내주시면 필요한 밑작업 범위와 방문 가능 여부를 안내해 드립니다."
+        },
+        {
+          "question": "재시공 후에는 결로나 습기로 인한 들뜸이 절대 안 생기나요?",
+          "answer": "재시공은 바탕면을 정리해 도막 안정성을 높이는 작업이며, 외벽 결로나 구조적 누수 자체를 막는 단열·방수 공사는 아니므로 시공 후 환기 관리가 중요합니다."
+        }
+      ]
+    },
+    {
+      "id": "seoul-gangseogu-banghwadong-recoating-cta",
+      "type": "cta",
+      "heading": "시공 범위 상담 안내",
+      "description": "벽면 전체 사진과 신경 쓰이는 손상 부위 사진을 보내주시면 방문 가능 여부와 필요한 작업 범위를 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": false,
+    "showInMainCards": false,
+    "cardLabel": "강서구 방화동 탄성코트 재시공",
+    "cardOrder": 30
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-17",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

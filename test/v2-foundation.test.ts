@@ -10,10 +10,18 @@ import { MEDIA_REGISTRY } from '../content/media/media.registry';
 import { SERVICE_REGISTRY } from '../content/services/services.registry';
 import { REGION_REGISTRY } from '../content/regions/regions.registry';
 import { CASE_REGISTRY } from '../content/cases/cases.registry';
-import { CaseRecord, PageDocument } from '../lib/types/v2';
+import { CaseRecord, PageDocument, RegionDefinition, RegionalMasterRecord } from '../lib/types/v2';
+import { regionalMasterToRegionDefinition, regionalMasterToSearchIntent } from '../lib/content/regional-master-bridge';
 import { loadAllPages, getPageByPath } from '../lib/content/page-registry';
 import { buildCanonicalUrl, isValidV2Path } from '../lib/routing/url-engine';
-import { getHeaderNavLinks, getServiceCards, buildBreadcrumbs } from '../lib/routing/link-engine';
+import {
+  getHeaderNavLinks,
+  getServiceCards,
+  buildBreadcrumbs,
+  resolveRegionHierarchy,
+  getRegionalCrossLinks,
+} from '../lib/routing/link-engine';
+import { resolveSharedSection } from '../content/shared/regional-common-sections';
 import { resolveCasesForPage, isCasePublishable } from '../lib/content/case-engine';
 import { buildPageMetadata } from '../lib/seo/meta-engine';
 import { buildPageJsonLd } from '../lib/seo/schema-engine';
@@ -419,13 +427,15 @@ runTest('21. Regional Pilot QA (/areas & /areas/incheon-gyeyang): Routing, Meta,
   assert.equal(meta.alternates?.canonical, 'https://www.allcaretan.co.kr/areas/incheon-gyeyang');
   assert.deepEqual(meta.robots, { index: false, follow: false });
 
-  // 3. JSON-LD WebPage + BreadcrumbList + Service(areaServed: 인천광역시 계양구)
+  // 3. JSON-LD WebPage + BreadcrumbList + Service (omits areaServed while UNVERIFIED) + FAQPage
   const crumbs = buildBreadcrumbs(gyeyangPreview, prodPages, true);
   const jsonLd = buildPageJsonLd({ page: gyeyangPreview, breadcrumbs: crumbs });
   const serviceNode = jsonLd.find((n) => n['@type'] === 'Service') as Record<string, unknown> | undefined;
   assert.ok(serviceNode, 'Regional page must emit Service JSON-LD');
-  const areaServed = serviceNode?.areaServed as Record<string, unknown> | undefined;
-  assert.equal(areaServed?.name, '인천광역시 계양구');
+  assert.equal(serviceNode?.areaServed, undefined, 'UNVERIFIED region must NOT falsely emit Service.areaServed');
+  const faqNode = jsonLd.find((n) => n['@type'] === 'FAQPage') as Record<string, unknown> | undefined;
+  assert.ok(faqNode, 'Regional page with FAQ section must emit matching FAQPage JSON-LD');
+  assert.equal((faqNode?.mainEntity as unknown[])?.length, 5, 'FAQPage JSON-LD item count must match visible FAQ');
 
   // 4. Case Engine blocks unverified cases on Gyeyang page in prod
   const gyeyangProdCases = resolveCasesForPage({
@@ -470,6 +480,301 @@ runTest('21. Regional Pilot QA (/areas & /areas/incheon-gyeyang): Routing, Meta,
   assert.ok(!sitemapXml.includes('<url>'), 'Production Sitemap must remain 0 while all pages are DRAFT/PRIVATE');
 });
 
+runTest('22. Regional SEO Content Standard (Isolated Fixtures A-K: Hierarchy, Same-Name, Cross-Links, Shared Override, Intent/Scope/Coverage Guards)', () => {
+  // K. Verify existing Gyeyang page is preserved alongside Batch 01 pages
+  const realAreaPages = prodPages.filter((p) => p.pageType === 'AREA' || p.pageType === 'SERVICE_AREA');
+  assert.ok(realAreaPages.some((p) => p.path === '/areas/incheon-gyeyang'), 'Existing /areas/incheon-gyeyang must be preserved');
+
+  // B & C. Isolated multi-level hierarchy & duplicate-name disambiguation (in-memory only)
+  const fixtureRegions: RegionDefinition[] = [
+    { regionId: 'seoul', name: '서울', fullName: '서울특별시', level: 'SIDO', subdivisionType: 'SIDO', parentRegionId: null, sido: '서울' },
+    { regionId: 'incheon', name: '인천', fullName: '인천광역시', level: 'SIDO', subdivisionType: 'SIDO', parentRegionId: null, sido: '인천' },
+    { regionId: 'seoul-jung', name: '중구', fullName: '서울특별시 중구', level: 'SIGUGUN', subdivisionType: 'GU', parentRegionId: 'seoul', sido: '서울', sigugun: '중구' },
+    {
+      regionId: 'incheon-jung',
+      name: '중구',
+      fullName: '인천광역시 중구',
+      level: 'SIGUGUN',
+      subdivisionType: 'GU',
+      parentRegionId: 'incheon',
+      sido: '인천',
+      sigugun: '중구',
+      serviceCoverage: { status: 'CONFIRMED', scopeSummary: '테스트 확정 지역' },
+    },
+    {
+      regionId: 'incheon-jung-sinpo',
+      name: '신포동',
+      fullName: '인천광역시 중구 신포동',
+      level: 'DONG',
+      subdivisionType: 'HAENGJEONG_DONG',
+      parentRegionId: 'incheon-jung',
+      sido: '인천',
+      sigugun: '중구',
+      dong: '신포동',
+      serviceCoverage: { status: 'CONFIRMED', scopeSummary: '테스트 확정 하위 동' },
+    },
+  ];
+
+  const sinpoHier = resolveRegionHierarchy('incheon-jung-sinpo', fixtureRegions);
+  assert.deepEqual(
+    sinpoHier.ancestors.map((r) => r.regionId),
+    ['incheon', 'incheon-jung'],
+    'DONG hierarchy must resolve [SIDO, SIGUGUN] top-down'
+  );
+  const jungHier = resolveRegionHierarchy('incheon-jung', fixtureRegions);
+  assert.equal(jungHier.children.length, 1);
+  assert.equal(jungHier.children[0].regionId, 'incheon-jung-sinpo');
+  assert.equal(jungHier.sameNameRegions.length, 1, 'Must distinguish 서울 중구 vs 인천 중구');
+  assert.equal(jungHier.sameNameRegions[0].regionId, 'seoul-jung');
+
+  // D & E. Cross-links strictly respect existence and production visibility
+  const gyeyangBase = prodPages.find((p) => p.path === '/areas/incheon-gyeyang')!;
+  const pubJungPage: PageDocument = {
+    ...gyeyangBase,
+    pageId: 'fixture-incheon-jung',
+    path: '/areas/incheon-jung',
+    regionId: 'incheon-jung',
+    h1: '인천 중구 탄성코트',
+    searchIntent: { intentKey: 'incheon-jung::elastic-coating', summary: '테스트' },
+    governance: { ...gyeyangBase.governance, editorialStatus: 'READY', visibility: 'PUBLIC', indexPolicy: 'ALLOW', isOperatorApproved: true },
+  };
+  const privSinpoPage: PageDocument = {
+    ...gyeyangBase,
+    pageId: 'fixture-incheon-jung-sinpo',
+    path: '/areas/incheon-jung-sinpo',
+    regionId: 'incheon-jung-sinpo',
+    h1: '인천 중구 신포동 탄성코트',
+    searchIntent: { intentKey: 'incheon-jung-sinpo::elastic-coating', summary: '테스트' },
+    governance: { ...gyeyangBase.governance, editorialStatus: 'DRAFT', visibility: 'PRIVATE', indexPolicy: 'NOINDEX', isOperatorApproved: false },
+  };
+
+  // In production mode, PRIVATE child page must NOT appear in parent's cross-links
+  const prodCross = getRegionalCrossLinks({
+    page: pubJungPage,
+    pages: [pubJungPage, privSinpoPage],
+    regions: fixtureRegions,
+    includeUnpublished: false,
+  });
+  assert.equal(prodCross.length, 0, 'PRIVATE child region must NOT appear in production cross-links');
+
+  // In preview mode, child appears as CHILD_REGION and parent appears as PARENT_REGION
+  const previewCross = getRegionalCrossLinks({
+    page: pubJungPage,
+    pages: [pubJungPage, privSinpoPage],
+    regions: fixtureRegions,
+    includeUnpublished: true,
+  });
+  assert.equal(previewCross.length, 1);
+  assert.equal(previewCross[0].relation, 'CHILD_REGION');
+  assert.equal(previewCross[0].href, '/areas/incheon-jung-sinpo');
+
+  // Confirmed region emits Service.areaServed accurately
+  const confirmedSchema = buildPageJsonLd({
+    page: pubJungPage,
+    breadcrumbs: [{ label: '홈', href: '/' }, { label: '인천 중구 탄성코트', href: '/areas/incheon-jung' }],
+    regions: fixtureRegions,
+  });
+  const confirmedSvc = confirmedSchema.find((n) => n['@type'] === 'Service') as Record<string, unknown>;
+  assert.equal((confirmedSvc?.areaServed as Record<string, unknown>)?.name, '인천광역시 중구');
+
+  // H. Shared common section resolves defaults while preserving page-level override
+  const refSec = gyeyangBase.sections.find((s) => s.id === 'gyeyang-reference-photos')!;
+  const resolvedRef = resolveSharedSection(refSec);
+  assert.equal(resolvedRef.type, 'before_after');
+  if (resolvedRef.type === 'before_after') {
+    assert.equal(resolvedRef.items.length, 3, 'Shared template items must populate automatically');
+    assert.ok(resolvedRef.disclaimer?.includes('인천 계양구 특정 현장의 시공실적이 아닙니다'), 'Page-level disclaimer override must be preserved');
+  }
+
+  // I. Duplicate search intent, SERVICES_ONLY image scope violation, and UNVERIFIED public guard
+  const dupIntentPage: PageDocument = {
+    ...pubJungPage,
+    pageId: 'fixture-dup-intent',
+    path: '/areas/incheon-jung-alt',
+    searchIntent: { intentKey: 'incheon-jung::elastic-coating', summary: '중복 의도 테스트' },
+  };
+  const scopeViolationPage: PageDocument = {
+    ...pubJungPage,
+    pageId: 'fixture-scope-violation',
+    path: '/areas/incheon-jung-scope',
+    seo: { ...pubJungPage.seo, ogImageId: 'svc-img-01' },
+    searchIntent: { intentKey: 'incheon-jung::scope-test', summary: '이미지 범위 테스트' },
+  };
+  const unverifiedPublicGyeyang: PageDocument = {
+    ...gyeyangBase,
+    pageId: 'fixture-unverified-pub',
+    path: '/areas/incheon-gyeyang-pub-test',
+    searchIntent: { intentKey: 'incheon-gyeyang::pub-test', summary: '미확정 공개 차단 테스트' },
+    governance: { ...gyeyangBase.governance, editorialStatus: 'READY', visibility: 'PUBLIC', indexPolicy: 'ALLOW', isOperatorApproved: true },
+  };
+
+  const valReport = validateV2Site({
+    pages: [pubJungPage, dupIntentPage, scopeViolationPage, unverifiedPublicGyeyang],
+    regions: [...REGION_REGISTRY, ...fixtureRegions.filter((r) => !REGION_REGISTRY.some((er) => er.regionId === r.regionId))],
+    checkDiskFiles: false,
+  });
+  assert.ok(valReport.errors.some((e) => e.code === 'DUPLICATE_SEARCH_INTENT'), 'Must detect duplicate searchIntent.intentKey');
+  assert.ok(valReport.errors.some((e) => e.code === 'IMAGE_SCOPE_VIOLATION'), 'Must block SERVICES_ONLY image on regional page');
+  assert.ok(valReport.errors.some((e) => e.code === 'UNCONFIRMED_REGION_PUBLICATION'), 'Must block publishing UNVERIFIED region as PUBLIC');
+});
+
+runTest('23. Regional Master Data Integrity & V2 Bridge QA (STEP 08-04-07-E3: Zero Collisions, Numeric Merge, Ga Exception, E2 Bridge)', () => {
+  const masterPath = path.join(process.cwd(), 'docs', 'regional-expansion', 'V1.0', 'regional-master.json');
+
+  // Fresh Git clone / CI reproducibility guard (Section 07):
+  // docs/ is intentionally gitignored so production bundles stay clean.
+  // When regional-master.json exists locally, validate all 1,666 official records;
+  // when absent on a fresh clone, validate the E2 bridge contract with an inline fixture.
+  if (!fs.existsSync(masterPath)) {
+    const sampleFixture: RegionalMasterRecord[] = [
+      {
+        sido: '경기도', siGun: '고양시', gu: '', displayName: '고양시', fullName: '경기도 고양시',
+        regionLevel: 'SIGUGUN', subdivisionType: 'SI', legalDongNames: [], administrativeDongNames: [],
+        aliases: ['경기 고양시'], officialCodes: ['4128000000'], regionId: 'gyeonggi-goyang',
+        parentRegionId: null, normalizationStatus: 'CONFIRMED_OFFICIAL', normalizationReason: 'fixture',
+        primaryKeyword: '고양시 탄성코트', candidateQueries: ['고양시 탄성코트'], candidateUrl: '/areas/gyeonggi-goyang',
+        population: null, households: null, priority: 'SIGUGUN_CORE', selectionStatus: 'REGION_CANDIDATE',
+        serviceCoverageStatus: 'UNVERIFIED', existingPageId: null, candidatePageType: 'AREA',
+      },
+    ];
+    const bridged = sampleFixture.map(regionalMasterToRegionDefinition);
+    assert.equal(bridged[0].regionId, 'gyeonggi-goyang');
+    assert.equal(regionalMasterToSearchIntent(sampleFixture[0]).intentKey, 'gyeonggi-goyang::elastic-coating');
+    assert.ok(prodPages.some((p) => p.path === '/areas/incheon-gyeyang'));
+    assert.ok(!generateSitemapXml(prodPages).includes('<url>'));
+    return;
+  }
+
+  const raw = JSON.parse(fs.readFileSync(masterPath, 'utf8')) as {
+    summary: { counts: Record<string, unknown> };
+    regions: RegionalMasterRecord[];
+  };
+  const records = raw.regions;
+  assert.ok(records.length > 1000, 'Seoul+Gyeonggi+Incheon normalized master must contain >1000 official regions');
+
+  // 1. Zero duplicate regionId, zero duplicate candidateUrl, valid V2 URL format, zero missing parent, zero cycles
+  const byId = new Map<string, RegionalMasterRecord>();
+  const seenUrls = new Set<string>();
+  for (const r of records) {
+    assert.ok(!byId.has(r.regionId), `Duplicate regionId: ${r.regionId}`);
+    byId.set(r.regionId, r);
+    assert.ok(!seenUrls.has(r.candidateUrl), `Duplicate candidateUrl: ${r.candidateUrl}`);
+    seenUrls.add(r.candidateUrl);
+    assert.ok(isValidV2Path(r.candidateUrl), `Invalid V2 path format: ${r.candidateUrl}`);
+    assert.ok(r.normalizationReason.length > 0, `Missing normalizationReason: ${r.regionId}`);
+  }
+  for (const r of records) {
+    if (r.parentRegionId) {
+      assert.ok(byId.has(r.parentRegionId), `Missing parentRegionId: ${r.regionId} -> ${r.parentRegionId}`);
+    }
+    const visited = new Set<string>([r.regionId]);
+    let cur = r.parentRegionId;
+    while (cur) {
+      assert.ok(!visited.has(cur), `Circular hierarchy detected at ${r.regionId}`);
+      visited.add(cur);
+      cur = byId.get(cur)?.parentRegionId ?? null;
+    }
+  }
+
+  // 2. Existing incheon-gyeyang ID preserved & numeric admin dongs merged cleanly (주엽동, 계산동)
+  const gyeyang = byId.get('incheon-gyeyang');
+  assert.ok(gyeyang, 'Existing incheon-gyeyang regionId must be preserved');
+  assert.equal(gyeyang.existingPageId, 'page-area-incheon-gyeyang');
+
+  const juyeop = records.find((r) => r.fullName === '경기도 고양시 일산서구 주엽동');
+  assert.ok(juyeop, '주엽동 must exist under 고양시 일산서구');
+  assert.ok(juyeop.administrativeDongNames.includes('주엽1동'));
+  assert.ok(juyeop.administrativeDongNames.includes('주엽2동'));
+
+  const gyesan = records.find((r) => r.fullName === '인천광역시 계양구 계산동');
+  assert.ok(gyesan, '계산동 must exist under 인천광역시 계양구');
+  assert.ok(gyesan.administrativeDongNames.includes('계산1동'));
+  assert.ok(gyesan.administrativeDongNames.includes('계산4동'));
+
+  // 3. Official ~가 legal dongs protected (numbers NOT blindly stripped)
+  const seongsu1ga = records.find((r) => r.sido === '서울특별시' && r.displayName === '성수동1가');
+  const jongno1ga = records.find((r) => r.sido === '서울특별시' && r.displayName === '종로1가');
+  assert.ok(seongsu1ga, '성수동1가 must be preserved without stripping 1가');
+  assert.ok(jongno1ga, '종로1가 must be preserved without stripping 1가');
+
+  // 4. City without general gu (의정부시) has dongs directly under gyeonggi-uijeongbu
+  const minrak = records.find((r) => r.fullName === '경기도 의정부시 민락동');
+  assert.ok(minrak, '민락동 must exist under 경기도 의정부시');
+  assert.equal(minrak.parentRegionId, 'gyeonggi-uijeongbu');
+
+  // 5. Same-name dong collision separated cleanly (e.g. 신사동 in 강남구 vs 은평구)
+  const sinsaList = records.filter((r) => r.displayName === '신사동');
+  assert.ok(sinsaList.length >= 2, '신사동 must be separated across distinct parent districts');
+  assert.equal(new Set(sinsaList.map((r) => r.regionId)).size, sinsaList.length);
+
+  // 6. E2 bridge converts cleanly into RegionDefinition & SearchIntentSpec and resolves hierarchy
+  const bridged = records.map(regionalMasterToRegionDefinition);
+  const juyeopHier = resolveRegionHierarchy(juyeop.regionId, bridged);
+  assert.deepEqual(
+    juyeopHier.ancestors.map((a) => a.name),
+    ['경기도', '고양시', '일산서구']
+  );
+  const juyeopIntent = regionalMasterToSearchIntent(juyeop);
+  assert.equal(juyeopIntent.intentKey, `${juyeop.regionId}::elastic-coating`);
+
+  // 7. Production Sitemap still has 0 URLs (all Batch 01 pages are DRAFT/PRIVATE/NOINDEX)
+  assert.ok(!generateSitemapXml(prodPages).includes('<url>'));
+});
+
+runTest('24. Batch 01 Regional Service Page Production QA (243 Pages: 8 Seoul Districts x 3 Work Types, Differentiation, Cross-Links, Prod 404)', () => {
+  const allAreaAndSvcArea = prodPages.filter((p) => p.pageType === 'AREA' || p.pageType === 'SERVICE_AREA');
+  assert.equal(allAreaAndSvcArea.length, 244, 'Must contain 1 Gyeyang + 243 Batch 01 pages (244 total)');
+
+  const batch01 = allAreaAndSvcArea.filter((p) => p.regionId !== 'incheon-gyeyang');
+  assert.equal(batch01.length, 243);
+
+  const typeA = batch01.filter((p) => p.pageType === 'AREA');
+  const typeB = batch01.filter((p) => p.pageType === 'SERVICE_AREA' && p.serviceIds?.[0] === 'balcony');
+  const typeC = batch01.filter((p) => p.pageType === 'SERVICE_AREA' && p.serviceIds?.[0] === 'recoating');
+  assert.equal(typeA.length, 81, 'TYPE A (탄성코트) must be 81 pages');
+  assert.equal(typeB.length, 81, 'TYPE B (베란다 탄성코트) must be 81 pages');
+  assert.equal(typeC.length, 81, 'TYPE C (탄성코트 재시공) must be 81 pages');
+
+  // Governance & Production 404 check on ALL 243 Batch 01 pages
+  for (const p of batch01) {
+    assert.equal(p.governance.editorialStatus, 'DRAFT');
+    assert.equal(p.governance.visibility, 'PRIVATE');
+    assert.equal(p.governance.indexPolicy, 'NOINDEX');
+    assert.equal(p.governance.isOperatorApproved, false);
+    assert.equal(getPageByPath(p.path, { pages: prodPages, includeUnpublished: false }), null, `Batch 01 page must 404 in prod: ${p.path}`);
+  }
+
+  // Differentiation check across 3 work types for Gangseo-gu and Magok-dong
+  const gsA = getPageByPath('/areas/seoul-gangseogu', { pages: prodPages, includeUnpublished: true })!;
+  const gsB = getPageByPath('/services/balcony/seoul-gangseogu', { pages: prodPages, includeUnpublished: true })!;
+  const gsC = getPageByPath('/services/recoating/seoul-gangseogu', { pages: prodPages, includeUnpublished: true })!;
+  assert.ok(gsA && gsB && gsC);
+  assert.notEqual(gsA.h1, gsB.h1);
+  assert.notEqual(gsB.h1, gsC.h1);
+  assert.notEqual(gsA.seo.ogImageId, gsB.seo.ogImageId);
+  assert.notEqual(gsB.seo.ogImageId, gsC.seo.ogImageId);
+  assert.notEqual(gsA.searchIntent?.intentKey, gsB.searchIntent?.intentKey);
+  assert.notEqual(gsB.searchIntent?.intentKey, gsC.searchIntent?.intentKey);
+
+  // Cross-links verification (구 -> 하위 동 + 세부 서비스, 동 -> 상위 구 + 세부 서비스)
+  const gsLinks = getRegionalCrossLinks({ page: gsA, pages: prodPages, includeUnpublished: true });
+  assert.ok(gsLinks.some((l) => l.href === '/services/balcony/seoul-gangseogu' && l.relation === 'REGIONAL_SERVICE'));
+  assert.ok(gsLinks.some((l) => l.href === '/services/recoating/seoul-gangseogu' && l.relation === 'REGIONAL_SERVICE'));
+  assert.ok(gsLinks.some((l) => l.href === '/areas/seoul-gangseogu-magokdong' && l.relation === 'CHILD_REGION'));
+
+  const magokB = getPageByPath('/services/balcony/seoul-gangseogu-magokdong', { pages: prodPages, includeUnpublished: true })!;
+  assert.ok(magokB);
+  const magokBLinks = getRegionalCrossLinks({ page: magokB, pages: prodPages, includeUnpublished: true });
+  assert.ok(magokBLinks.some((l) => l.href === '/areas/seoul-gangseogu-magokdong' && l.relation === 'REGIONAL_MAIN'));
+  assert.ok(magokBLinks.some((l) => l.href === '/services/recoating/seoul-gangseogu-magokdong' && l.relation === 'REGIONAL_SERVICE'));
+  assert.ok(magokBLinks.some((l) => l.href === '/services/balcony/seoul-gangseogu' && l.relation === 'PARENT_REGION'));
+
+  // Full validator passes with 0 build errors across all 255 pages
+  const report = validateV2Site({ pages: prodPages, checkDiskFiles: true });
+  assert.equal(report.isValidForBuild, true, `Build validation failed: ${JSON.stringify(report.errors.slice(0, 5))}`);
+  assert.equal(report.errors.length, 0);
+});
+
 // ============================================================================
 // SECTION 23: VERIFICATIONS A, B, C, D (ISOLATED TEMP DIR — ZERO PROD MUTATION)
 // ============================================================================
@@ -490,11 +795,11 @@ try {
   // Verification A: Add new regional page JSON without touching any common code
   runTest('Verification A: Adding a new page JSON auto-registers in Page Registry, Routing, Meta, Schema', () => {
     const newRegionPage: PageDocument = {
-      pageId: 'page-area-seoul-geumcheon',
+      pageId: 'page-area-seoul-gwangjin-sandbox',
       pageType: 'AREA',
-      path: '/areas/seoul-geumcheon',
-      primaryKeyword: '금천구 탄성코트',
-      regionId: 'seoul-geumcheon',
+      path: '/areas/seoul-gwangjin',
+      primaryKeyword: '광진구 탄성코트',
+      regionId: 'seoul-gwangjin',
       serviceIds: ['balcony'],
       seo: {
         title: '금천구 탄성코트 시공 안내 | 올케어',
@@ -527,7 +832,7 @@ try {
     };
 
     fs.writeFileSync(
-      path.join(tmpDir, 'area-seoul-geumcheon.json'),
+      path.join(tmpDir, 'area-seoul-gwangjin-sandbox.json'),
       JSON.stringify(newRegionPage, null, 2),
       'utf8'
     );
@@ -536,15 +841,15 @@ try {
     assert.equal(loaded.length, prodPages.length + 1);
 
     // Hidden in production mode (PRIVATE)
-    assert.equal(getPageByPath('/areas/seoul-geumcheon', { pages: loaded, includeUnpublished: false }), null);
+    assert.equal(getPageByPath('/areas/seoul-gwangjin', { pages: loaded, includeUnpublished: false }), null);
 
     // Accessible in local preview mode
-    const previewDoc = getPageByPath('/areas/seoul-geumcheon', { pages: loaded, includeUnpublished: true });
+    const previewDoc = getPageByPath('/areas/seoul-gwangjin', { pages: loaded, includeUnpublished: true });
     assert.ok(previewDoc);
     assert.equal(previewDoc.h1, '금천구 탄성코트');
 
     const meta = buildPageMetadata(previewDoc);
-    assert.equal(meta.alternates?.canonical, 'https://www.allcaretan.co.kr/areas/seoul-geumcheon');
+    assert.equal(meta.alternates?.canonical, 'https://www.allcaretan.co.kr/areas/seoul-gwangjin');
     assert.deepEqual(meta.robots, { index: false, follow: false });
 
     const html = renderToStaticMarkup(
@@ -556,7 +861,7 @@ try {
 
   // Verification B: Modify individual page H1, intro, section order, image without changing common code
   runTest('Verification B: Editing H1, intro, section order, and image in JSON updates only that page', () => {
-    const filePath = path.join(tmpDir, 'area-seoul-geumcheon.json');
+    const filePath = path.join(tmpDir, 'area-seoul-gwangjin-sandbox.json');
     const doc = JSON.parse(fs.readFileSync(filePath, 'utf8')) as PageDocument;
     const updated: PageDocument = {
       ...doc,
@@ -573,7 +878,7 @@ try {
     fs.writeFileSync(filePath, JSON.stringify(updated, null, 2), 'utf8');
 
     const loaded = loadAllPages(tmpDir);
-    const reloaded = getPageByPath('/areas/seoul-geumcheon', { pages: loaded, includeUnpublished: true })!;
+    const reloaded = getPageByPath('/areas/seoul-gwangjin', { pages: loaded, includeUnpublished: true })!;
     assert.equal(reloaded.h1, '금천구 베란다 탄성코트 (수정 테스트)');
     assert.equal(reloaded.sections[0].type, 'rich_text');
     assert.equal(reloaded.sections[1].type, 'hero');

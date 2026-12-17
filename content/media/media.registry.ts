@@ -105,6 +105,8 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     role: 'DECORATIVE',
     source: '운영자 직접 제공 상담 CTA 배경 작업 사진 (원본 보존, 웹 경량화본)',
     approvedForPublic: true,
+    usageScope: 'CTA_DECORATIVE',
+    regionAttribution: 'GENERAL_REFERENCE',
   },
   {
     imageId: 'ba-01-before',
@@ -175,6 +177,8 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     role: 'HERO',
     source: '운영자 제공 V2 이미지 IMG-01 (원본 보존, 웹 경량화본)',
     approvedForPublic: true,
+    usageScope: 'SERVICES_ONLY',
+    regionAttribution: 'GENERAL_REFERENCE',
   },
   {
     imageId: 'svc-img-02',
@@ -185,6 +189,8 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     role: 'CONTENT',
     source: '운영자 제공 V2 이미지 IMG-02 (원본 보존, 웹 경량화본)',
     approvedForPublic: true,
+    usageScope: 'SERVICES_ONLY',
+    regionAttribution: 'GENERAL_REFERENCE',
   },
   {
     imageId: 'svc-img-03',
@@ -195,6 +201,8 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     role: 'CONTENT',
     source: '운영자 제공 V2 이미지 IMG-03 (원본 보존, 웹 경량화본)',
     approvedForPublic: true,
+    usageScope: 'SERVICES_ONLY',
+    regionAttribution: 'GENERAL_REFERENCE',
   },
   {
     imageId: 'svc-img-04',
@@ -205,6 +213,8 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     role: 'CONTENT',
     source: '운영자 제공 V2 이미지 IMG-04 (원본 보존, 웹 경량화본)',
     approvedForPublic: true,
+    usageScope: 'SERVICES_ONLY',
+    regionAttribution: 'GENERAL_REFERENCE',
   },
   {
     imageId: 'svc-img-05',
@@ -215,6 +225,8 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     role: 'CONTENT',
     source: '운영자 제공 V2 이미지 IMG-05 (시각 검수 결과 완료 공간 사진으로 재분류, 웹 경량화본)',
     approvedForPublic: true,
+    usageScope: 'SERVICES_ONLY',
+    regionAttribution: 'GENERAL_REFERENCE',
   },
   {
     imageId: 'svc-img-06',
@@ -225,6 +237,8 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     role: 'CONTENT',
     source: '운영자 제공 V2 이미지 IMG-06 (원본 보존, 웹 경량화본)',
     approvedForPublic: true,
+    usageScope: 'SERVICES_ONLY',
+    regionAttribution: 'GENERAL_REFERENCE',
   },
   {
     imageId: 'svc-img-07',
@@ -235,6 +249,8 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     role: 'CONTENT',
     source: '운영자 제공 V2 이미지 IMG-07 (원본 보존, 웹 경량화본)',
     approvedForPublic: true,
+    usageScope: 'SERVICES_ONLY',
+    regionAttribution: 'GENERAL_REFERENCE',
   },
   {
     imageId: 'svc-img-08',
@@ -245,6 +261,8 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     role: 'HERO',
     source: '운영자 제공 V2 이미지 IMG-08 (원본 보존, 웹 경량화본)',
     approvedForPublic: true,
+    usageScope: 'SERVICES_ONLY',
+    regionAttribution: 'GENERAL_REFERENCE',
   },
   {
     imageId: 'svc-img-09',
@@ -255,6 +273,8 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     role: 'CONTENT',
     source: '운영자 제공 V2 이미지 IMG-09 (원본 보존, 웹 경량화본)',
     approvedForPublic: true,
+    usageScope: 'SERVICES_ONLY',
+    regionAttribution: 'GENERAL_REFERENCE',
   },
   {
     imageId: 'svc-img-10',
@@ -265,5 +285,7 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     role: 'CONTENT',
     source: '운영자 제공 V2 이미지 IMG-10 (원본 보존, 웹 경량화본)',
     approvedForPublic: true,
+    usageScope: 'SERVICES_ONLY',
+    regionAttribution: 'GENERAL_REFERENCE',
   },
 ];
