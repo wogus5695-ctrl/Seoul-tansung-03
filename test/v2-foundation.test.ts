@@ -31,6 +31,10 @@ import { buildPageMetadata } from '../lib/seo/meta-engine';
 import { buildPageJsonLd } from '../lib/seo/schema-engine';
 import { evaluatePageIndexing, generateSitemapXml, generateRobotsTxt } from '../lib/seo/indexing-engine';
 import { validateV2Site } from '../lib/validation/validator';
+import {
+  classifyRegionalTemplateCandidates,
+  resolveRegionalTemplateSections,
+} from '../content/shared/regional-page-templates';
 import { V2SectionRenderer } from '../components/v2/sections/V2SectionRenderer';
 
 let passed = 0;
@@ -1493,6 +1497,77 @@ runTest('33. Recoating Service Content & Visual Redesign QA (STEP 08-04-07-L1-C)
     assert.equal(rp.sections[0]?.type, 'hero', `Regional page ${rp.path} must keep hero as section[0]`);
     assert.equal(rp.sections[1]?.type, 'regional_intro', `Regional page ${rp.path} must keep regional_intro as section[1]`);
   }
+});
+
+runTest('34. Regional Keyword Template Master QA (STEP 08-04-07-L2-A)', () => {
+  assert.equal(prodPages.length, 265, 'Total PageDocument count must remain strictly 265');
+
+  // 1. Read-only candidate classification across all 244 regional detail pages
+  const summary = classifyRegionalTemplateCandidates(prodPages);
+  assert.equal(summary.templateACandidates, 82);
+  assert.equal(summary.templateBCandidates, 81);
+  assert.equal(summary.templateCCandidates, 81);
+  assert.equal(summary.totalDetailCandidates, 244);
+  assert.equal(summary.activeTemplatePages.length, 3, 'Strictly 3 Bulgwang pilot pages must be active');
+  assert.equal(summary.pendingDetailPages, 241);
+  assert.equal(summary.holdEditorialPages, 9);
+
+  // 2. Exact resolved section sequences for Bulgwang A / B / C
+  const bulA = prodPages.find((p) => p.path === '/areas/seoul-eunpyeonggu-bulgwangdong')!;
+  const bulB = prodPages.find((p) => p.path === '/services/balcony/seoul-eunpyeonggu-bulgwangdong')!;
+  const bulC = prodPages.find((p) => p.path === '/services/recoating/seoul-eunpyeonggu-bulgwangdong')!;
+  assert.equal(bulA.regionalTemplate, 'REGIONAL_TEMPLATE_A');
+  assert.equal(bulB.regionalTemplate, 'REGIONAL_TEMPLATE_B');
+  assert.equal(bulC.regionalTemplate, 'REGIONAL_TEMPLATE_C');
+
+  assert.deepEqual(
+    resolveRegionalTemplateSections(bulA, prodPages, true).map((s) => s.type),
+    ['hero', 'regional_intro', 'before_after', 'gallery', 'comparison', 'wall_prep_diagram', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
+  );
+  assert.deepEqual(
+    resolveRegionalTemplateSections(bulB, prodPages, true).map((s) => s.type),
+    ['hero', 'regional_intro', 'before_after', 'gallery', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
+  );
+  assert.deepEqual(
+    resolveRegionalTemplateSections(bulC, prodPages, true).map((s) => s.type),
+    ['hero', 'regional_intro', 'gallery', 'wall_prep_diagram', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
+  );
+
+  // 3. SSR HTML checks: TOP 2 LOCK, existing FAQ/CTA preserved, zero SERVICES_ONLY images, dynamic same-region links, region_links after FAQ & before CTA
+  const htmlA = renderToStaticMarkup(React.createElement(V2SectionRenderer, { page: bulA, allPages: prodPages, includeUnpublished: true }));
+  const htmlB = renderToStaticMarkup(React.createElement(V2SectionRenderer, { page: bulB, allPages: prodPages, includeUnpublished: true }));
+  const htmlC = renderToStaticMarkup(React.createElement(V2SectionRenderer, { page: bulC, allPages: prodPages, includeUnpublished: true }));
+
+  for (const [label, html, expectedH2, expectedFaq] of [
+    ['A', htmlA, '북한산 아래 불광동 주거지를 위한 탄성코트 안내', '서울 은평구 불광동 방문 시공 가능 여부와 일정은 어떻게 확인하나요?'],
+    ['B', htmlB, '불광동 베란다 탄성코트, 세탁과 수납이 편한 공간 마감', '입주 청소와 베란다 탄성코트 중 어떤 작업을 먼저 해야 하나요?'],
+    ['C', htmlC, '불광동 탄성코트 재시공, 기존 도막 제거부터 바탕면 정리까지', '기존 탄성코트가 일부만 벗겨졌는데 전체를 다 벗겨내야 하나요?'],
+  ] as const) {
+    assert.ok(html.includes(expectedH2), `Template ${label} must preserve Gemini regional_intro H2`);
+    assert.ok(html.includes(expectedFaq), `Template ${label} must preserve existing regional FAQ`);
+    assert.ok(html.includes('시공 범위 상담 안내'), `Template ${label} must preserve existing CTA`);
+    assert.ok(!/svc-img-/.test(html), `Template ${label} must NEVER emit SERVICES_ONLY images`);
+    assert.ok(html.indexOf(expectedFaq) < html.indexOf('mode') || html.indexOf(expectedFaq) < html.indexOf('시공 범위 상담 안내'));
+  }
+
+  // Same-region dynamic links & anchor check
+  assert.ok(htmlA.includes('href="/services/balcony/seoul-eunpyeonggu-bulgwangdong"'));
+  assert.ok(htmlA.includes('href="/services/recoating/seoul-eunpyeonggu-bulgwangdong"'));
+  assert.ok(htmlA.includes('/images/allcare/web/wall-preparation-comparison.webp'));
+  assert.ok(htmlB.includes('href="#seoul-eunpyeonggu-bulgwangdong-balcony-tpl-process"'));
+  assert.ok(htmlB.includes('href="/services/recoating/seoul-eunpyeonggu-bulgwangdong"'));
+  assert.ok(htmlC.includes('href="/services/balcony/seoul-eunpyeonggu-bulgwangdong"'));
+  assert.ok(htmlC.includes('/images/allcare/web/wall-preparation-comparison.webp'));
+
+  // 4. Dry-run expansion proof on Geumcheon-gu (in-memory only, zero mutation): zero Bulgwang hardcoding!
+  const geumcheon = prodPages.find((p) => p.path === '/areas/seoul-geumcheon')!;
+  assert.equal(geumcheon.regionalTemplate, undefined, 'Non-pilot regional pages must NOT be auto-activated');
+  const dryRunGeumcheon: PageDocument = { ...geumcheon, regionalTemplate: 'REGIONAL_TEMPLATE_A' };
+  const dryHtml = renderToStaticMarkup(React.createElement(V2SectionRenderer, { page: dryRunGeumcheon, allPages: prodPages, includeUnpublished: true }));
+  assert.ok(dryHtml.includes('금천구 주거 형태에 따라 달라지는 탄성코트 시공 범위'));
+  assert.ok(dryHtml.includes('href="/services/balcony/seoul-geumcheon"'));
+  assert.ok(dryHtml.includes('href="/services/recoating/seoul-geumcheon"'));
+  assert.ok(!dryHtml.includes('불광동'), 'Reusable template must NEVER hardcode 불광동');
 });
 
 // ============================================================================

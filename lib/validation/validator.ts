@@ -15,7 +15,7 @@ import {
 import { detectPathCollisions, isValidV2Path } from '../routing/url-engine';
 import { mediaFileExistsOnDisk } from '../content/image-engine';
 import { evaluatePageIndexing } from '../seo/indexing-engine';
-import { resolveSharedSection } from '../../content/shared/regional-common-sections';
+import { resolveRegionalTemplateSections } from '../../content/shared/regional-page-templates';
 
 /**
  * M10. QA / RELEASE VALIDATOR
@@ -248,8 +248,7 @@ export function validateV2Site(input: ValidatorInput): ValidationReport {
     const referencedImageIds = new Set<string>();
     if (page.seo.ogImageId) referencedImageIds.add(page.seo.ogImageId);
     if (page.navigation?.cardImageId) referencedImageIds.add(page.navigation.cardImageId);
-    for (const rawSec of page.sections) {
-      const sec = resolveSharedSection(rawSec);
+    for (const sec of resolveRegionalTemplateSections(page, input.pages, true)) {
       if ((sec.type === 'hero' || sec.type === 'image_text' || sec.type === 'regional_intro' || sec.type === 'service_intro') && sec.imageId) {
         referencedImageIds.add(sec.imageId);
       }

@@ -15,7 +15,7 @@ import { REGION_REGISTRY } from '../../../content/regions/regions.registry';
 import { CASE_REGISTRY } from '../../../content/cases/cases.registry';
 import { getApprovedMediaAsset } from '../../../lib/content/image-engine';
 import { getRegionalCrossLinks, getServiceCards } from '../../../lib/routing/link-engine';
-import { resolveSharedSection } from '../../../content/shared/regional-common-sections';
+import { resolveRegionalTemplateSections } from '../../../content/shared/regional-page-templates';
 import { isPageAccessible } from '../../../lib/content/page-registry';
 import { resolveCasesForPage } from '../../../lib/content/case-engine';
 import { isLocalPreviewEnabled } from '../../../lib/content/page-registry';
@@ -51,10 +51,11 @@ export function V2SectionRenderer({
     serviceIds: page.serviceIds,
   };
 
+  const resolvedSections = resolveRegionalTemplateSections(page, allPages, includeUnpublished);
+
   return (
     <div className="flex flex-col">
-      {page.sections.map((rawSection: ContentSection) => {
-        const section = resolveSharedSection(rawSection);
+      {resolvedSections.map((section: ContentSection) => {
         switch (section.type) {
           case 'hero': {
             const heroImg = getApprovedMediaAsset(section.imageId, media);

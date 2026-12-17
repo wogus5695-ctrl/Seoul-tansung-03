@@ -560,10 +560,16 @@ export interface SearchIntentSpec {
   readonly splitRationale?: string;
 }
 
+export type RegionalTemplateId =
+  | 'REGIONAL_TEMPLATE_A'
+  | 'REGIONAL_TEMPLATE_B'
+  | 'REGIONAL_TEMPLATE_C';
+
 export interface PageDocument {
   readonly pageId: string;
   readonly pageType: PageType;
   readonly path: string; // Canonical relative path, e.g. '/', '/services/balcony'
+  readonly regionalTemplate?: RegionalTemplateId;
   readonly primaryKeyword: string;
   readonly relatedKeywords?: readonly string[];
   readonly searchIntent?: SearchIntentSpec;
