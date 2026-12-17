@@ -916,7 +916,7 @@ runTest('27. Service Architecture Redesign & Decoupled Regional Editorial QA (ST
   const gyeonggiHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, { page: gyeonggiHub, allPages: prodPages, includeUnpublished: true })
   );
-  assert.ok(gyeonggiHtml.includes('순차 준비 중'));
+  assert.ok(gyeonggiHtml.includes('지역별 상세 시공 안내는 준비 중입니다.'));
   assert.ok(!gyeonggiHtml.includes('href="/areas/seoul-gangseogu"'));
 
   // 5 & 6. Strictly 244 regional detail pages preserved (0 new 시·구·동)
@@ -1552,7 +1552,10 @@ runTest('34. Regional Keyword Template Master & Full Rollout QA (STEP L2-A / L2-
     assert.equal(getPageByPath(p.path, { pages: prodPages, includeUnpublished: false }), null);
 
     if (p.regionId && SIDO_IDS.has(p.regionId)) {
-      assert.equal(p.regionalTemplate, undefined, `Metro hub ${p.path} must NOT use detail template`);
+      assert.ok(
+        !p.regionalTemplate?.startsWith('REGIONAL_TEMPLATE_'),
+        `Metro hub ${p.path} must NOT use detail template`
+      );
       verifiedMetroExcluded++;
       continue;
     }
@@ -1606,6 +1609,192 @@ runTest('34. Regional Keyword Template Master & Full Rollout QA (STEP L2-A / L2-
   assert.equal(verifiedActiveSsr, 235);
   assert.equal(verifiedHoldExcluded, 9);
   assert.equal(verifiedMetroExcluded, 9);
+});
+
+runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C)', () => {
+  // 1. Map asset registered as GLOBAL / GENERAL_REFERENCE and WebP exists on disk
+  const mapAsset = MEDIA_REGISTRY.find((m) => m.imageId === 'capital-service-coverage-map');
+  assert.ok(mapAsset, 'capital-service-coverage-map must be registered');
+  assert.equal(mapAsset.usageScope, 'GLOBAL');
+  assert.equal(mapAsset.regionAttribution, 'GENERAL_REFERENCE');
+  assert.equal(mapAsset.approvedForPublic, true);
+  assert.equal(mapAsset.width, 1024);
+  assert.equal(mapAsset.height, 989);
+  assert.ok(
+    fs.existsSync(path.join(process.cwd(), 'public', mapAsset.filePath.replace(/^\//, ''))),
+    'allcare-capital-coverage.webp must exist in public/'
+  );
+
+  // 2. Total document counts unchanged
+  assert.equal(prodPages.length, 265);
+  const summary = classifyRegionalTemplateCandidates(prodPages);
+  assert.equal(summary.totalDetailCandidates, 244);
+  assert.equal(summary.activeTemplatePages.length, 235);
+  assert.equal(summary.holdEditorialPages, 9);
+
+  // 3. /areas Region Directory checks
+  const areasIndex = getPageByPath('/areas', { pages: prodPages, includeUnpublished: true })!;
+  assert.ok(areasIndex);
+  assert.equal(getPageByPath('/areas', { pages: prodPages, includeUnpublished: false }), null);
+  const areasSections = resolveRegionalTemplateSections(areasIndex, prodPages, true);
+  assert.deepEqual(
+    areasSections.map((s) => s.type),
+    ['hero', 'service_coverage_map', 'service_cards', 'region_links', 'cta']
+  );
+  const areasHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: areasIndex, allPages: prodPages, includeUnpublished: true })
+  );
+  assert.ok(areasHtml.includes('ALLCARE SERVICE AREAS'));
+  assert.ok(areasHtml.includes('서울·경기·인천,'));
+  assert.ok(areasHtml.includes('/images/allcare/web/allcare-capital-coverage.webp'));
+  assert.ok(!areasHtml.includes('현재 지역'), '/areas must not highlight a single active region');
+  assert.ok(areasHtml.includes('href="/areas/seoul"'));
+  assert.ok(areasHtml.includes('href="/areas/gyeonggi"'));
+  assert.ok(areasHtml.includes('href="/areas/incheon"'));
+  assert.ok(areasHtml.includes('href="/services/elastic-coating"'));
+  assert.ok(areasHtml.includes('href="/services/balcony"'));
+  assert.ok(areasHtml.includes('href="/services/recoating"'));
+  assert.ok(areasHtml.includes('<details open=""') || areasHtml.includes('<details open>'));
+  assert.ok(areasHtml.includes('href="/areas/seoul-gangseogu"'));
+  assert.ok(areasHtml.includes('href="/services/balcony/seoul-gangseogu"'));
+  assert.ok(areasHtml.includes('href="/services/recoating/seoul-gangseogu"'));
+  assert.ok(areasHtml.includes('href="/areas/incheon-gyeyang"'));
+  assert.ok(areasHtml.includes('지역별 상세 시공 안내는 준비 중입니다.'));
+  assert.ok(areasHtml.includes('/images/allcare/web/consultation-work-bg.jpg'));
+
+  // Production gate on /areas: private links must not leak when includeUnpublished=false
+  const areasProdHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: areasIndex, allPages: prodPages, includeUnpublished: false })
+  );
+  assert.ok(!areasProdHtml.includes('href="/areas/seoul"'), 'Private metro link must be hidden when includeUnpublished=false');
+  assert.ok(!areasProdHtml.includes('href="/areas/seoul-gangseogu"'), 'Private district link must be hidden when includeUnpublished=false');
+
+  // 4. All 9 Metropolitan Hubs checks
+  const METRO_SPECS: readonly {
+    path: string;
+    template: 'METRO_HUB_A' | 'METRO_HUB_B' | 'METRO_HUB_C';
+    expectedTypes: readonly string[];
+    otherMetroHrefs: readonly string[];
+    expectDistrictHref?: string;
+    expectEmptyNotice?: boolean;
+  }[] = [
+    {
+      path: '/areas/seoul',
+      template: 'METRO_HUB_A',
+      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'before_after', 'comparison', 'region_links', 'cta'],
+      otherMetroHrefs: ['/areas/gyeonggi', '/areas/incheon'],
+      expectDistrictHref: '/areas/seoul-gangseogu',
+    },
+    {
+      path: '/areas/incheon',
+      template: 'METRO_HUB_A',
+      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'before_after', 'comparison', 'region_links', 'cta'],
+      otherMetroHrefs: ['/areas/seoul', '/areas/gyeonggi'],
+      expectDistrictHref: '/areas/incheon-gyeyang',
+    },
+    {
+      path: '/areas/gyeonggi',
+      template: 'METRO_HUB_A',
+      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'before_after', 'comparison', 'region_links', 'cta'],
+      otherMetroHrefs: ['/areas/seoul', '/areas/incheon'],
+      expectEmptyNotice: true,
+    },
+    {
+      path: '/services/balcony/seoul',
+      template: 'METRO_HUB_B',
+      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'before_after', 'comparison', 'region_links', 'cta'],
+      otherMetroHrefs: ['/services/balcony/gyeonggi', '/services/balcony/incheon'],
+      expectDistrictHref: '/services/balcony/seoul-gangseogu',
+    },
+    {
+      path: '/services/balcony/incheon',
+      template: 'METRO_HUB_B',
+      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'before_after', 'comparison', 'region_links', 'cta'],
+      otherMetroHrefs: ['/services/balcony/seoul', '/services/balcony/gyeonggi'],
+      expectEmptyNotice: true,
+    },
+    {
+      path: '/services/balcony/gyeonggi',
+      template: 'METRO_HUB_B',
+      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'before_after', 'comparison', 'region_links', 'cta'],
+      otherMetroHrefs: ['/services/balcony/seoul', '/services/balcony/incheon'],
+      expectEmptyNotice: true,
+    },
+    {
+      path: '/services/recoating/seoul',
+      template: 'METRO_HUB_C',
+      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'gallery', 'wall_prep_diagram', 'comparison', 'region_links', 'cta'],
+      otherMetroHrefs: ['/services/recoating/gyeonggi', '/services/recoating/incheon'],
+      expectDistrictHref: '/services/recoating/seoul-gangseogu',
+    },
+    {
+      path: '/services/recoating/incheon',
+      template: 'METRO_HUB_C',
+      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'gallery', 'wall_prep_diagram', 'comparison', 'region_links', 'cta'],
+      otherMetroHrefs: ['/services/recoating/seoul', '/services/recoating/gyeonggi'],
+      expectEmptyNotice: true,
+    },
+    {
+      path: '/services/recoating/gyeonggi',
+      template: 'METRO_HUB_C',
+      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'gallery', 'wall_prep_diagram', 'comparison', 'region_links', 'cta'],
+      otherMetroHrefs: ['/services/recoating/seoul', '/services/recoating/incheon'],
+      expectEmptyNotice: true,
+    },
+  ];
+
+  const restrictedSvcImgRe = /\/images\/allcare\/web\/svc-img-(?:01|02|03|05|06|08|09|10)\.jpg/;
+  for (const spec of METRO_SPECS) {
+    const hub = getPageByPath(spec.path, { pages: prodPages, includeUnpublished: true })!;
+    assert.ok(hub, `Missing metro hub ${spec.path}`);
+    assert.equal(hub.regionalTemplate, spec.template);
+    assert.equal(getPageByPath(spec.path, { pages: prodPages, includeUnpublished: false }), null);
+
+    const resolved = resolveRegionalTemplateSections(hub, prodPages, true);
+    assert.deepEqual(
+      resolved.map((s) => s.type),
+      spec.expectedTypes,
+      `Section order mismatch on ${spec.path}`
+    );
+
+    const intro = hub.sections.find((s) => s.type === 'regional_intro');
+    const cta = hub.sections.find((s) => s.type === 'cta');
+    assert.ok(intro && intro.type === 'regional_intro');
+    assert.ok(cta && cta.type === 'cta');
+
+    const html = renderToStaticMarkup(
+      React.createElement(V2SectionRenderer, { page: hub, allPages: prodPages, includeUnpublished: true })
+    );
+    assert.ok(html.includes(hub.h1), `Missing H1 on ${spec.path}`);
+    assert.ok(html.includes(intro.heading), `Missing locked regional_intro H2 on ${spec.path}`);
+    assert.ok(html.includes(cta.heading), `Missing locked CTA heading on ${spec.path}`);
+    assert.ok(html.includes('/images/allcare/web/allcare-capital-coverage.webp'), `Missing map image on ${spec.path}`);
+    assert.ok(html.includes('현재 지역'), `Missing active region badge on ${spec.path}`);
+    assert.ok(!html.includes(`href="${spec.path}"`), `Self-referencing href found on ${spec.path}`);
+    assert.ok(!restrictedSvcImgRe.test(html), `Restricted SERVICES_ONLY image leaked onto ${spec.path}`);
+    assert.ok(!html.includes('등록 지역'), `System count leak (등록 지역) on ${spec.path}`);
+    assert.ok(!html.includes('하위 지역'), `System count leak (하위 지역) on ${spec.path}`);
+
+    for (const otherHref of spec.otherMetroHrefs) {
+      assert.ok(html.includes(`href="${otherHref}"`), `Missing sibling metro link ${otherHref} on ${spec.path}`);
+    }
+    if (spec.template === 'METRO_HUB_B') {
+      assert.ok(html.includes('베란다 탄성코트 자세히 보기 →'));
+      assert.ok(html.includes('href="/services/balcony"'));
+      assert.ok(!html.includes('-tpl-process'), `Broken hash anchor leaked on ${spec.path}`);
+    }
+    if (spec.template === 'METRO_HUB_C') {
+      assert.ok(html.includes('/images/allcare/web/wall-preparation-comparison.webp'));
+      assert.ok(html.includes('베란다 탄성코트 보기 →'));
+    }
+    if (spec.expectDistrictHref) {
+      assert.ok(html.includes(`href="${spec.expectDistrictHref}"`), `Missing district link ${spec.expectDistrictHref} on ${spec.path}`);
+    }
+    if (spec.expectEmptyNotice) {
+      assert.ok(html.includes('지역별 상세 시공 안내는 준비 중입니다.'));
+      assert.ok(!html.includes('href="/areas/seoul-gangseogu"'));
+    }
+  }
 });
 
 // ============================================================================

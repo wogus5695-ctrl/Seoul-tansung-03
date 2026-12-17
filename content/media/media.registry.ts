@@ -121,6 +121,18 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     regionAttribution: 'GENERAL_REFERENCE',
   },
   {
+    imageId: 'capital-service-coverage-map',
+    filePath: '/images/allcare/web/allcare-capital-coverage.webp',
+    width: 1024,
+    height: 989,
+    defaultAlt: '서울특별시, 경기도, 인천광역시를 색상별로 구분한 올케어 수도권 시공 상담 권역 개념도',
+    role: 'CONTENT',
+    source: '운영자 직접 제공 설명용 수도권 시공 상담 권역 개념도 (실제 시공사진 아님, WebP 최적화본)',
+    approvedForPublic: true,
+    usageScope: 'GLOBAL',
+    regionAttribution: 'GENERAL_REFERENCE',
+  },
+  {
     imageId: 'ba-01-before',
     filePath: '/images/allcare/web/ba-01-before.jpg',
     width: 1280,

@@ -249,7 +249,14 @@ export function validateV2Site(input: ValidatorInput): ValidationReport {
     if (page.seo.ogImageId) referencedImageIds.add(page.seo.ogImageId);
     if (page.navigation?.cardImageId) referencedImageIds.add(page.navigation.cardImageId);
     for (const sec of resolveRegionalTemplateSections(page, input.pages, true)) {
-      if ((sec.type === 'hero' || sec.type === 'image_text' || sec.type === 'regional_intro' || sec.type === 'service_intro') && sec.imageId) {
+      if (
+        (sec.type === 'hero' ||
+          sec.type === 'image_text' ||
+          sec.type === 'regional_intro' ||
+          sec.type === 'service_intro' ||
+          sec.type === 'service_coverage_map') &&
+        sec.imageId
+      ) {
         referencedImageIds.add(sec.imageId);
       }
       if (sec.type === 'before_after') {

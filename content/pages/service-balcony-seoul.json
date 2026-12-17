@@ -2,6 +2,7 @@
   "pageId": "page-service-balcony-seoul",
   "pageType": "SERVICE_AREA",
   "path": "/services/balcony/seoul",
+  "regionalTemplate": "METRO_HUB_B",
   "primaryKeyword": "서울 베란다 탄성코트",
   "relatedKeywords": [
     "서울특별시 베란다 탄성코트",

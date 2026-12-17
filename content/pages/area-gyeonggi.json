@@ -2,6 +2,7 @@
   "pageId": "page-area-gyeonggi",
   "pageType": "AREA",
   "path": "/areas/gyeonggi",
+  "regionalTemplate": "METRO_HUB_A",
   "primaryKeyword": "경기 탄성코트",
   "relatedKeywords": [
     "경기도 탄성코트",

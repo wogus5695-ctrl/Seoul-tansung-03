@@ -2,6 +2,7 @@
   "pageId": "page-area-seoul",
   "pageType": "AREA",
   "path": "/areas/seoul",
+  "regionalTemplate": "METRO_HUB_A",
   "primaryKeyword": "서울 탄성코트",
   "relatedKeywords": [
     "서울특별시 탄성코트",

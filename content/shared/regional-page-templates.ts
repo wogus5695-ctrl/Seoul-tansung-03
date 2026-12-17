@@ -6,7 +6,9 @@ import {
   GallerySectionData,
   PageDocument,
   ProcessSectionData,
+  RegionLinksSectionData,
   RegionalTemplateId,
+  ServiceCoverageMapSectionData,
   WallPrepDiagramSectionData,
 } from '../../lib/types/v2';
 import { isPageAccessible } from '../../lib/content/page-registry';
@@ -392,6 +394,86 @@ function resolveSameRegionServiceHref(params: {
  *   preserve existing regional FAQ, contextual region_links (placed after FAQ & before CTA),
  *   and existing CTA verbatim, while injecting reusable work-type visual modules.
  */
+const METRO_DISPLAY_MAP: Readonly<Record<'seoul' | 'gyeonggi' | 'incheon', string>> = {
+  seoul: '서울특별시',
+  gyeonggi: '경기도',
+  incheon: '인천광역시',
+};
+
+function buildMetroCoverageMapSection(params: {
+  prefix: string;
+  activeRegionId: 'seoul' | 'gyeonggi' | 'incheon';
+  workType: 'elastic' | 'balcony' | 'recoating';
+  allPages: readonly PageDocument[];
+  includeUnpublished: boolean;
+}): ServiceCoverageMapSectionData {
+  const { prefix, activeRegionId, workType, allPages, includeUnpublished } = params;
+
+  const resolveMetroHref = (sidoId: 'seoul' | 'gyeonggi' | 'incheon'): string | undefined => {
+    if (sidoId === activeRegionId) return undefined;
+    const match = allPages.find((p) => {
+      if (!isPageAccessible(p, includeUnpublished) || p.regionId !== sidoId) return false;
+      if (workType === 'elastic') return p.pageType === 'AREA';
+      return p.pageType === 'SERVICE_AREA' && p.serviceIds?.[0] === workType;
+    });
+    return match?.path;
+  };
+
+  return {
+    id: `${prefix}-coverage-map`,
+    type: 'service_coverage_map',
+    eyebrow: 'SERVICE AREAS',
+    heading: '서울부터 경기·인천까지,\n가까운 곳에서 만나는 올케어.',
+    paragraphs: [
+      '서울 전 지역과 경기도 주요 신도시, 인천까지.',
+      '아파트 입주 전 베란다 시공부터 기존 탄성코트 재시공까지, 수도권 곳곳에서 올케어의 시공을 만나보실 수 있습니다.',
+    ],
+    imageId: 'capital-service-coverage-map',
+    imageAlt: '서울특별시, 경기도, 인천광역시를 포함한 올케어 탄성코트 수도권 시공 가능 지역 지도',
+    caption: '서울특별시 · 경기도 · 인천광역시 수도권 시공 권역 안내 지도',
+    activeRegionId,
+    regions: [
+      {
+        regionId: 'seoul',
+        label: '서울특별시',
+        swatchColor: '#3F4A38',
+        summary: '전 지역 시공 가능',
+        href: resolveMetroHref('seoul'),
+      },
+      {
+        regionId: 'gyeonggi',
+        label: '경기도',
+        swatchColor: '#B7C4A8',
+        summary: '주요 신도시 및 전역 시공',
+        href: resolveMetroHref('gyeonggi'),
+      },
+      {
+        regionId: 'incheon',
+        label: '인천광역시',
+        swatchColor: '#8EA6B5',
+        summary: '주요 주거 단지 시공',
+        href: resolveMetroHref('incheon'),
+      },
+    ],
+  };
+}
+
+function buildCompactMetroDirectorySection(params: {
+  prefix: string;
+  regionId: 'seoul' | 'gyeonggi' | 'incheon';
+  workLabel: string;
+}): RegionLinksSectionData {
+  const { prefix, regionId, workLabel } = params;
+  const metroName = METRO_DISPLAY_MAP[regionId];
+  return {
+    id: `${prefix}-compact-directory`,
+    type: 'region_links',
+    variant: 'compact_directory',
+    heading: `${metroName} 지역별 ${workLabel} 안내`,
+    subtitle: '거주하시는 지역의 상세 시공 안내를 확인해 보세요.',
+  };
+}
+
 export function resolveRegionalTemplateSections(
   page: PageDocument,
   allPages: readonly PageDocument[],
@@ -444,6 +526,246 @@ export function resolveRegionalTemplateSections(
           .filter(Boolean)
           .join(' ')
       : '';
+
+  if (
+    page.regionalTemplate === 'METRO_HUB_A' ||
+    page.regionalTemplate === 'METRO_HUB_B' ||
+    page.regionalTemplate === 'METRO_HUB_C'
+  ) {
+    const activeSido = (
+      page.regionId === 'seoul' || page.regionId === 'gyeonggi' || page.regionId === 'incheon'
+        ? page.regionId
+        : 'seoul'
+    ) as 'seoul' | 'gyeonggi' | 'incheon';
+    const workType =
+      page.regionalTemplate === 'METRO_HUB_A'
+        ? 'elastic'
+        : page.regionalTemplate === 'METRO_HUB_B'
+          ? 'balcony'
+          : 'recoating';
+    const workLabel =
+      workType === 'elastic'
+        ? '탄성코트'
+        : workType === 'balcony'
+          ? '베란다 탄성코트'
+          : '탄성코트 재시공';
+
+    const coverageMap = buildMetroCoverageMapSection({
+      prefix,
+      activeRegionId: activeSido,
+      workType,
+      allPages,
+      includeUnpublished,
+    });
+    const compactDirectory = buildCompactMetroDirectorySection({
+      prefix,
+      regionId: activeSido,
+      workLabel,
+    });
+    const metroTail: ContentSection[] = [];
+    if (ctaSec) metroTail.push(ctaSec);
+
+    if (page.regionalTemplate === 'METRO_HUB_A') {
+      const beforeAfter: BeforeAfterSectionData = {
+        id: `${prefix}-metro-before-after`,
+        type: 'before_after',
+        variant: 'showcase',
+        heading: '탄성코트로 달라진 우리 집',
+        subtitle:
+          '오래되고 지저분했던 벽면이 어떻게 달라지는지, 올케어의 실제 시공 전후 사진으로 확인해 보세요.',
+        items: SHARED_BEFORE_AFTER_ITEMS,
+        disclaimer:
+          existingBaDisclaimer ||
+          '위 사진은 지역이 특정되지 않은 일반 주거공간 시공 참고 사진이며, 특정 지역의 시공실적이 아닙니다.',
+      };
+      const wallSelector: ComparisonSectionData = {
+        id: `${prefix}-metro-wall-selector`,
+        type: 'comparison',
+        variant: 'wall_condition_selector',
+        heading: '우리 집 벽면은 어떤 상태인가요?',
+        subtitle:
+          '처음 탄성코트를 시공하는 공간과 기존 탄성코트가 손상된 공간은 시공 방법이 다릅니다. 현재 우리 집의 벽면 상태를 확인해 보세요.',
+        items: [
+          {
+            num: 'SERVICE 01',
+            title: '새롭게 탄성코트를 시공하고 싶다면',
+            imageId: 'ba-02-before',
+            imageAlt: '탄성코트 시공 전 오염과 변색이 있는 공실 베란다 기존 벽면 일반 참고 사진',
+            icon: 'new_wall',
+            checklist: [
+              '신축 아파트 입주를 앞두고 있는 경우',
+              '기존 벽면이 일반 페인트로 마감된 경우',
+              '오래된 페인트 벽면의 오염과 변색',
+              '베란다와 세탁실을 깔끔하게 정돈하고 싶은 경우',
+            ],
+            ctaLabel: '베란다 탄성코트 보기 →',
+            ctaHref: balconyHref,
+          },
+          {
+            num: 'SERVICE 02',
+            title: '기존 탄성코트가 손상됐다면',
+            imageId: 'content-final-cta',
+            imageAlt: '기존 도막 박리와 창호 하단 습기 및 오염 흔적이 나타난 벽면 일반 참고 사진',
+            icon: 'damaged_wall',
+            checklist: [
+              '기존 탄성코트가 들뜨거나 부풀어 오른 경우',
+              '벽면 마감이 껍질처럼 벗겨지는 경우',
+              '기존 탄성코트에 균열과 손상이 생긴 경우',
+              '오래된 탄성코트를 다시 정리하고 싶은 경우',
+            ],
+            ctaLabel: '탄성코트 재시공 보기 →',
+            ctaHref: recoatingHref,
+          },
+        ],
+        bottomGuide: {
+          title: '어떤 시공이 필요한지 잘 모르시겠다면?',
+          description:
+            '현재 벽면의 상태를 사진으로 보내주세요. 올케어가 우리 집에 필요한 시공 방법을 안내해 드립니다.',
+        },
+      };
+
+      return [
+        ...topTwo,
+        coverageMap,
+        beforeAfter,
+        wallSelector,
+        compactDirectory,
+        ...metroTail,
+      ];
+    }
+
+    if (page.regionalTemplate === 'METRO_HUB_B') {
+      const commonBalconyPage = allPages.find(
+        (p) =>
+          p.pageType === 'SERVICE' &&
+          p.serviceIds?.[0] === 'balcony' &&
+          isPageAccessible(p, includeUnpublished)
+      );
+      const beforeAfter: BeforeAfterSectionData = {
+        id: `${prefix}-balcony-metro-before-after`,
+        type: 'before_after',
+        variant: 'showcase',
+        heading: '탄성코트로 달라진 우리 집',
+        subtitle:
+          '오래되고 지저분했던 벽면이 어떻게 달라지는지, 올케어의 실제 시공 전후 사진으로 확인해 보세요.',
+        items: SHARED_BEFORE_AFTER_ITEMS,
+        disclaimer:
+          existingBaDisclaimer ||
+          '위 사진은 지역이 특정되지 않은 일반 주거공간 참고 사진이며, 특정 지역의 시공실적이 아닙니다.',
+      };
+      const wallSelector: ComparisonSectionData = {
+        id: `${prefix}-balcony-metro-wall-selector`,
+        type: 'comparison',
+        variant: 'wall_condition_selector',
+        heading: '우리 집 벽면은 어떤 상태인가요?',
+        subtitle:
+          '처음 탄성코트를 시공하는 공간과 기존 탄성코트가 손상된 공간은 시공 방법이 다릅니다. 현재 우리 집의 벽면 상태를 확인해 보세요.',
+        items: [
+          {
+            num: 'SERVICE 01',
+            title: '새롭게 탄성코트를 시공하고 싶다면',
+            imageId: 'ba-02-before',
+            imageAlt: '탄성코트 시공 전 오염과 변색이 있는 공실 베란다 기존 벽면 일반 참고 사진',
+            icon: 'new_wall',
+            checklist: [
+              '신축 아파트 입주를 앞두고 있는 경우',
+              '기존 벽면이 일반 페인트로 마감된 경우',
+              '오래된 페인트 벽면의 오염과 변색',
+              '베란다와 세탁실을 깔끔하게 정돈하고 싶은 경우',
+            ],
+            ctaLabel: '베란다 탄성코트 자세히 보기 →',
+            ctaHref: commonBalconyPage?.path || '/services/balcony',
+          },
+          {
+            num: 'SERVICE 02',
+            title: '기존 탄성코트가 손상됐다면',
+            imageId: 'content-final-cta',
+            imageAlt: '기존 도막 박리와 창호 하단 습기 및 오염 흔적이 나타난 벽면 일반 참고 사진',
+            icon: 'damaged_wall',
+            checklist: [
+              '기존 탄성코트가 들뜨거나 부풀어 오른 경우',
+              '벽면 마감이 껍질처럼 벗겨지는 경우',
+              '기존 탄성코트에 균열과 손상이 생긴 경우',
+              '오래된 탄성코트를 다시 정리하고 싶은 경우',
+            ],
+            ctaLabel: '탄성코트 재시공 보기 →',
+            ctaHref: recoatingHref,
+          },
+        ],
+        bottomGuide: {
+          title: '어떤 시공이 필요한지 잘 모르시겠다면?',
+          description:
+            '현재 벽면의 상태를 사진으로 보내주세요. 올케어가 우리 집에 필요한 시공 방법을 안내해 드립니다.',
+        },
+      };
+
+      return [
+        ...topTwo,
+        coverageMap,
+        beforeAfter,
+        wallSelector,
+        compactDirectory,
+        ...metroTail,
+      ];
+    }
+
+    // METRO_HUB_C
+    const scopeGuide: ComparisonSectionData = {
+      id: `${prefix}-recoating-metro-scope`,
+      type: 'comparison',
+      variant: 'wall_condition_selector',
+      heading: '모든 벽면을 무조건 제거할 필요는 없습니다.',
+      subtitle:
+        '기존 탄성코트의 손상 정도와 벽면의 접착 상태에 따라 필요한 작업 범위는 달라집니다. 올케어는 벽면 상태를 확인하고 그에 맞는 재시공 방법을 선택합니다.',
+      items: [
+        {
+          title: '일부 벽면만 손상된 경우',
+          description:
+            '손상된 범위가 제한적이라면 들뜨거나 벗겨진 부분을 중심으로 정리하고 주변 벽면의 상태를 함께 확인합니다.',
+          imageId: 'service-recoating-card',
+          imageAlt: '기존 도막 정리 후 벽면 균열 퍼티 보수 및 바탕면 작업 모습 일반 참고 사진',
+          icon: 'new_wall',
+          checklist: [
+            '일부 벽면의 들뜸과 벗겨짐',
+            '국소적인 균열과 마감 손상',
+            '손상 부위와 주변 접착 상태 확인',
+            '필요한 부분을 정리하고 보수',
+          ],
+        },
+        {
+          title: '손상이 넓게 퍼진 경우',
+          description:
+            '기존 탄성코트의 들뜸과 벗겨짐이 넓게 나타난다면 전체 벽면의 상태를 살펴보고 필요한 제거 및 보수 범위를 결정합니다.',
+          imageId: 'content-final-cta',
+          imageAlt: '기존 도막 박리와 창호 하단 습기 및 오염 흔적이 나타난 벽면 일반 참고 사진',
+          icon: 'damaged_wall',
+          checklist: [
+            '여러 곳에서 발생한 들뜸과 벗겨짐',
+            '기존 마감의 광범위한 손상',
+            '전체 벽면의 접착 상태 확인',
+            '손상 정도에 맞는 제거 및 보수',
+          ],
+        },
+      ],
+      bottomGuide: {
+        title: '기존 벽면이 일반 페인트라면?',
+        description:
+          '기존 탄성코트가 아닌 일반 페인트 벽면에 새롭게 시공하고 싶으시다면 베란다 탄성코트 시공 안내를 확인해 보세요.',
+        ctaLabel: '베란다 탄성코트 보기 →',
+        ctaHref: balconyHref,
+      },
+    };
+
+    return [
+      ...topTwo,
+      coverageMap,
+      { id: `${prefix}-recoating-metro-damage`, ...SHARED_DAMAGE_PORTFOLIO_REGIONAL },
+      { id: `${prefix}-recoating-metro-wall-diagram`, ...SHARED_WALL_DIAGRAM },
+      scopeGuide,
+      compactDirectory,
+      ...metroTail,
+    ];
+  }
 
   if (page.regionalTemplate === 'REGIONAL_TEMPLATE_A') {
     const beforeAfter: BeforeAfterSectionData = {

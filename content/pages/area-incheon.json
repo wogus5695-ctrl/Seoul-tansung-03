@@ -2,6 +2,7 @@
   "pageId": "page-area-incheon",
   "pageType": "AREA",
   "path": "/areas/incheon",
+  "regionalTemplate": "METRO_HUB_A",
   "primaryKeyword": "인천 탄성코트",
   "relatedKeywords": [
     "인천광역시 탄성코트",

@@ -362,7 +362,7 @@ export interface RegionNavigatorMetroCard {
 export interface RegionLinksSectionData {
   readonly id: string;
   readonly type: 'region_links';
-  readonly variant?: 'standard' | 'directory' | 'home_navigator';
+  readonly variant?: 'standard' | 'directory' | 'home_navigator' | 'compact_directory';
   readonly mode?: 'all' | 'contextual';
   readonly eyebrow?: string;
   readonly heading: string;
@@ -503,6 +503,27 @@ export interface EstimateGuideSectionData {
   };
 }
 
+export interface ServiceCoverageMapRegionItem {
+  readonly regionId: 'seoul' | 'gyeonggi' | 'incheon';
+  readonly label: string;
+  readonly swatchColor: string;
+  readonly summary: string;
+  readonly href?: string;
+}
+
+export interface ServiceCoverageMapSectionData {
+  readonly id: string;
+  readonly type: 'service_coverage_map';
+  readonly eyebrow?: string;
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+  readonly imageId: string;
+  readonly imageAlt?: string;
+  readonly caption?: string;
+  readonly activeRegionId?: 'seoul' | 'gyeonggi' | 'incheon' | null;
+  readonly regions: readonly ServiceCoverageMapRegionItem[];
+}
+
 export type ContentSection =
   | HeroSectionData
   | ServiceIntroSectionData
@@ -521,7 +542,8 @@ export type ContentSection =
   | GallerySectionData
   | BentoGridSectionData
   | WallPrepDiagramSectionData
-  | EstimateGuideSectionData;
+  | EstimateGuideSectionData
+  | ServiceCoverageMapSectionData;
 
 // ============================================================================
 // Page Content Data Contract (Section 10)
@@ -563,7 +585,10 @@ export interface SearchIntentSpec {
 export type RegionalTemplateId =
   | 'REGIONAL_TEMPLATE_A'
   | 'REGIONAL_TEMPLATE_B'
-  | 'REGIONAL_TEMPLATE_C';
+  | 'REGIONAL_TEMPLATE_C'
+  | 'METRO_HUB_A'
+  | 'METRO_HUB_B'
+  | 'METRO_HUB_C';
 
 export interface PageDocument {
   readonly pageId: string;

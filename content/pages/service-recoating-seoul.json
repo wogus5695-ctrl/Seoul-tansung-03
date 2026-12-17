@@ -2,6 +2,7 @@
   "pageId": "page-service-recoating-seoul",
   "pageType": "SERVICE_AREA",
   "path": "/services/recoating/seoul",
+  "regionalTemplate": "METRO_HUB_C",
   "primaryKeyword": "서울 탄성코트 재시공",
   "relatedKeywords": [
     "서울특별시 탄성코트 재시공",

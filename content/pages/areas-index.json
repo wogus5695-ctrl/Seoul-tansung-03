@@ -15,25 +15,89 @@
     {
       "id": "areas-hero",
       "type": "hero",
-      "eyebrow": "올케어 탄성코트 시공지역",
-      "subtitle": "지역별 탄성코트 시공 안내와 필요한 작업 범위를 확인해 보세요.",
+      "eyebrow": "ALLCARE SERVICE AREAS",
+      "heading": "서울·경기·인천,\n올케어가 찾아갑니다.",
+      "subtitle": "수도권 아파트와 주거공간의 베란다·세탁실 탄성코트부터 기존 벽면 재시공까지, 올케어의 시공 가능 지역을 확인해 보세요.",
+      "paragraphs": [
+        "수도권 아파트와 주거공간의 베란다·세탁실 탄성코트부터 기존 벽면 재시공까지, 올케어의 시공 가능 지역을 확인해 보세요.",
+        "거주하시는 지역의 시공 안내를 살펴보시고, 궁금한 점은 편하게 문의해 주세요."
+      ],
       "showCta": false
     },
     {
-      "id": "areas-list",
-      "type": "region_links",
-      "variant": "directory",
-      "heading": "등록된 지역별 시공 안내",
-      "subtitle": "현재 열람 가능한 지역별 탄성코트 안내 문서를 광역 행정구역 기준으로 정리했습니다. 각 지역 페이지에서 공간별 시공 범위와 벽면 상태 판단 기준을 확인하실 수 있습니다.",
-      "coverageNote": "지역 안내 문서의 등록 여부와 실제 현장 방문 시공 가능 여부는 별도로 확인하며, 신규 지역 문서는 준비되는 대로 순차 등록됩니다. 우리 지역 방문 가능 여부는 전화 또는 카카오톡으로 문의해 주세요."
+      "id": "areas-coverage-map",
+      "type": "service_coverage_map",
+      "eyebrow": "SERVICE AREAS",
+      "heading": "서울부터 경기·인천까지,\n가까운 곳에서 만나는 올케어.",
+      "paragraphs": [
+        "서울 전 지역과 경기도 주요 신도시, 인천까지.",
+        "아파트 입주 전 베란다 시공부터 기존 탄성코트 재시공까지, 수도권 곳곳에서 올케어의 시공을 만나보실 수 있습니다."
+      ],
+      "imageId": "capital-service-coverage-map",
+      "imageAlt": "서울특별시, 경기도, 인천광역시를 포함한 올케어 탄성코트 수도권 시공 가능 지역 지도",
+      "caption": "서울특별시 · 경기도 · 인천광역시 수도권 시공 권역 안내 지도",
+      "activeRegionId": null,
+      "regions": [
+        {
+          "regionId": "seoul",
+          "label": "서울특별시",
+          "swatchColor": "#3F4A38",
+          "summary": "전 지역 시공 가능",
+          "href": "/areas/seoul"
+        },
+        {
+          "regionId": "gyeonggi",
+          "label": "경기도",
+          "swatchColor": "#B7C4A8",
+          "summary": "주요 신도시 및 전역 시공",
+          "href": "/areas/gyeonggi"
+        },
+        {
+          "regionId": "incheon",
+          "label": "인천광역시",
+          "swatchColor": "#8EA6B5",
+          "summary": "주요 주거 단지 시공",
+          "href": "/areas/incheon"
+        }
+      ]
     },
     {
       "id": "areas-services",
       "type": "service_cards",
       "variant": "portfolio",
-      "heading": "주요 시공서비스",
-      "subtitle": "지역과 관계없이 베란다 신규 탄성코트와 기존 탄성층 재시공의 기준을 먼저 확인하실 수 있습니다.",
-      "serviceIds": ["balcony", "recoating"]
+      "columns": 3,
+      "heading": "올케어 시공서비스",
+      "subtitle": "탄성코트 시공이 처음이신 분부터 기존 벽면의 재시공이 필요하신 분까지. 각 서비스의 특징과 실제 시공 내용을 확인해 보세요.",
+      "serviceIds": ["elastic-coating", "balcony", "recoating"],
+      "cardOverrides": {
+        "elastic-coating": {
+          "eyebrow": "종합 시공 안내",
+          "title": "탄성코트",
+          "description": "탄성코트의 특징부터 시공이 필요한 공간, 벽면 상태에 따른 작업 방법까지. 탄성코트에 관한 모든 시공 안내를 확인해 보세요.",
+          "ctaLabel": "자세히 보기 →",
+          "imageId": "hero-01",
+          "imageAlt": "탄성코트 시공이 완료된 주거 공간 벽면"
+        },
+        "balcony": {
+          "eyebrow": "신규 및 일반 시공",
+          "title": "베란다 탄성코트",
+          "description": "입주 전 새로운 마감부터 오래된 페인트 벽면까지, 베란다를 깔끔하고 쾌적한 공간으로 바꿔드립니다.",
+          "ctaLabel": "자세히 보기 →"
+        },
+        "recoating": {
+          "eyebrow": "손상된 벽면 보수",
+          "title": "탄성코트 재시공",
+          "description": "들뜨고 벗겨진 기존 탄성코트, 손상된 벽면을 정리하고 필요한 보수 작업을 거쳐 다시 시공합니다.",
+          "ctaLabel": "자세히 보기 →"
+        }
+      }
+    },
+    {
+      "id": "areas-list",
+      "type": "region_links",
+      "variant": "compact_directory",
+      "heading": "지역별 상세 시공 안내",
+      "subtitle": "거주하시는 지역의 시공 안내를 확인해 보세요."
     },
     {
       "id": "areas-cta",
