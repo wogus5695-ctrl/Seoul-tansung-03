@@ -428,9 +428,9 @@ function buildMetroCoverageMapSection(params: {
       '서울 전 지역과 경기도 주요 신도시, 인천까지.',
       '아파트 입주 전 베란다 시공부터 기존 탄성코트 재시공까지, 수도권 곳곳에서 올케어의 시공을 만나보실 수 있습니다.',
     ],
-    imageId: 'capital-service-coverage-map',
-    imageAlt: '서울특별시, 경기도, 인천광역시를 포함한 올케어 탄성코트 수도권 시공 가능 지역 지도',
-    caption: '서울특별시 · 경기도 · 인천광역시 수도권 시공 권역 안내 지도',
+    imageId: null,
+    imageAlt: '서울특별시, 경기도, 인천광역시 수도권 시공 권역 안내',
+    caption: '서울특별시 · 경기도 · 인천광역시 수도권 시공 권역 안내',
     activeRegionId,
     regions: [
       {
