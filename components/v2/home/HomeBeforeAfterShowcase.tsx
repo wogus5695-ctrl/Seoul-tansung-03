@@ -22,6 +22,7 @@ interface HomeBeforeAfterShowcaseProps {
   readonly sectionId: string;
   readonly heading: string;
   readonly subtitle?: string;
+  readonly disclaimer?: string;
   readonly items: readonly ShowcaseSlideItem[];
 }
 
@@ -29,6 +30,7 @@ export function HomeBeforeAfterShowcase({
   sectionId,
   heading,
   subtitle,
+  disclaimer,
   items,
 }: HomeBeforeAfterShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -368,6 +370,12 @@ export function HomeBeforeAfterShowcase({
             />
           ))}
         </div>
+
+        {disclaimer && (
+          <p className="text-xs text-[#787268] text-center leading-relaxed break-keep">
+            ※ {disclaimer}
+          </p>
+        )}
       </div>
     </section>
   );

@@ -2,6 +2,7 @@
   "pageId": "page-area-seoul-gangbukgu",
   "pageType": "AREA",
   "path": "/areas/seoul-gangbukgu",
+  "regionalTemplate": "REGIONAL_TEMPLATE_A",
   "primaryKeyword": "강북구 탄성코트",
   "relatedKeywords": [
     "서울 강북구 탄성코트",

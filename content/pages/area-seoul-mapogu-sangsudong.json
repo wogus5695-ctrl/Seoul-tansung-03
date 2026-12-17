@@ -2,6 +2,7 @@
   "pageId": "page-area-seoul-mapogu-sangsudong",
   "pageType": "AREA",
   "path": "/areas/seoul-mapogu-sangsudong",
+  "regionalTemplate": "REGIONAL_TEMPLATE_A",
   "primaryKeyword": "상수동 탄성코트",
   "relatedKeywords": [
     "서울 마포구 상수동 탄성코트",

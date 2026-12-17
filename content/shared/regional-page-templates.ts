@@ -117,7 +117,7 @@ const SHARED_WALL_DIAGRAM: Omit<WallPrepDiagramSectionData, 'id'> = {
   },
 };
 
-// Strictly GLOBAL images + clean SVG fallback for Step 01 (svc-img-04 is SERVICES_ONLY)
+// Strictly GLOBAL images (svc-img-04 approved for GLOBAL general reference in STEP L2-B)
 const SHARED_PROCESS_ELASTIC_BALCONY: Omit<ProcessSectionData, 'id'> = {
   type: 'process',
   variant: 'photo_timeline',
@@ -130,6 +130,8 @@ const SHARED_PROCESS_ELASTIC_BALCONY: Omit<ProcessSectionData, 'id'> = {
       title: '꼼꼼한 보양 작업',
       description:
         '창문과 바닥, 세탁기와 보일러 주변에 도료가 묻지 않도록 꼼꼼하게 보호합니다.',
+      imageId: 'svc-img-04',
+      imageAlt: '시공 전 창호와 바닥, 벽면 인접 시설물을 비닐로 보양한 작업 준비 모습 일반 참고 사진',
     },
     {
       step: '02',
@@ -284,6 +286,8 @@ const SHARED_PROCESS_RECOATING_REGIONAL: Omit<ProcessSectionData, 'id'> = {
       title: '손상된 탄성코트 정리',
       description:
         '들뜨고 벗겨진 기존 탄성코트를 정리하고, 필요한 범위의 제거 작업을 진행합니다.',
+      imageId: 'svc-img-07',
+      imageAlt: '박리되어 떨어지는 기존 도막을 헤라로 정리하는 현장 작업 모습 일반 참고 사진',
     },
     {
       step: '03',
@@ -427,6 +431,20 @@ export function resolveRegionalTemplateSections(
     includeUnpublished,
   });
 
+  const existingBaDisclaimer =
+    existingBeforeAfter && existingBeforeAfter.type === 'before_after'
+      ? [
+          existingBeforeAfter.disclaimer,
+          existingBeforeAfter.subtitle &&
+          existingBeforeAfter.subtitle.includes('특정 현장 사진') &&
+          !(existingBeforeAfter.disclaimer || '').includes('특정 현장 사진')
+            ? existingBeforeAfter.subtitle.split('.').map((s) => s.trim()).find((s) => s.includes('특정 현장 사진'))
+            : null,
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : '';
+
   if (page.regionalTemplate === 'REGIONAL_TEMPLATE_A') {
     const beforeAfter: BeforeAfterSectionData = {
       id: `${prefix}-tpl-before-after`,
@@ -437,7 +455,7 @@ export function resolveRegionalTemplateSections(
         '오래되고 지저분했던 벽면이 어떻게 달라지는지, 올케어의 실제 시공 전후 사진으로 확인해 보세요.',
       items: SHARED_BEFORE_AFTER_ITEMS,
       disclaimer:
-        (existingBeforeAfter && existingBeforeAfter.type === 'before_after' && existingBeforeAfter.disclaimer) ||
+        existingBaDisclaimer ||
         '위 사진은 지역이 특정되지 않은 일반 주거공간 시공 참고 사진이며, 특정 지역의 시공실적이 아닙니다.',
     };
     const wallSelector: ComparisonSectionData = {
@@ -520,7 +538,7 @@ export function resolveRegionalTemplateSections(
         '오래되고 지저분했던 벽면이 어떻게 달라지는지, 올케어의 실제 시공 전후 사진으로 확인해 보세요.',
       items: SHARED_BEFORE_AFTER_ITEMS,
       disclaimer:
-        (existingBeforeAfter && existingBeforeAfter.type === 'before_after' && existingBeforeAfter.disclaimer) ||
+        existingBaDisclaimer ||
         '위 사진은 지역이 특정되지 않은 일반 주거공간 참고 사진이며, 특정 지역의 시공실적이 아닙니다.',
     };
     const wallSelector: ComparisonSectionData = {

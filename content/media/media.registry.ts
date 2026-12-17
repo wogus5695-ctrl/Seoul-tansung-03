@@ -223,9 +223,9 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     height: 1280,
     defaultAlt: '시공 전 창호와 바닥, 벽면 인접 시설물을 비닐로 보양한 작업 준비 모습',
     role: 'CONTENT',
-    source: '운영자 제공 V2 이미지 IMG-04 (원본 보존, 웹 경량화본)',
+    source: '운영자 제공 V2 이미지 IMG-04 (원본 보존, 웹 경량화본, L2-B 운영자 지역 공통 참고 승인)',
     approvedForPublic: true,
-    usageScope: 'SERVICES_ONLY',
+    usageScope: 'GLOBAL',
     regionAttribution: 'GENERAL_REFERENCE',
   },
   {
@@ -259,9 +259,9 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     height: 960,
     defaultAlt: '박리되어 떨어지는 기존 도막을 헤라로 정리하는 현장 작업 모습',
     role: 'CONTENT',
-    source: '운영자 제공 V2 이미지 IMG-07 (원본 보존, 웹 경량화본)',
+    source: '운영자 제공 V2 이미지 IMG-07 (원본 보존, 웹 경량화본, L2-B 운영자 지역 공통 참고 승인)',
     approvedForPublic: true,
-    usageScope: 'SERVICES_ONLY',
+    usageScope: 'GLOBAL',
     regionAttribution: 'GENERAL_REFERENCE',
   },
   {

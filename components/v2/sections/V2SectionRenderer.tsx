@@ -1060,6 +1060,11 @@ export function V2SectionRenderer({
                   sectionId={section.id}
                   heading={section.heading}
                   subtitle={section.subtitle}
+                  disclaimer={
+                    page.pageType === 'AREA' || page.pageType === 'SERVICE_AREA'
+                      ? section.disclaimer
+                      : undefined
+                  }
                   items={showcaseItems}
                 />
               );

@@ -2,6 +2,7 @@
   "pageId": "page-area-seoul-gangseogu",
   "pageType": "AREA",
   "path": "/areas/seoul-gangseogu",
+  "regionalTemplate": "REGIONAL_TEMPLATE_A",
   "primaryKeyword": "강서구 탄성코트",
   "relatedKeywords": [
     "서울 강서구 탄성코트",

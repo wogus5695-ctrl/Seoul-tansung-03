@@ -2,6 +2,7 @@
   "pageId": "page-area-seoul-mapogu-dohwadong",
   "pageType": "AREA",
   "path": "/areas/seoul-mapogu-dohwadong",
+  "regionalTemplate": "REGIONAL_TEMPLATE_A",
   "primaryKeyword": "도화동 탄성코트",
   "relatedKeywords": [
     "서울 마포구 도화동 탄성코트",

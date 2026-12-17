@@ -1499,7 +1499,7 @@ runTest('33. Recoating Service Content & Visual Redesign QA (STEP 08-04-07-L1-C)
   }
 });
 
-runTest('34. Regional Keyword Template Master QA (STEP 08-04-07-L2-A)', () => {
+runTest('34. Regional Keyword Template Master & Full Rollout QA (STEP L2-A / L2-B)', () => {
   assert.equal(prodPages.length, 265, 'Total PageDocument count must remain strictly 265');
 
   // 1. Read-only candidate classification across all 244 regional detail pages
@@ -1508,66 +1508,104 @@ runTest('34. Regional Keyword Template Master QA (STEP 08-04-07-L2-A)', () => {
   assert.equal(summary.templateBCandidates, 81);
   assert.equal(summary.templateCCandidates, 81);
   assert.equal(summary.totalDetailCandidates, 244);
-  assert.equal(summary.activeTemplatePages.length, 3, 'Strictly 3 Bulgwang pilot pages must be active');
-  assert.equal(summary.pendingDetailPages, 241);
+  assert.equal(summary.activeTemplatePages.length, 235, 'Strictly 235 regional detail pages must have templates active');
+  assert.equal(summary.pendingDetailPages, 9, 'Strictly 9 hold pages must remain excluded');
   assert.equal(summary.holdEditorialPages, 9);
 
-  // 2. Exact resolved section sequences for Bulgwang A / B / C
-  const bulA = prodPages.find((p) => p.path === '/areas/seoul-eunpyeonggu-bulgwangdong')!;
-  const bulB = prodPages.find((p) => p.path === '/services/balcony/seoul-eunpyeonggu-bulgwangdong')!;
-  const bulC = prodPages.find((p) => p.path === '/services/recoating/seoul-eunpyeonggu-bulgwangdong')!;
-  assert.equal(bulA.regionalTemplate, 'REGIONAL_TEMPLATE_A');
-  assert.equal(bulB.regionalTemplate, 'REGIONAL_TEMPLATE_B');
-  assert.equal(bulC.regionalTemplate, 'REGIONAL_TEMPLATE_C');
+  const countByTpl = summary.activeTemplatePages.reduce<Record<string, number>>((acc, p) => {
+    acc[p.template] = (acc[p.template] || 0) + 1;
+    return acc;
+  }, {});
+  assert.equal(countByTpl.REGIONAL_TEMPLATE_A, 79);
+  assert.equal(countByTpl.REGIONAL_TEMPLATE_B, 78);
+  assert.equal(countByTpl.REGIONAL_TEMPLATE_C, 78);
 
-  assert.deepEqual(
-    resolveRegionalTemplateSections(bulA, prodPages, true).map((s) => s.type),
-    ['hero', 'regional_intro', 'before_after', 'gallery', 'comparison', 'wall_prep_diagram', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
-  );
-  assert.deepEqual(
-    resolveRegionalTemplateSections(bulB, prodPages, true).map((s) => s.type),
-    ['hero', 'regional_intro', 'before_after', 'gallery', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
-  );
-  assert.deepEqual(
-    resolveRegionalTemplateSections(bulC, prodPages, true).map((s) => s.type),
-    ['hero', 'regional_intro', 'gallery', 'wall_prep_diagram', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
-  );
-
-  // 3. SSR HTML checks: TOP 2 LOCK, existing FAQ/CTA preserved, zero SERVICES_ONLY images, dynamic same-region links, region_links after FAQ & before CTA
-  const htmlA = renderToStaticMarkup(React.createElement(V2SectionRenderer, { page: bulA, allPages: prodPages, includeUnpublished: true }));
-  const htmlB = renderToStaticMarkup(React.createElement(V2SectionRenderer, { page: bulB, allPages: prodPages, includeUnpublished: true }));
-  const htmlC = renderToStaticMarkup(React.createElement(V2SectionRenderer, { page: bulC, allPages: prodPages, includeUnpublished: true }));
-
-  for (const [label, html, expectedH2, expectedFaq] of [
-    ['A', htmlA, '북한산 아래 불광동 주거지를 위한 탄성코트 안내', '서울 은평구 불광동 방문 시공 가능 여부와 일정은 어떻게 확인하나요?'],
-    ['B', htmlB, '불광동 베란다 탄성코트, 세탁과 수납이 편한 공간 마감', '입주 청소와 베란다 탄성코트 중 어떤 작업을 먼저 해야 하나요?'],
-    ['C', htmlC, '불광동 탄성코트 재시공, 기존 도막 제거부터 바탕면 정리까지', '기존 탄성코트가 일부만 벗겨졌는데 전체를 다 벗겨내야 하나요?'],
-  ] as const) {
-    assert.ok(html.includes(expectedH2), `Template ${label} must preserve Gemini regional_intro H2`);
-    assert.ok(html.includes(expectedFaq), `Template ${label} must preserve existing regional FAQ`);
-    assert.ok(html.includes('시공 범위 상담 안내'), `Template ${label} must preserve existing CTA`);
-    assert.ok(!/svc-img-/.test(html), `Template ${label} must NEVER emit SERVICES_ONLY images`);
-    assert.ok(html.indexOf(expectedFaq) < html.indexOf('mode') || html.indexOf(expectedFaq) < html.indexOf('시공 범위 상담 안내'));
+  // 2. Verify ONLY svc-img-04 and svc-img-07 were upgraded to GLOBAL; all other svc-img-* remain SERVICES_ONLY
+  const svc04 = MEDIA_REGISTRY.find((m) => m.imageId === 'svc-img-04')!;
+  const svc07 = MEDIA_REGISTRY.find((m) => m.imageId === 'svc-img-07')!;
+  assert.equal(svc04.usageScope, 'GLOBAL');
+  assert.equal(svc04.regionAttribution, 'GENERAL_REFERENCE');
+  assert.equal(svc07.usageScope, 'GLOBAL');
+  assert.equal(svc07.regionAttribution, 'GENERAL_REFERENCE');
+  for (const restrictedId of ['svc-img-01', 'svc-img-02', 'svc-img-03', 'svc-img-05', 'svc-img-06', 'svc-img-08', 'svc-img-09', 'svc-img-10']) {
+    const m = MEDIA_REGISTRY.find((x) => x.imageId === restrictedId)!;
+    assert.equal(m.usageScope, 'SERVICES_ONLY', `${restrictedId} must remain SERVICES_ONLY`);
   }
 
-  // Same-region dynamic links & anchor check
-  assert.ok(htmlA.includes('href="/services/balcony/seoul-eunpyeonggu-bulgwangdong"'));
-  assert.ok(htmlA.includes('href="/services/recoating/seoul-eunpyeonggu-bulgwangdong"'));
-  assert.ok(htmlA.includes('/images/allcare/web/wall-preparation-comparison.webp'));
-  assert.ok(htmlB.includes('href="#seoul-eunpyeonggu-bulgwangdong-balcony-tpl-process"'));
-  assert.ok(htmlB.includes('href="/services/recoating/seoul-eunpyeonggu-bulgwangdong"'));
-  assert.ok(htmlC.includes('href="/services/balcony/seoul-eunpyeonggu-bulgwangdong"'));
-  assert.ok(htmlC.includes('/images/allcare/web/wall-preparation-comparison.webp'));
+  // 3. Full 244 regional detail page + 9 metro hub SSR & protection check
+  const SIDO_IDS = new Set(['seoul', 'incheon', 'gyeonggi']);
+  const HOLD_REGIONS = new Set([
+    'seoul-gangseogu-gwahaedong',
+    'seoul-gangseogu-ogokdong',
+    'seoul-gangseogu-osoedong',
+  ]);
+  const restrictedSvcImgRe = /svc-img-0[1235689]|svc-img-10/;
 
-  // 4. Dry-run expansion proof on Geumcheon-gu (in-memory only, zero mutation): zero Bulgwang hardcoding!
-  const geumcheon = prodPages.find((p) => p.path === '/areas/seoul-geumcheon')!;
-  assert.equal(geumcheon.regionalTemplate, undefined, 'Non-pilot regional pages must NOT be auto-activated');
-  const dryRunGeumcheon: PageDocument = { ...geumcheon, regionalTemplate: 'REGIONAL_TEMPLATE_A' };
-  const dryHtml = renderToStaticMarkup(React.createElement(V2SectionRenderer, { page: dryRunGeumcheon, allPages: prodPages, includeUnpublished: true }));
-  assert.ok(dryHtml.includes('금천구 주거 형태에 따라 달라지는 탄성코트 시공 범위'));
-  assert.ok(dryHtml.includes('href="/services/balcony/seoul-geumcheon"'));
-  assert.ok(dryHtml.includes('href="/services/recoating/seoul-geumcheon"'));
-  assert.ok(!dryHtml.includes('불광동'), 'Reusable template must NEVER hardcode 불광동');
+  let verifiedActiveSsr = 0;
+  let verifiedHoldExcluded = 0;
+  let verifiedMetroExcluded = 0;
+
+  for (const p of prodPages) {
+    if (p.pageType !== 'AREA' && p.pageType !== 'SERVICE_AREA') continue;
+
+    // Production 404 gate: PRIVATE regional pages must NOT be accessible in prod mode
+    assert.equal(getPageByPath(p.path, { pages: prodPages, includeUnpublished: false }), null);
+
+    if (p.regionId && SIDO_IDS.has(p.regionId)) {
+      assert.equal(p.regionalTemplate, undefined, `Metro hub ${p.path} must NOT use detail template`);
+      verifiedMetroExcluded++;
+      continue;
+    }
+
+    if (p.regionId && HOLD_REGIONS.has(p.regionId)) {
+      assert.equal(p.regionalTemplate, undefined, `Hold page ${p.path} must NOT use detail template`);
+      verifiedHoldExcluded++;
+      continue;
+    }
+
+    // Active template page (all 235)
+    assert.ok(p.regionalTemplate, `Regional detail page ${p.path} must have regionalTemplate`);
+    const resolved = resolveRegionalTemplateSections(p, prodPages, true);
+    const expectedOrder =
+      p.regionalTemplate === 'REGIONAL_TEMPLATE_A'
+        ? ['hero', 'regional_intro', 'before_after', 'gallery', 'comparison', 'wall_prep_diagram', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
+        : p.regionalTemplate === 'REGIONAL_TEMPLATE_B'
+          ? ['hero', 'regional_intro', 'before_after', 'gallery', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
+          : ['hero', 'regional_intro', 'gallery', 'wall_prep_diagram', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta'];
+    assert.deepEqual(
+      resolved.map((s) => s.type),
+      expectedOrder,
+      `Section order mismatch on ${p.path}`
+    );
+
+    const html = renderToStaticMarkup(
+      React.createElement(V2SectionRenderer, { page: p, allPages: prodPages, includeUnpublished: true })
+    );
+    const intro = p.sections.find((s) => s.type === 'regional_intro');
+    const cta = p.sections.find((s) => s.type === 'cta');
+    assert.ok(intro && intro.type === 'regional_intro');
+    assert.ok(cta && cta.type === 'cta');
+    assert.ok(html.includes(p.h1), `Missing H1 on ${p.path}`);
+    assert.ok(html.includes(intro.heading), `Missing Gemini regional_intro H2 on ${p.path}`);
+    assert.ok(html.includes(cta.heading), `Missing existing CTA on ${p.path}`);
+    assert.ok(!restrictedSvcImgRe.test(html), `Restricted SERVICES_ONLY image leaked onto ${p.path}`);
+
+    if (p.regionalTemplate === 'REGIONAL_TEMPLATE_A' || p.regionalTemplate === 'REGIONAL_TEMPLATE_B') {
+      assert.ok(html.includes('/images/allcare/web/svc-img-04.jpg'), `Missing approved svc-img-04 on ${p.path}`);
+    } else {
+      assert.ok(html.includes('/images/allcare/web/svc-img-07.jpg'), `Missing approved svc-img-07 on ${p.path}`);
+    }
+
+    // No Bulgwang hardcoding on non-Bulgwang pages
+    if (p.regionId !== 'seoul-eunpyeonggu-bulgwangdong' && p.regionId !== 'seoul-eunpyeonggu') {
+      assert.ok(!html.includes('불광동 탄성코트'), `Unexpected Bulgwang leak on ${p.path}`);
+    }
+    verifiedActiveSsr++;
+  }
+
+  assert.equal(verifiedActiveSsr, 235);
+  assert.equal(verifiedHoldExcluded, 9);
+  assert.equal(verifiedMetroExcluded, 9);
 });
 
 // ============================================================================
