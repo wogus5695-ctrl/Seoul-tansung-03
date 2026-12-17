@@ -321,13 +321,21 @@ export function V2SectionRenderer({
                     )}
                     <h1
                       id={`${section.id}-heading`}
-                      className="v2-heading-hero text-[#1F241E]"
+                      className="v2-heading-hero text-[#1F241E] break-keep"
                     >
                       {section.heading || page.h1}
                     </h1>
-                    <p className="v2-body text-[#57524A] max-w-2xl">
-                      {section.subtitle}
-                    </p>
+                    {section.paragraphs && section.paragraphs.length > 0 ? (
+                      <div className="space-y-2.5 v2-body text-[#57524A] max-w-2xl break-keep">
+                        {section.paragraphs.map((p, idx) => (
+                          <p key={idx}>{p}</p>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="v2-body text-[#57524A] max-w-2xl">
+                        {section.subtitle}
+                      </p>
+                    )}
                     {section.showCta && (
                       <div className="pt-2 hidden md:flex flex-wrap items-center gap-3">
                         <V2CtaButtons location={`hero:${section.id}`} measurementCtx={measurementCtx} />
@@ -449,42 +457,87 @@ export function V2SectionRenderer({
                     </div>
 
                     {cards.length > 0 && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+                      <div
+                        className={
+                          section.columns === 3
+                            ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
+                            : 'grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8'
+                        }
+                      >
                         {cards.map((card) => {
                           const ov = section.cardOverrides?.[card.serviceId];
+                          const displayEyebrow = ov?.eyebrow;
                           const displayTitle = ov?.title || card.title;
                           const displayDesc = ov?.description || card.description;
                           const displayCta = ov?.ctaLabel;
+                          const overrideImg = ov?.imageId
+                            ? getApprovedMediaAsset(ov.imageId, media)
+                            : null;
+                          const resolvedImg = overrideImg ?? card.image;
+                          const resolvedAlt =
+                            ov?.imageAlt || overrideImg?.defaultAlt || card.imageAlt;
+                          const isThreeCol = section.columns === 3;
                           return (
                             <a
                               key={card.serviceId}
                               href={card.href}
-                              className="group relative block overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#1F241E] aspect-[4/3] sm:aspect-[16/11]"
+                              className={`group relative block overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#1F241E] ${
+                                isThreeCol
+                                  ? 'min-h-[380px] sm:min-h-[410px] lg:min-h-[440px] flex flex-col justify-between'
+                                  : 'aspect-[4/3] sm:aspect-[16/11]'
+                              }`}
                             >
-                              {card.image && (
+                              {resolvedImg && (
                                 <img
-                                  src={card.image.filePath}
-                                  alt={card.imageAlt}
-                                  width={card.image.width}
-                                  height={card.image.height}
+                                  src={resolvedImg.filePath}
+                                  alt={resolvedAlt}
+                                  width={resolvedImg.width}
+                                  height={resolvedImg.height}
                                   loading="lazy"
-                                  className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                                  className={
+                                    isThreeCol
+                                      ? 'absolute inset-0 w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500'
+                                      : 'w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500'
+                                  }
                                 />
                               )}
                               <div
                                 aria-hidden="true"
-                                className="absolute inset-0 bg-gradient-to-t from-[#1A2018]/90 via-[#1A2018]/40 to-transparent"
+                                className={
+                                  isThreeCol
+                                    ? 'absolute inset-0 bg-gradient-to-t from-[#1A2018]/92 via-[#1A2018]/48 to-[#1A2018]/20'
+                                    : 'absolute inset-0 bg-gradient-to-t from-[#1A2018]/90 via-[#1A2018]/40 to-transparent'
+                                }
                               />
-                              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex items-end justify-between gap-4">
+                              {displayEyebrow && (
+                                <div className="relative z-10 p-5 sm:p-6">
+                                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#1A2018]/65 backdrop-blur-xs border border-white/25 text-[11px] sm:text-xs font-semibold text-[#DCE6D3] tracking-wide">
+                                    {displayEyebrow}
+                                  </span>
+                                </div>
+                              )}
+                              <div
+                                className={
+                                  isThreeCol
+                                    ? 'relative z-10 mt-auto p-6 sm:p-7 flex flex-col justify-end gap-3'
+                                    : 'absolute inset-x-0 bottom-0 p-6 sm:p-8 flex items-end justify-between gap-4'
+                                }
+                              >
                                 <div className="space-y-2">
-                                  <h3 className="text-[22px] sm:text-[26px] font-bold text-white tracking-tight">
+                                  <h3
+                                    className={
+                                      isThreeCol
+                                        ? 'text-[22px] sm:text-[24px] font-bold text-white tracking-tight break-keep'
+                                        : 'text-[22px] sm:text-[26px] font-bold text-white tracking-tight'
+                                    }
+                                  >
                                     {displayTitle}
                                   </h3>
                                   <p className="text-sm sm:text-[15px] text-white/90 leading-relaxed max-w-md break-keep">
                                     {displayDesc}
                                   </p>
                                   {displayCta && (
-                                    <span className="inline-flex items-center pt-1 text-xs sm:text-sm font-bold text-[#DCE6D3] group-hover:text-white transition-colors">
+                                    <span className="inline-flex items-center pt-1.5 text-xs sm:text-sm font-bold text-[#DCE6D3] group-hover:text-white transition-colors">
                                       {displayCta}
                                     </span>
                                   )}
@@ -635,6 +688,180 @@ export function V2SectionRenderer({
           }
 
           case 'comparison': {
+            if (section.variant === 'wall_condition_selector') {
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className="w-full py-16 sm:py-24 bg-[#F6F4EF] border-b border-[#E2DBD0]"
+                >
+                  <div className="v2-container max-w-[1240px] space-y-10 sm:space-y-12 text-left">
+                    <div className="max-w-2xl space-y-3">
+                      <h2
+                        id={`${section.id}-heading`}
+                        className="text-[28px] sm:text-[38px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep"
+                      >
+                        {section.heading}
+                      </h2>
+                      {section.subtitle && (
+                        <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed break-keep">
+                          {section.subtitle}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+                      {section.items.map((item, idx) => {
+                        const isDark = idx % 2 === 1;
+                        const cardImg = getApprovedMediaAsset(item.imageId, media);
+                        return (
+                          <article
+                            key={item.num || idx}
+                            className={`rounded-2xl border overflow-hidden flex flex-col ${
+                              isDark
+                                ? 'bg-[#283024] text-white border-[#283024]'
+                                : 'bg-white text-[#1F241E] border-[#E2DBD0]'
+                            }`}
+                          >
+                            {cardImg ? (
+                              <div className="aspect-[16/10] w-full overflow-hidden bg-[#EAE5DC] border-b border-black/10">
+                                <img
+                                  src={cardImg.filePath}
+                                  alt={item.imageAlt || cardImg.defaultAlt}
+                                  width={cardImg.width}
+                                  height={cardImg.height}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover object-center"
+                                />
+                              </div>
+                            ) : (
+                              <div
+                                className={`px-7 pt-7 sm:px-9 sm:pt-9 flex items-center ${
+                                  isDark ? 'text-[#DCE6D3]' : 'text-[#3F4A38]'
+                                }`}
+                              >
+                                <span
+                                  className={`w-12 h-12 rounded-xl border flex items-center justify-center ${
+                                    isDark
+                                      ? 'bg-white/10 border-white/20'
+                                      : 'bg-[#F6F4EF] border-[#E2DBD0]'
+                                  }`}
+                                  aria-hidden="true"
+                                >
+                                  {item.icon === 'damaged_wall' ? (
+                                    <svg
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="1.75"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      className="w-6 h-6"
+                                    >
+                                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                                      <path d="M12 3v5l-2 3 3 3-1 7" />
+                                      <path d="M14 14l4-2" />
+                                    </svg>
+                                  ) : (
+                                    <svg
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="1.75"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      className="w-6 h-6"
+                                    >
+                                      <rect x="3" y="4" width="18" height="16" rx="2" />
+                                      <path d="M3 10h18" />
+                                      <path d="M9 10v10" />
+                                    </svg>
+                                  )}
+                                </span>
+                              </div>
+                            )}
+
+                            <div className="p-7 sm:p-9 flex flex-col flex-1 space-y-5">
+                              <div className="space-y-2">
+                                <span
+                                  className={`inline-block text-xs font-mono font-bold tracking-wider ${
+                                    isDark ? 'text-[#C8D4BD]' : 'text-[#5A6550]'
+                                  }`}
+                                >
+                                  {item.num}
+                                </span>
+                                <h3 className="text-xl sm:text-[23px] font-bold leading-snug break-keep">
+                                  {item.title}
+                                </h3>
+                              </div>
+
+                              {item.checklist && item.checklist.length > 0 && (
+                                <ul className="space-y-3 flex-1">
+                                  {item.checklist.map((entry, cIdx) => (
+                                    <li
+                                      key={cIdx}
+                                      className={`flex items-start gap-2.5 text-[15px] leading-[1.6] break-keep ${
+                                        isDark ? 'text-white/90' : 'text-[#3D3A34]'
+                                      }`}
+                                    >
+                                      <svg
+                                        viewBox="0 0 20 20"
+                                        fill="none"
+                                        aria-hidden="true"
+                                        className={`w-5 h-5 shrink-0 mt-0.5 ${
+                                          isDark ? 'text-[#C8D4BD]' : 'text-[#3F4A38]'
+                                        }`}
+                                      >
+                                        <path
+                                          d="M4.5 10.5l3.5 3.5 7.5-7.5"
+                                          stroke="currentColor"
+                                          strokeWidth="2"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                        />
+                                      </svg>
+                                      <span>{entry}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+
+                              {item.ctaLabel && item.ctaHref && (
+                                <div className="pt-3">
+                                  <Link
+                                    href={item.ctaHref}
+                                    className={`inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition-colors ${
+                                      isDark
+                                        ? 'bg-white text-[#1F241E] hover:bg-[#F6F4EF]'
+                                        : 'bg-[#283024] text-white hover:bg-[#3F4A38]'
+                                    }`}
+                                  >
+                                    {item.ctaLabel}
+                                  </Link>
+                                </div>
+                              )}
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+
+                    {section.bottomGuide && (
+                      <div className="pt-4 sm:pt-6 text-center max-w-xl mx-auto space-y-2">
+                        <h3 className="text-lg sm:text-xl font-bold text-[#1F241E] tracking-tight break-keep">
+                          {section.bottomGuide.title}
+                        </h3>
+                        <p className="text-[15px] sm:text-base text-[#57524A] leading-relaxed break-keep">
+                          {section.bottomGuide.description}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              );
+            }
+
             if (section.variant === 'two_col_guide') {
               return (
                 <section

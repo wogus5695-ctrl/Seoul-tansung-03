@@ -203,15 +203,19 @@ export interface ImageTextSectionData {
 }
 
 export interface ServiceCardOverride {
+  readonly eyebrow?: string;
   readonly title?: string;
   readonly description?: string;
   readonly ctaLabel?: string;
+  readonly imageId?: string;
+  readonly imageAlt?: string;
 }
 
 export interface ServiceCardsSectionData {
   readonly id: string;
   readonly type: 'service_cards';
   readonly variant?: 'standard' | 'portfolio' | 'banner';
+  readonly columns?: 2 | 3;
   readonly heading: string;
   readonly subtitle?: string;
   readonly serviceIds?: readonly string[]; // If omitted, uses published service pages
@@ -313,20 +317,32 @@ export interface ProcessSectionData {
 export interface ComparisonItemData {
   readonly num: string;
   readonly title: string;
-  readonly symptom: string;
-  readonly checkPoint: string;
+  readonly symptom?: string;
+  readonly checkPoint?: string;
+  readonly imageId?: string;
+  readonly imageAlt?: string;
+  readonly icon?: 'new_wall' | 'damaged_wall';
+  readonly checklist?: readonly string[];
+  readonly ctaLabel?: string;
+  readonly ctaHref?: string;
+}
+
+export interface ComparisonBottomGuide {
+  readonly title: string;
+  readonly description: string;
 }
 
 export interface ComparisonSectionData {
   readonly id: string;
   readonly type: 'comparison';
   readonly sharedRefId?: string;
-  readonly variant?: 'standard' | 'two_col_guide';
+  readonly variant?: 'standard' | 'two_col_guide' | 'wall_condition_selector';
   readonly eyebrow?: string;
   readonly heading: string;
   readonly subtitle?: string;
   readonly items: readonly ComparisonItemData[];
   readonly cautionNote?: string;
+  readonly bottomGuide?: ComparisonBottomGuide;
 }
 
 export interface RegionNavigatorMetroCard {

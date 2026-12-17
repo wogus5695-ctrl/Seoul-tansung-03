@@ -270,6 +270,16 @@ export function validateV2Site(input: ValidatorInput): ValidationReport {
           if (item.diagram?.imageId) referencedImageIds.add(item.diagram.imageId);
         }
       }
+      if (sec.type === 'service_cards' && sec.cardOverrides) {
+        for (const ov of Object.values(sec.cardOverrides)) {
+          if (ov?.imageId) referencedImageIds.add(ov.imageId);
+        }
+      }
+      if (sec.type === 'comparison') {
+        for (const item of sec.items) {
+          if (item.imageId) referencedImageIds.add(item.imageId);
+        }
+      }
     }
     const isRegionalPage = page.pageType === 'AREA' || page.pageType === 'SERVICE_AREA';
     for (const iid of referencedImageIds) {

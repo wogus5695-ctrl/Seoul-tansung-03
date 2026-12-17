@@ -1100,6 +1100,103 @@ runTest('29. Home Content & Visual Redesign QA (STEP 08-04-07-L0-01)', () => {
   assert.ok(fallbackHtml.includes('role="list" aria-label="단순 덧칠"'), 'HTML fallback diagram must still render when imageId is omitted');
 });
 
+runTest('30. Service Directory Content & Visual Redesign QA (STEP 08-04-07-L1-D)', () => {
+  assert.equal(prodPages.length, 265, 'Total PageDocument count must remain strictly 265');
+
+  const servicesPage = prodPages.find((p) => p.path === '/services')!;
+  assert.ok(servicesPage, 'Missing /services page');
+  assert.equal(servicesPage.governance.editorialStatus, 'DRAFT');
+  assert.equal(servicesPage.governance.visibility, 'PRIVATE');
+  assert.equal(servicesPage.governance.indexPolicy, 'NOINDEX');
+  assert.equal(servicesPage.governance.isOperatorApproved, false);
+
+  // 1. Exact section order: Hero -> Service Selector -> Wall Condition Selector -> Existing CTA
+  assert.deepEqual(
+    servicesPage.sections.map((s) => s.type),
+    ['hero', 'service_cards', 'comparison', 'cta']
+  );
+
+  // 2. Render /services SSR HTML and verify 100% confirmed copy, 3-col PC grid, distinct images, 8 checklists, CTA protection
+  const html = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: servicesPage, allPages: prodPages, includeUnpublished: true })
+  );
+
+  const mustContain = [
+    'ALLCARE SERVICES',
+    '우리 집에 맞는 탄성코트 시공',
+    '새 아파트 입주를 준비하고 계신가요? 오래된 베란다 벽면이나 벗겨진 탄성코트 때문에 고민하고 계신가요?',
+    '올케어의 시공서비스를 살펴보고 우리 집에 필요한 시공을 찾아보세요.',
+    '올케어 시공서비스',
+    '탄성코트 시공이 처음이신 분부터 기존 벽면의 재시공이 필요하신 분까지. 각 서비스의 특징과 실제 시공 내용을 확인해 보세요.',
+    'lg:grid-cols-3',
+    '종합 시공 안내',
+    '탄성코트',
+    '탄성코트의 특징부터 시공이 필요한 공간, 벽면 상태에 따른 작업 방법까지. 탄성코트에 관한 모든 시공 안내를 확인해 보세요.',
+    '신규 및 일반 시공',
+    '베란다 탄성코트',
+    '입주 전 새로운 마감부터 오래된 페인트 벽면까지, 베란다를 깔끔하고 쾌적한 공간으로 바꿔드립니다.',
+    '손상된 벽면 보수',
+    '탄성코트 재시공',
+    '들뜨고 벗겨진 기존 탄성코트, 손상된 벽면을 정리하고 필요한 보수 작업을 거쳐 다시 시공합니다.',
+    '자세히 보기 →',
+    'href="/services/elastic-coating"',
+    'href="/services/balcony"',
+    'href="/services/recoating"',
+    '/images/allcare/web/hero-01.jpg',
+    '/images/allcare/web/ba-02-after.jpg',
+    '/images/allcare/web/wall-check-bg.jpg',
+    '우리 집 벽면은 어떤 상태인가요?',
+    '처음 탄성코트를 시공하는 공간과 기존 탄성코트가 손상된 공간은 시공 방법이 다릅니다. 현재 우리 집의 벽면 상태를 확인해 보세요.',
+    'SERVICE 01',
+    '새롭게 탄성코트를 시공하고 싶다면',
+    '신축 아파트 입주를 앞두고 있는 경우',
+    '기존 벽면이 일반 페인트로 마감된 경우',
+    '오래된 페인트 벽면의 오염과 변색',
+    '베란다와 세탁실을 깔끔하게 정돈하고 싶은 경우',
+    '베란다 탄성코트 보기 →',
+    '/images/allcare/web/ba-02-before.jpg',
+    'SERVICE 02',
+    '기존 탄성코트가 손상됐다면',
+    '기존 탄성코트가 들뜨거나 부풀어 오른 경우',
+    '벽면 마감이 껍질처럼 벗겨지는 경우',
+    '기존 탄성코트에 균열과 손상이 생긴 경우',
+    '오래된 탄성코트를 다시 정리하고 싶은 경우',
+    '탄성코트 재시공 보기 →',
+    '/images/allcare/web/svc-img-07.jpg',
+    '어떤 시공이 필요한지 잘 모르시겠다면?',
+    '현재 벽면의 상태를 사진으로 보내주세요. 올케어가 우리 집에 필요한 시공 방법을 안내해 드립니다.',
+    '시공 범위 상담 안내',
+    '/images/allcare/web/consultation-work-bg.jpg',
+  ];
+  for (const snippet of mustContain) {
+    assert.ok(html.includes(snippet), `/services SSR HTML missing confirmed item: ${snippet}`);
+  }
+
+  // 3. Home `/` Service Selector must remain strictly 2-column (no lg:grid-cols-3 regression)
+  const home = prodPages.find((p) => p.path === '/')!;
+  const homeSvcSec = home.sections.find((s) => s.type === 'service_cards');
+  assert.ok(homeSvcSec && homeSvcSec.type === 'service_cards');
+  assert.equal(homeSvcSec.columns, undefined, 'Home service_cards must remain 2-column default');
+  const homeHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: home, allPages: prodPages, includeUnpublished: true })
+  );
+  assert.ok(!homeHtml.includes('id="home-services" aria-labelledby="home-services-heading" class="w-full py-16 sm:py-24 lg:py-28 bg-white border-b border-[#E2DBD0]"><div class="v2-container max-w-[1240px] space-y-10 sm:space-y-12 text-left"><div class="max-w-2xl space-y-3"><h2 id="home-services-heading" class="text-[28px] sm:text-[38px] lg:text-[42px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep">우리 집에는 어떤 시공이 필요할까요?</h2></div><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3'));
+
+  // 4. Wall Condition Selector SVG icon fallback works cleanly when imageId is omitted
+  const iconFallbackServices: PageDocument = {
+    ...servicesPage,
+    sections: servicesPage.sections.map((s) =>
+      s.type === 'comparison'
+        ? { ...s, items: s.items.map((it) => ({ ...it, imageId: undefined })) }
+        : s
+    ),
+  };
+  const iconFallbackHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: iconFallbackServices, allPages: prodPages, includeUnpublished: true })
+  );
+  assert.ok(iconFallbackHtml.includes('<svg'), 'SVG icon fallback must render when comparison item imageId is omitted');
+});
+
 // ============================================================================
 // SECTION 23: VERIFICATIONS A, B, C, D (ISOLATED TEMP DIR — ZERO PROD MUTATION)
 // ============================================================================
