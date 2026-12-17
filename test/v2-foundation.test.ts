@@ -1303,6 +1303,98 @@ runTest('31. Elastic Coating Service Content & Visual Redesign QA (STEP 08-04-07
   assert.ok(faqSchema && Array.isArray(faqSchema.mainEntity) && faqSchema.mainEntity.length === 6, 'FAQPage JSON-LD must sync to 6 FAQs');
 });
 
+runTest('32. Balcony Service Content & Visual Redesign QA (STEP 08-04-07-L1-B)', () => {
+  assert.equal(prodPages.length, 265, 'Total PageDocument count must remain strictly 265');
+
+  const balcony = prodPages.find((p) => p.path === '/services/balcony')!;
+  assert.ok(balcony, 'Missing /services/balcony page');
+  assert.equal(balcony.governance.editorialStatus, 'DRAFT');
+  assert.equal(balcony.governance.visibility, 'PRIVATE');
+  assert.equal(balcony.governance.indexPolicy, 'NOINDEX');
+  assert.equal(balcony.governance.isOperatorApproved, false);
+
+  // 1. Exact 10-section order (Hero -> Service Intro -> B/A -> Space Portfolio -> Wall Condition -> Process Timeline -> Estimate Guide -> FAQ -> Region Navigator -> Existing CTA)
+  assert.deepEqual(
+    balcony.sections.map((s) => s.type),
+    ['hero', 'service_intro', 'before_after', 'gallery', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
+  );
+
+  const html = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: balcony, allPages: prodPages, includeUnpublished: true })
+  );
+
+  const mustContain = [
+    '베란다 탄성코트 전문 시공 · 올케어',
+    '깔끔한 베란다의 시작,',
+    '탄성코트로 완성하세요.',
+    '새 아파트 입주를 앞두고 계신가요? 오래된 베란다와 세탁실을 깔끔하게 바꾸고 싶으신가요?',
+    '올케어는 기존 벽면의 상태부터 공간의 사용환경까지 세심하게 살피고, 우리 집에 어울리는 탄성코트로 마감합니다.',
+    '매일 사용하는 생활공간을 더욱 밝고 깔끔하게 만들어 보세요.',
+    '실제 시공 결과 보기 ↓',
+    'href="#balcony-before-after"',
+    '깔끔한 공간은',
+    '벽면 마감부터 달라집니다.',
+    '탄성코트로 달라진 우리 집',
+    '한층 밝고 깔끔해진 베란다',
+    '보일러와 배관 주변까지 깔끔하게',
+    '탄성코트가 필요한 공간',
+    '앞·뒤 베란다',
+    '세탁실 · 보일러실',
+    '다용도실',
+    '우리 집 벽면은 어떤 상태인가요?',
+    '베란다 시공 과정 보기 →',
+    'href="#balcony-process"',
+    '탄성코트 재시공 보기 →',
+    'href="/services/recoating"',
+    '완성도는 시공 과정에서 달라집니다.',
+    '탄성코트 마감 결과 참고 사진',
+    '베란다 탄성코트, 견적이 궁금하신가요?',
+    '시공할 공간',
+    '시공 면적',
+    '기존 벽면 상태',
+    '밑작업 및 보수',
+    '가전제품과 설비',
+    '입주 및 거주 환경',
+    '사진을 보내주시면 상담이 더욱 수월합니다.',
+    '공간 전체 사진',
+    '벽면 상세 사진',
+    '시공 희망 일정',
+    '베란다 탄성코트가 궁금하신가요?',
+    '새 아파트 입주 전에 탄성코트를 시공할 수 있나요?',
+    '우리 지역 베란다 탄성코트 시공 안내',
+    '서울 베란다 탄성코트',
+    '인천 베란다 탄성코트',
+    '경기 베란다 탄성코트',
+    'href="/services/balcony/seoul"',
+    'href="/services/balcony/incheon"',
+    'href="/services/balcony/gyeonggi"',
+    '지역 보기 →',
+    '우리 집 베란다 벽면 상태부터 확인해 보세요',
+    '/images/allcare/web/consultation-work-bg.jpg',
+  ];
+  for (const snippet of mustContain) {
+    assert.ok(html.includes(snippet), `/services/balcony SSR HTML missing confirmed item: ${snippet}`);
+  }
+
+  // 2. No self-referencing /services/balcony link inside WALL_CONDITION_SELECTOR & zero system labels in Region Navigator
+  assert.ok(!html.includes('등록 시·구'));
+  assert.ok(!html.includes('광역 안내 확인'));
+  assert.ok(!html.includes('지역별 상세 시공 안내'));
+
+  // 3. FAQ precedes Region Navigator, which precedes Existing CTA
+  assert.ok(html.indexOf('베란다 탄성코트가 궁금하신가요?') < html.indexOf('우리 지역 베란다 탄성코트 시공 안내'));
+  assert.ok(html.indexOf('우리 지역 베란다 탄성코트 시공 안내') < html.indexOf('우리 집 베란다 벽면 상태부터 확인해 보세요'));
+
+  // 4. FAQPage JSON-LD synced to 6 FAQs
+  const schemas = buildPageJsonLd({ page: balcony, breadcrumbs: [] });
+  const faqSchema = schemas.find((s) => s['@type'] === 'FAQPage') as { mainEntity?: unknown[] } | undefined;
+  assert.ok(faqSchema && Array.isArray(faqSchema.mainEntity) && faqSchema.mainEntity.length === 6, 'Balcony FAQPage JSON-LD must sync to 6 FAQs');
+
+  // 5. Verify estimate_guide does NOT leak onto /services/recoating
+  const recoating = prodPages.find((p) => p.path === '/services/recoating')!;
+  assert.ok(!recoating.sections.some((s) => s.type === 'estimate_guide'), '/services/recoating must not be auto-modified by estimate_guide');
+});
+
 // ============================================================================
 // SECTION 23: VERIFICATIONS A, B, C, D (ISOLATED TEMP DIR — ZERO PROD MUTATION)
 // ============================================================================

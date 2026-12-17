@@ -837,16 +837,29 @@ export function V2SectionRenderer({
 
                               {item.ctaLabel && item.ctaHref && (
                                 <div className="pt-3">
-                                  <Link
-                                    href={item.ctaHref}
-                                    className={`inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition-colors ${
-                                      isDark
-                                        ? 'bg-white text-[#1F241E] hover:bg-[#F6F4EF]'
-                                        : 'bg-[#283024] text-white hover:bg-[#3F4A38]'
-                                    }`}
-                                  >
-                                    {item.ctaLabel}
-                                  </Link>
+                                  {item.ctaHref.startsWith('#') ? (
+                                    <a
+                                      href={item.ctaHref}
+                                      className={`inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition-colors ${
+                                        isDark
+                                          ? 'bg-white text-[#1F241E] hover:bg-[#F6F4EF]'
+                                          : 'bg-[#283024] text-white hover:bg-[#3F4A38]'
+                                      }`}
+                                    >
+                                      {item.ctaLabel}
+                                    </a>
+                                  ) : (
+                                    <Link
+                                      href={item.ctaHref}
+                                      className={`inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition-colors ${
+                                        isDark
+                                          ? 'bg-white text-[#1F241E] hover:bg-[#F6F4EF]'
+                                          : 'bg-[#283024] text-white hover:bg-[#3F4A38]'
+                                      }`}
+                                    >
+                                      {item.ctaLabel}
+                                    </Link>
+                                  )}
                                 </div>
                               )}
                             </div>
@@ -1975,11 +1988,22 @@ export function V2SectionRenderer({
             });
 
             if (section.variant === 'home_navigator') {
-              const sigugunPages = allPages.filter((p) => {
-                if (p.pageType !== 'AREA' || !p.regionId || !isPageAccessible(p, includeUnpublished)) return false;
-                const reg = regions.find((r) => r.regionId === p.regionId);
-                return reg?.level === 'SIGUGUN';
+              const accessibleMetroCards = (section.metroCards ?? []).filter((mc) => {
+                const targetPage = allPages.find((p) => p.path === mc.href);
+                return targetPage ? isPageAccessible(targetPage, includeUnpublished) : true;
               });
+              const sigugunPages =
+                section.showDetailDistricts === false
+                  ? []
+                  : allPages.filter((p) => {
+                      if (p.pageType !== 'AREA' || !p.regionId || !isPageAccessible(p, includeUnpublished)) return false;
+                      const reg = regions.find((r) => r.regionId === p.regionId);
+                      return reg?.level === 'SIGUGUN';
+                    });
+
+              if (accessibleMetroCards.length === 0 && sigugunPages.length === 0) {
+                return null;
+              }
 
               return (
                 <section
@@ -2003,9 +2027,9 @@ export function V2SectionRenderer({
                       )}
                     </div>
 
-                    {section.metroCards && section.metroCards.length > 0 && (
+                    {accessibleMetroCards.length > 0 && (
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-                        {section.metroCards.map((mc) => (
+                        {accessibleMetroCards.map((mc) => (
                           <Link
                             key={mc.href}
                             href={mc.href}
@@ -2510,6 +2534,168 @@ export function V2SectionRenderer({
                   <div className="pt-2 flex sm:justify-center">
                     <V2CtaButtons location={`cta:${section.id}`} measurementCtx={measurementCtx} />
                   </div>
+                </div>
+              </section>
+            );
+          }
+
+          case 'estimate_guide': {
+            const renderFactorIcon = (icon: 'space' | 'area' | 'wall_state' | 'prep_tool' | 'appliance' | 'residence') => {
+              switch (icon) {
+                case 'space':
+                  return (
+                    <svg className="w-6 h-6 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="16" rx="1.5" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 11h10M13 4v16M13 13h8" />
+                    </svg>
+                  );
+                case 'area':
+                  return (
+                    <svg className="w-6 h-6 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h8M12 8v8" />
+                    </svg>
+                  );
+                case 'wall_state':
+                  return (
+                    <svg className="w-6 h-6 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="16" rx="1.5" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v4l-2 3 3 3-1.5 6" />
+                    </svg>
+                  );
+                case 'prep_tool':
+                  return (
+                    <svg className="w-6 h-6 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 10l4-6h6l4 6H5z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M10 10v3.5a2 2 0 004 0V10" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 15.5V20" />
+                    </svg>
+                  );
+                case 'appliance':
+                  return (
+                    <svg className="w-6 h-6 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                      <rect x="4" y="3" width="16" height="18" rx="2" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 8h16" />
+                      <circle cx="12" cy="14" r="3.5" />
+                      <circle cx="8" cy="5.5" r="0.6" fill="currentColor" />
+                      <circle cx="10.5" cy="5.5" r="0.6" fill="currentColor" />
+                    </svg>
+                  );
+                case 'residence':
+                  return (
+                    <svg className="w-6 h-6 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L12 4l9 6.5M5.5 9.5V19h13V9.5" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9.5 19v-5h5v5" />
+                    </svg>
+                  );
+              }
+            };
+
+            const renderPrepIcon = (icon: 'camera' | 'zoom' | 'calendar') => {
+              if (icon === 'camera') {
+                return (
+                  <svg className="w-5 h-5 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 8a2 2 0 012-2h2.2l1.3-1.6A1.5 1.5 0 0110.7 4h2.6a1.5 1.5 0 011.2.4L15.8 6H18a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V8z" />
+                    <circle cx="12" cy="13" r="3.2" />
+                  </svg>
+                );
+              }
+              if (icon === 'zoom') {
+                return (
+                  <svg className="w-5 h-5 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16 16l4 4M11 8.5v5M8.5 11h5" />
+                  </svg>
+                );
+              }
+              return (
+                <svg className="w-5 h-5 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16 3v4M8 3v4M3 10h18" />
+                </svg>
+              );
+            };
+
+            return (
+              <section
+                id={section.id}
+                key={section.id}
+                aria-labelledby={`${section.id}-heading`}
+                className="w-full py-16 sm:py-24 bg-white border-b border-[#E2DBD0]"
+              >
+                <div className="v2-container max-w-[1240px] space-y-10 sm:space-y-12 text-left">
+                  <div className="max-w-2xl space-y-3">
+                    <h2
+                      id={`${section.id}-heading`}
+                      className="text-[28px] sm:text-[38px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep"
+                    >
+                      {section.heading}
+                    </h2>
+                    <div className="space-y-1.5 text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed break-keep">
+                      {section.paragraphs.map((p, idx) => (
+                        <p key={idx}>{p}</p>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 6 Estimate Factor Cards: 3x2 PC, 2-col Mobile (360px+), 1-col ultra-narrow (320px) */}
+                  <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5 lg:gap-6">
+                    {section.items.map((item) => (
+                      <article
+                        key={item.id}
+                        className="rounded-2xl border border-[#E2DBD0] bg-[#FAF8F4] p-4 sm:p-6 space-y-3"
+                      >
+                        <div className="w-11 h-11 rounded-xl bg-white border border-[#E2DBD0] flex items-center justify-center">
+                          {renderFactorIcon(item.icon)}
+                        </div>
+                        <div className="space-y-1.5">
+                          <h3 className="text-[15px] sm:text-lg font-bold text-[#1F241E] leading-snug break-keep">
+                            {item.title}
+                          </h3>
+                          <p className="text-[13px] sm:text-sm text-[#57524A] leading-relaxed break-keep">
+                            {item.description}
+                          </p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+
+                  {/* Consultation Preparation Sub-block */}
+                  {section.preparation && (
+                    <div className="rounded-2xl border border-[#E2DBD0] bg-[#F6F4EF] p-6 sm:p-8 lg:p-10 space-y-6">
+                      <div className="max-w-2xl space-y-2">
+                        <h3 className="text-lg sm:text-[22px] font-bold text-[#1F241E] tracking-tight break-keep">
+                          {section.preparation.heading}
+                        </h3>
+                        <p className="text-sm sm:text-[15px] text-[#57524A] leading-relaxed break-keep">
+                          {section.preparation.description}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 pt-2 border-t border-[#E2DBD0]">
+                        {section.preparation.items.map((prep) => (
+                          <div key={prep.step} className="flex sm:flex-col items-start gap-3.5 sm:gap-3 pt-2">
+                            <div className="flex items-center gap-2.5 shrink-0">
+                              <span className="w-10 h-10 rounded-xl bg-white border border-[#E2DBD0] flex items-center justify-center">
+                                {renderPrepIcon(prep.icon)}
+                              </span>
+                              <span className="text-xs font-mono font-bold text-[#3F4A38]">
+                                {prep.step}
+                              </span>
+                            </div>
+                            <div className="space-y-1">
+                              <h4 className="text-[15px] sm:text-base font-bold text-[#1F241E] leading-snug break-keep">
+                                {prep.title}
+                              </h4>
+                              <p className="text-xs sm:text-sm text-[#57524A] leading-relaxed break-keep">
+                                {prep.description}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </section>
             );

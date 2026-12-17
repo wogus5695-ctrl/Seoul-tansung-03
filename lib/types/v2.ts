@@ -462,6 +462,43 @@ export interface WallPrepDiagramSectionData {
   readonly diagram: WallPrepDiagramData;
 }
 
+export type EstimateFactorIcon =
+  | 'space'
+  | 'area'
+  | 'wall_state'
+  | 'prep_tool'
+  | 'appliance'
+  | 'residence';
+
+export type EstimatePrepIcon = 'camera' | 'zoom' | 'calendar';
+
+export interface EstimateFactorItem {
+  readonly id: string;
+  readonly icon: EstimateFactorIcon;
+  readonly title: string;
+  readonly description: string;
+}
+
+export interface EstimatePrepItem {
+  readonly step: string;
+  readonly icon: EstimatePrepIcon;
+  readonly title: string;
+  readonly description: string;
+}
+
+export interface EstimateGuideSectionData {
+  readonly id: string;
+  readonly type: 'estimate_guide';
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+  readonly items: readonly EstimateFactorItem[];
+  readonly preparation?: {
+    readonly heading: string;
+    readonly description: string;
+    readonly items: readonly EstimatePrepItem[];
+  };
+}
+
 export type ContentSection =
   | HeroSectionData
   | ServiceIntroSectionData
@@ -479,7 +516,8 @@ export type ContentSection =
   | CaseSummarySectionData
   | GallerySectionData
   | BentoGridSectionData
-  | WallPrepDiagramSectionData;
+  | WallPrepDiagramSectionData
+  | EstimateGuideSectionData;
 
 // ============================================================================
 // Page Content Data Contract (Section 10)
