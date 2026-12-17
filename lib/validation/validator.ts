@@ -280,6 +280,14 @@ export function validateV2Site(input: ValidatorInput): ValidationReport {
           if (item.imageId) referencedImageIds.add(item.imageId);
         }
       }
+      if (sec.type === 'process') {
+        for (const step of sec.steps) {
+          if (step.imageId) referencedImageIds.add(step.imageId);
+        }
+      }
+      if (sec.type === 'wall_prep_diagram' && sec.diagram?.imageId) {
+        referencedImageIds.add(sec.diagram.imageId);
+      }
     }
     const isRegionalPage = page.pageType === 'AREA' || page.pageType === 'SERVICE_AREA';
     for (const iid of referencedImageIds) {

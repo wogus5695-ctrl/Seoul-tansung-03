@@ -301,12 +301,16 @@ export interface ProcessStepData {
   readonly step: string;
   readonly title: string;
   readonly description: string;
+  readonly imageId?: string;
+  readonly imageAlt?: string;
+  readonly imageNote?: string;
 }
 
 export interface ProcessSectionData {
   readonly id: string;
   readonly type: 'process';
   readonly sharedRefId?: string;
+  readonly variant?: 'standard' | 'photo_timeline';
   readonly eyebrow?: string;
   readonly heading: string;
   readonly subtitle?: string;
@@ -362,6 +366,7 @@ export interface RegionLinksSectionData {
   readonly subtitle?: string;
   readonly coverageNote?: string;
   readonly metroCards?: readonly RegionNavigatorMetroCard[];
+  readonly showDetailDistricts?: boolean;
   readonly detailHeading?: string;
   readonly allLinkLabel?: string;
   readonly allLinkHref?: string;
@@ -449,6 +454,14 @@ export interface RegionalIntroSectionData {
   readonly consultCardItems?: readonly string[];
 }
 
+export interface WallPrepDiagramSectionData {
+  readonly id: string;
+  readonly type: 'wall_prep_diagram';
+  readonly heading: string;
+  readonly description: string;
+  readonly diagram: WallPrepDiagramData;
+}
+
 export type ContentSection =
   | HeroSectionData
   | ServiceIntroSectionData
@@ -465,7 +478,8 @@ export type ContentSection =
   | RegionLinksSectionData
   | CaseSummarySectionData
   | GallerySectionData
-  | BentoGridSectionData;
+  | BentoGridSectionData
+  | WallPrepDiagramSectionData;
 
 // ============================================================================
 // Page Content Data Contract (Section 10)

@@ -246,9 +246,17 @@ export function V2SectionRenderer({
                           </React.Fragment>
                         ))}
                       </h1>
-                      <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-[1.68] break-keep">
-                        {section.subtitle}
-                      </p>
+                      {section.paragraphs && section.paragraphs.length > 0 ? (
+                        <div className="space-y-2.5 text-[15px] sm:text-[17px] text-[#57524A] leading-[1.68] break-keep">
+                          {section.paragraphs.map((p, idx) => (
+                            <p key={idx}>{p}</p>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-[1.68] break-keep">
+                          {section.subtitle}
+                        </p>
+                      )}
                       {section.showCta && (
                         <div className="pt-2 flex flex-wrap items-center gap-2.5">
                           {SITE_CONFIG_V2.kakaoConsultUrl && (
@@ -277,7 +285,7 @@ export function V2SectionRenderer({
                               className="inline-flex items-center gap-1 text-sm font-semibold text-[#3F4A38] hover:underline px-2 py-2"
                             >
                               <span>{section.secondaryLinkLabel}</span>
-                              <span aria-hidden="true">↓</span>
+                              {!section.secondaryLinkLabel.includes('↓') && <span aria-hidden="true">↓</span>}
                             </a>
                           )}
                         </div>
@@ -1126,6 +1134,167 @@ export function V2SectionRenderer({
           }
 
           case 'process': {
+            if (section.variant === 'photo_timeline') {
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className="w-full py-16 sm:py-24 bg-[#F6F4EF] border-b border-[#E2DBD0]"
+                >
+                  <div className="v2-container max-w-[1240px] space-y-10 sm:space-y-12 text-left">
+                    <div className="max-w-2xl space-y-3">
+                      <h2
+                        id={`${section.id}-heading`}
+                        className="text-[28px] sm:text-[38px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep"
+                      >
+                        {section.heading}
+                      </h2>
+                      {section.subtitle && (
+                        <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed break-keep">
+                          {section.subtitle}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* PC 4-Column Horizontal Timeline */}
+                    <ol className="hidden lg:grid lg:grid-cols-4 gap-6 relative">
+                      <div
+                        aria-hidden="true"
+                        className="absolute top-5 left-[12.5%] right-[12.5%] h-[2px] bg-[#D4CCB8]"
+                      />
+                      {section.steps.map((s) => {
+                        const stepImg = getApprovedMediaAsset(s.imageId, media);
+                        return (
+                          <li key={s.step} className="relative flex flex-col space-y-4">
+                            <div className="flex justify-center">
+                              <span className="relative z-10 w-10 h-10 rounded-full bg-[#283024] text-white font-mono text-xs font-bold flex items-center justify-center ring-4 ring-[#F6F4EF]">
+                                {s.step}
+                              </span>
+                            </div>
+
+                            <div className="space-y-2">
+                              <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#E2DBD0] bg-[#EAE5DC]">
+                                {stepImg ? (
+                                  <img
+                                    src={stepImg.filePath}
+                                    alt={s.imageAlt || stepImg.defaultAlt}
+                                    width={stepImg.width}
+                                    height={stepImg.height}
+                                    loading="lazy"
+                                    className="w-full h-full object-cover object-center"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-[#3F4A38]">
+                                    <svg
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="1.75"
+                                      className="w-8 h-8"
+                                      aria-hidden="true"
+                                    >
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16v10H4z" />
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M8 11h8" />
+                                    </svg>
+                                  </div>
+                                )}
+                              </div>
+                              {s.imageNote && (
+                                <p className="text-[11px] font-medium text-[#787268] leading-snug">
+                                  {s.imageNote}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="space-y-1.5 pt-1">
+                              <h3 className="text-lg font-bold text-[#1F241E] leading-snug break-keep">
+                                {s.title}
+                              </h3>
+                              <p className="text-sm text-[#57524A] leading-relaxed break-keep">
+                                {s.description}
+                              </p>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ol>
+
+                    {/* Mobile / Tablet Vertical Timeline */}
+                    <ol className="lg:hidden space-y-0">
+                      {section.steps.map((s, idx) => {
+                        const stepImg = getApprovedMediaAsset(s.imageId, media);
+                        const isLast = idx === section.steps.length - 1;
+                        return (
+                          <li key={s.step} className="flex items-stretch gap-4">
+                            <div className="flex flex-col items-center shrink-0 w-9">
+                              <span className="w-9 h-9 rounded-full bg-[#283024] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                                {s.step}
+                              </span>
+                              {!isLast && (
+                                <div aria-hidden="true" className="w-[2px] flex-1 bg-[#D4CCB8] my-2" />
+                              )}
+                            </div>
+
+                            <div className={`flex-1 min-w-0 space-y-3 ${isLast ? 'pb-0' : 'pb-8'}`}>
+                              <div className="space-y-1.5">
+                                <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#E2DBD0] bg-[#EAE5DC]">
+                                  {stepImg ? (
+                                    <img
+                                      src={stepImg.filePath}
+                                      alt={s.imageAlt || stepImg.defaultAlt}
+                                      width={stepImg.width}
+                                      height={stepImg.height}
+                                      loading="lazy"
+                                      className="w-full h-full object-cover object-center"
+                                    />
+                                  ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-[#3F4A38]">
+                                      <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.75"
+                                        className="w-8 h-8"
+                                        aria-hidden="true"
+                                      >
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16v10H4z" />
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M8 11h8" />
+                                      </svg>
+                                    </div>
+                                  )}
+                                </div>
+                                {s.imageNote && (
+                                  <p className="text-[11px] font-medium text-[#787268] leading-snug">
+                                    {s.imageNote}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="space-y-1">
+                                <h3 className="text-[17px] sm:text-lg font-bold text-[#1F241E] leading-snug break-keep">
+                                  {s.title}
+                                </h3>
+                                <p className="text-sm text-[#57524A] leading-relaxed break-keep">
+                                  {s.description}
+                                </p>
+                              </div>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ol>
+
+                    {section.note && (
+                      <p className="text-xs sm:text-[13px] text-[#787268] border-t border-[#E2DBD0] pt-4 leading-relaxed">
+                        ※ {section.note}
+                      </p>
+                    )}
+                  </div>
+                </section>
+              );
+            }
+
             return (
               <section
                 id={section.id}
@@ -1660,7 +1829,12 @@ export function V2SectionRenderer({
                 ? page.serviceIds?.[0]
                 : undefined;
 
-            if (isCommonServicePage && targetServiceSlug && section.variant !== 'directory') {
+            if (
+              isCommonServicePage &&
+              targetServiceSlug &&
+              section.variant !== 'directory' &&
+              section.variant !== 'home_navigator'
+            ) {
               const SIDO_ORDER = ['seoul', 'incheon', 'gyeonggi'];
               const metroHubs = allPages
                 .filter((p) => {
@@ -1859,7 +2033,7 @@ export function V2SectionRenderer({
                       </div>
                     )}
 
-                    {sigugunPages.length > 0 && (
+                    {section.showDetailDistricts !== false && sigugunPages.length > 0 && (
                       <div className="space-y-4 pt-6 border-t border-[#E2DBD0]">
                         <h3 className="text-base sm:text-lg font-bold text-[#1F241E]">
                           {section.detailHeading || '지역별 상세 시공 안내'}
@@ -2336,6 +2510,80 @@ export function V2SectionRenderer({
                   <div className="pt-2 flex sm:justify-center">
                     <V2CtaButtons location={`cta:${section.id}`} measurementCtx={measurementCtx} />
                   </div>
+                </div>
+              </section>
+            );
+          }
+
+          case 'wall_prep_diagram': {
+            const diagramImg = getApprovedMediaAsset(section.diagram.imageId, media);
+            return (
+              <section
+                id={section.id}
+                key={section.id}
+                aria-labelledby={`${section.id}-heading`}
+                className="w-full py-16 sm:py-24 bg-white border-b border-[#E2DBD0]"
+              >
+                <div className="v2-container max-w-[1240px] space-y-8 sm:space-y-10 text-left">
+                  <div className="max-w-2xl space-y-3">
+                    <h2
+                      id={`${section.id}-heading`}
+                      className="text-[28px] sm:text-[38px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep"
+                    >
+                      {section.heading}
+                    </h2>
+                    <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed break-keep">
+                      {section.description}
+                    </p>
+                  </div>
+
+                  {diagramImg ? (
+                    <figure className="w-full max-w-[960px] mx-auto space-y-3">
+                      <div className="rounded-2xl border border-[#E2DBD0] bg-[#FAF8F4] overflow-hidden">
+                        <img
+                          src={diagramImg.filePath}
+                          alt={section.diagram.imageAlt || diagramImg.defaultAlt}
+                          width={diagramImg.width}
+                          height={diagramImg.height}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-auto object-contain block"
+                        />
+                      </div>
+                      <figcaption className="text-xs sm:text-[13px] text-[#787268] text-center">
+                        {section.diagram.note}
+                      </figcaption>
+                      <div className="sr-only">
+                        <p>
+                          {section.diagram.leftTitle}: {section.diagram.leftLayers.join(' → ')} ({section.diagram.leftCaption})
+                        </p>
+                        <p>
+                          {section.diagram.rightTitle}: {section.diagram.rightLayers.join(' → ')} ({section.diagram.rightCaption})
+                        </p>
+                      </div>
+                    </figure>
+                  ) : (
+                    <div className="max-w-[820px] mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-5 space-y-2">
+                        <p className="text-xs font-bold text-[#7A4A3A]">{section.diagram.leftTitle}</p>
+                        <ul className="space-y-1.5 text-xs text-[#57524A]">
+                          {section.diagram.leftLayers.map((l, i) => (
+                            <li key={i}>{l}</li>
+                          ))}
+                        </ul>
+                        <p className="text-xs font-semibold text-[#7A4A3A] pt-1">{section.diagram.leftCaption}</p>
+                      </div>
+                      <div className="rounded-xl border border-[#3F4A38]/40 bg-[#F6F4EF] p-5 space-y-2">
+                        <p className="text-xs font-bold text-[#283024]">{section.diagram.rightTitle}</p>
+                        <ul className="space-y-1.5 text-xs text-[#1F241E]">
+                          {section.diagram.rightLayers.map((l, i) => (
+                            <li key={i}>{l}</li>
+                          ))}
+                        </ul>
+                        <p className="text-xs font-semibold text-[#283024] pt-1">{section.diagram.rightCaption}</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </section>
             );

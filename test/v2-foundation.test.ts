@@ -1197,6 +1197,112 @@ runTest('30. Service Directory Content & Visual Redesign QA (STEP 08-04-07-L1-D)
   assert.ok(iconFallbackHtml.includes('<svg'), 'SVG icon fallback must render when comparison item imageId is omitted');
 });
 
+runTest('31. Elastic Coating Service Content & Visual Redesign QA (STEP 08-04-07-L1-A)', () => {
+  assert.equal(prodPages.length, 265, 'Total PageDocument count must remain strictly 265');
+
+  const elastic = prodPages.find((p) => p.path === '/services/elastic-coating')!;
+  assert.ok(elastic, 'Missing /services/elastic-coating page');
+  assert.equal(elastic.governance.editorialStatus, 'DRAFT');
+  assert.equal(elastic.governance.visibility, 'PRIVATE');
+  assert.equal(elastic.governance.indexPolicy, 'NOINDEX');
+  assert.equal(elastic.governance.isOperatorApproved, false);
+
+  // 1. Exact 10-section order (Hero -> Service Intro -> Before/After -> Space Portfolio -> Wall Condition -> Wall Diagram -> Process Timeline -> FAQ -> Region Navigator -> Existing CTA)
+  assert.deepEqual(
+    elastic.sections.map((s) => s.type),
+    ['hero', 'service_intro', 'before_after', 'gallery', 'comparison', 'wall_prep_diagram', 'process', 'faq', 'region_links', 'cta']
+  );
+
+  // 2. Render SSR HTML and verify confirmed copy, reused modules, timeline, and deduplicated B/A preview
+  const html = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: elastic, allPages: prodPages, includeUnpublished: true })
+  );
+
+  const mustContain = [
+    '탄성코트 전문 시공 · 올케어',
+    '벽면 상태에 따라',
+    '탄성코트 시공은 달라져야 합니다!',
+    '현장마다 벽면 상태와 주거환경은 모두 다릅니다.',
+    '들뜨거나 노후된 페인트와 기존 탄성코트의 손상 원인을 살피고, 필요한 밑작업부터 공간에 맞는 도료와 마감까지 세심하게 시공합니다.',
+    '오래도록 깔끔하게 관리할 수 있는 공간, 올케어와 함께 준비해 보세요.',
+    '실제 시공 결과 보기 ↓',
+    'href="#elastic-before-after"',
+    '깔끔한 공간은',
+    '벽면 마감부터 달라집니다.',
+    '깔끔한 벽면 마감',
+    '편리한 공간 관리',
+    '공간에 맞는 시공',
+    '탄성코트로 달라진 우리 집',
+    '한층 밝고 깔끔해진 베란다',
+    '보일러와 배관 주변까지 깔끔하게',
+    '탄성코트가 필요한 공간',
+    '앞·뒤 베란다',
+    '세탁실 · 보일러실',
+    '다용도실',
+    '우리 집 벽면은 어떤 상태인가요?',
+    '새롭게 탄성코트를 시공하고 싶다면',
+    '기존 탄성코트가 손상됐다면',
+    '베란다 탄성코트 보기 →',
+    'href="/services/balcony"',
+    '탄성코트 재시공 보기 →',
+    'href="/services/recoating"',
+    '어떤 시공이 필요한지 잘 모르시겠다면?',
+    '덧칠보다 중요한 밑작업',
+    '/images/allcare/web/wall-preparation-comparison.webp',
+    '벽면 정리와 마감의 차이를 보여주는 개념도입니다.',
+    '완성도는 시공 과정에서 달라집니다.',
+    '꼼꼼한 보양 작업',
+    '벽면 정리 및 보수',
+    '탄성코트 시공',
+    '탄성코트 마감 결과 참고 사진',
+    '마무리 및 시공 확인',
+    '/images/allcare/web/svc-img-04.jpg',
+    '/images/allcare/web/wall-check-bg.jpg',
+    '/images/allcare/web/svc-img-01.jpg',
+    '/images/allcare/web/svc-img-05.jpg',
+    '각 사진은 시공 단계 이해를 돕기 위한 올케어 현장 참고 사진이며, 실제 공정은 현장 상태에 따라 달라집니다.',
+    '탄성코트 시공이 궁금하신가요?',
+    '창틀이나 배관 주변에 물기와 얼룩이 있어도 시공할 수 있나요?',
+    '우리 지역 탄성코트 시공 안내',
+    '서울 탄성코트',
+    '인천 탄성코트',
+    '경기 탄성코트',
+    'href="/areas/seoul"',
+    'href="/areas/incheon"',
+    'href="/areas/gyeonggi"',
+    '지역 보기 →',
+    '시공 범위 상담 안내',
+    '/images/allcare/web/consultation-work-bg.jpg',
+  ];
+  for (const snippet of mustContain) {
+    assert.ok(html.includes(snippet), `/services/elastic-coating SSR HTML missing confirmed item: ${snippet}`);
+  }
+
+  // 3. Before/After 2-slide preview deduplication: zero duplicate left preview button (이전 현장:), single right preview (다음 현장:)
+  assert.ok(!html.includes('aria-label="이전 현장:'), '2-slide Before/After must NOT render duplicate left preview card');
+  assert.ok(html.includes('aria-label="다음 현장:'), '2-slide Before/After must render single right preview card');
+
+  // 4. Home `/` 3-slide Before/After still renders BOTH left & right Coverflow previews
+  const home = prodPages.find((p) => p.path === '/')!;
+  const homeHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: home, allPages: prodPages, includeUnpublished: true })
+  );
+  assert.ok(homeHtml.includes('aria-label="이전 현장:'), 'Home 3-slide Before/After must preserve left preview');
+  assert.ok(homeHtml.includes('aria-label="다음 현장:'), 'Home 3-slide Before/After must preserve right preview');
+
+  // 5. Region Navigator has zero system labels & sits strictly after FAQ and before Existing CTA
+  assert.ok(!html.includes('등록 시·구'));
+  assert.ok(!html.includes('광역 안내 확인'));
+  assert.ok(!html.includes('지역별 상세 시공 안내'), 'Elastic coating page should not add Home district list');
+  assert.ok(html.indexOf('탄성코트 시공이 궁금하신가요?') < html.indexOf('우리 지역 탄성코트 시공 안내'));
+  assert.ok(html.indexOf('우리 지역 탄성코트 시공 안내') < html.indexOf('시공 범위 상담 안내'));
+
+  // 6. FAQPage JSON-LD strictly synced to all 6 FAQs
+  const schemas = buildPageJsonLd({ page: elastic, breadcrumbs: [] });
+  const faqSchema = schemas.find((s) => s['@type'] === 'FAQPage') as { mainEntity?: unknown[] } | undefined;
+  assert.ok(faqSchema && Array.isArray(faqSchema.mainEntity) && faqSchema.mainEntity.length === 6, 'FAQPage JSON-LD must sync to 6 FAQs');
+});
+
 // ============================================================================
 // SECTION 23: VERIFICATIONS A, B, C, D (ISOLATED TEMP DIR — ZERO PROD MUTATION)
 // ============================================================================

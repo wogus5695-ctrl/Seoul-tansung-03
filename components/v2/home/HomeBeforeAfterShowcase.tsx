@@ -153,8 +153,8 @@ export function HomeBeforeAfterShowcase({
 
         {/* Coverflow Stage */}
         <div className="relative flex items-center justify-center gap-5 lg:gap-7">
-          {/* Left Preview Card (PC only) */}
-          {count > 1 && (
+          {/* Left Preview Card (PC only — shown only when 3+ slides exist to avoid duplicate preview on 2 slides) */}
+          {count >= 3 && (
             <button
               type="button"
               onClick={goPrev}
@@ -323,13 +323,15 @@ export function HomeBeforeAfterShowcase({
             </div>
           </div>
 
-          {/* Right Preview Card (PC only) */}
-          {count > 1 && (
+          {/* Right Preview Card (PC only — shown for 2+ slides; for 2 slides this is the single other slide) */}
+          {count >= 2 && (
             <button
               type="button"
               onClick={goNext}
               aria-label={`다음 현장: ${nextItem.spaceTitle}`}
-              className="hidden lg:block w-[220px] xl:w-[250px] shrink-0 text-left group opacity-55 hover:opacity-85 transition-all duration-300 scale-95 hover:scale-100"
+              className={`hidden lg:block shrink-0 text-left group opacity-60 hover:opacity-90 transition-all duration-300 scale-95 hover:scale-100 ${
+                count === 2 ? 'w-[280px] xl:w-[320px]' : 'w-[220px] xl:w-[250px]'
+              }`}
             >
               <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#EAE5DC]">
                 <img
