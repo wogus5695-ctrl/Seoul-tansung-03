@@ -43,6 +43,7 @@ export function buildPageJsonLd(params: {
     legalName: site.businessName,
     url: `${origin}/`,
     ...(site.phone ? { telephone: site.phone } : {}),
+    ...(site.kakaoConsultUrl ? { sameAs: [site.kakaoConsultUrl] } : {}),
     ...(logoUrl
       ? {
           logo: {
@@ -101,12 +102,10 @@ export function buildPageJsonLd(params: {
       ? regions.find((r) => r.regionId === params.page.regionId)
       : undefined;
 
-    // Only emit Service.areaServed when service coverage is explicitly CONFIRMED
-    // (or legacy region entries without a serviceCoverage status field).
-    // Never exaggerate UNVERIFIED / UNAVAILABLE regions as confirmed service areas.
+    // Only emit Service.areaServed when service coverage is explicitly CONFIRMED.
+    // Never treat missing/undefined or UNVERIFIED regions as confirmed service areas.
     const isAreaServedConfirmed =
-      Boolean(regionMeta) &&
-      (!regionMeta?.serviceCoverage || regionMeta.serviceCoverage.status === 'CONFIRMED');
+      Boolean(regionMeta) && regionMeta?.serviceCoverage?.status === 'CONFIRMED';
 
     schemas.push({
       '@context': 'https://schema.org',

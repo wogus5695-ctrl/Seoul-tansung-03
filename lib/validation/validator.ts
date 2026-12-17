@@ -232,14 +232,15 @@ export function validateV2Site(input: ValidatorInput): ValidationReport {
       page.regionId
     ) {
       const regMeta = regionMap.get(page.regionId);
-      if (regMeta?.serviceCoverage && regMeta.serviceCoverage.status !== 'CONFIRMED') {
+      if (!regMeta?.serviceCoverage || regMeta.serviceCoverage.status !== 'CONFIRMED') {
+        const covStatus = regMeta?.serviceCoverage?.status ?? 'UNVERIFIED(MISSING)';
         errors.push({
           code: 'UNCONFIRMED_REGION_PUBLICATION',
           severity: 'ERROR',
           scope: 'PUBLICATION',
           pageId: page.pageId,
           path: page.path,
-          message: `PUBLIC regional page "${page.pageId}" cannot be published while region "${page.regionId}" serviceCoverage is "${regMeta.serviceCoverage.status}".`,
+          message: `PUBLIC regional page "${page.pageId}" cannot be published while region "${page.regionId}" serviceCoverage is "${covStatus}".`,
         });
       }
     }

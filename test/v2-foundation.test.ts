@@ -35,6 +35,8 @@ import {
   classifyRegionalTemplateCandidates,
   resolveRegionalTemplateSections,
 } from '../content/shared/regional-page-templates';
+import { LEGACY_REDIRECT_301_RULES, resolveLegacyRedirect } from '../lib/routing/legacy-migration';
+import { getAllGuideSlugs, getAnyGuideBySlug } from '../lib/legacy/keyword-guides-data';
 import { V2SectionRenderer } from '../components/v2/sections/V2SectionRenderer';
 
 let passed = 0;
@@ -1864,6 +1866,126 @@ runTest('36. Region Directory Default Collapsed & Kakao Channel Update QA (STEP 
     assert.ok(!html.includes('_UjxcFX'), `Old Kakao ID leaked in SSR HTML on ${sp}`);
     assert.ok(html.includes('https://pf.kakao.com/_txoLNX'), `New Kakao URL missing in SSR HTML on ${sp}`);
     assert.ok(html.includes('tel:01084926900'), `Protected phoneHref missing in SSR HTML on ${sp}`);
+  }
+});
+
+runTest('37. Final SEO Release Preparation & Safe Legacy URL Migration QA (STEP 08-04-08-B2)', () => {
+  // 1. Every region in REGION_REGISTRY has explicit serviceCoverage (zero undefined loopholes)
+  for (const reg of REGION_REGISTRY) {
+    assert.ok(reg.serviceCoverage, `Region ${reg.regionId} must have explicit serviceCoverage`);
+  }
+
+  // 2. Validator strictly blocks PUBLIC regional pages when serviceCoverage is missing/undefined OR UNVERIFIED
+  const sampleSeoul = getPageByPath('/areas/seoul', { pages: prodPages, includeUnpublished: true })!;
+  const publicSeoul: PageDocument = {
+    ...sampleSeoul,
+    governance: {
+      ...sampleSeoul.governance,
+      editorialStatus: 'READY',
+      visibility: 'PUBLIC',
+      indexPolicy: 'ALLOW',
+      isOperatorApproved: true,
+    },
+  };
+  const missingCovRegions = REGION_REGISTRY.map((r) =>
+    r.regionId === 'seoul' ? { ...r, serviceCoverage: undefined } : r
+  );
+  const valMissing = validateV2Site({
+    pages: [publicSeoul],
+    services: SERVICE_REGISTRY,
+    regions: missingCovRegions,
+    media: MEDIA_REGISTRY,
+    cases: CASE_REGISTRY,
+  });
+  assert.ok(
+    valMissing.errors.some((e) => e.code === 'UNCONFIRMED_REGION_PUBLICATION'),
+    'Missing/undefined serviceCoverage MUST be blocked by validator'
+  );
+
+  // 3. Schema engine: Organization.sameAs includes new Kakao channel; zero areaServed for UNVERIFIED/undefined regions
+  const homePage = getPageByPath('/', { pages: prodPages, includeUnpublished: true })!;
+  const homeSchemas = buildPageJsonLd({ page: homePage, breadcrumbs: [] });
+  const orgSchema = homeSchemas.find((s) => s['@type'] === 'Organization') as Record<string, unknown>;
+  assert.ok(orgSchema, 'Organization schema must exist on HOME');
+  assert.deepEqual(orgSchema.sameAs, ['https://pf.kakao.com/_txoLNX']);
+  assert.equal(orgSchema.telephone, '010-8492-6900');
+
+  for (const p of prodPages) {
+    if (p.pageType !== 'AREA' && p.pageType !== 'SERVICE_AREA') continue;
+    const bc = buildBreadcrumbs(p, prodPages, true);
+    const schemas = buildPageJsonLd({ page: p, breadcrumbs: bc });
+    const svc = schemas.find((s) => s['@type'] === 'Service') as Record<string, unknown> | undefined;
+    assert.ok(!svc?.areaServed, `UNVERIFIED region ${p.path} must NOT emit areaServed`);
+  }
+
+  // Confirmed region DOES emit areaServed cleanly
+  const confirmedRegions = REGION_REGISTRY.map((r) =>
+    r.regionId === 'seoul' ? { ...r, serviceCoverage: { status: 'CONFIRMED' as const } } : r
+  );
+  const confirmedSchemas = buildPageJsonLd({
+    page: sampleSeoul,
+    breadcrumbs: buildBreadcrumbs(sampleSeoul, prodPages, true),
+    regions: confirmedRegions,
+  });
+  const confirmedSvc = confirmedSchemas.find((s) => s['@type'] === 'Service') as Record<string, unknown>;
+  assert.deepEqual(confirmedSvc.areaServed, { '@type': 'AdministrativeArea', name: '서울특별시' });
+
+  // 4. Common 3 Service Titles updated cleanly (and no duplicate brand suffix)
+  const expectedServiceTitles: Record<string, string> = {
+    '/services/elastic-coating': '탄성코트 전문 시공 안내 | 올케어',
+    '/services/balcony': '베란다 탄성코트 시공·견적 안내 | 올케어',
+    '/services/recoating': '탄성코트 재시공·벽면 보수 안내 | 올케어',
+  };
+  for (const [sp, expectedTitle] of Object.entries(expectedServiceTitles)) {
+    const doc = getPageByPath(sp, { pages: prodPages, includeUnpublished: true })!;
+    assert.equal(doc.seo.title, expectedTitle);
+    assert.equal(doc.seo.ogTitle, expectedTitle);
+    const meta = buildPageMetadata(doc);
+    assert.equal(meta.title, expectedTitle);
+  }
+
+  // 5. Legacy V1 URL migration: 64 exact 301 rules gated on target accessibility + zero loop + unmapped ?k= blocked from Home 200
+  assert.equal(LEGACY_REDIRECT_301_RULES.length, 64);
+  const allPaths = new Set(prodPages.map((p) => p.path));
+  for (const rule of LEGACY_REDIRECT_301_RULES) {
+    assert.ok(allPaths.has(rule.targetPath), `301 target must exist: ${rule.targetPath}`);
+    assert.notEqual(rule.targetPath, '/', '301 rules must never bulk-redirect to /');
+    // Production mode (targets currently PRIVATE): MUST NOT redirect to 404
+    const prodRes = resolveLegacyRedirect({
+      pathname: rule.sourcePath,
+      kParam: rule.sourceQueryK,
+      allPages: prodPages,
+      includeUnpublished: false,
+    });
+    assert.equal(prodRes.action, 'DEFERRED_TARGET_UNPUBLISHED');
+    // When target is accessible (Preview / future PUBLIC): returns exact 301
+    const activeRes = resolveLegacyRedirect({
+      pathname: rule.sourcePath,
+      kParam: rule.sourceQueryK,
+      allPages: prodPages,
+      includeUnpublished: true,
+    });
+    assert.equal(activeRes.action, 'REDIRECT_301');
+    if (activeRes.action === 'REDIRECT_301') {
+      assert.equal(activeRes.statusCode, 301);
+      assert.equal(activeRes.targetPath, rule.targetPath);
+    }
+  }
+  const unmappedK = resolveLegacyRedirect({
+    pathname: '/',
+    kParam: '수원시-탄성코트',
+    allPages: prodPages,
+    includeUnpublished: true,
+  });
+  assert.equal(unmappedK.action, 'LEGACY_QUERY_UNMAPPED');
+
+  // 6. All 32 V1 /guide/[slug] articles + /guide index preserved verbatim (zero _UjxcFX)
+  const guideSlugs = getAllGuideSlugs();
+  assert.equal(guideSlugs.length, 32);
+  for (const slug of guideSlugs) {
+    const art = getAnyGuideBySlug(slug);
+    assert.ok(art && art.h1 && art.sections.length > 0, `Missing legacy guide ${slug}`);
+    assert.ok(!JSON.stringify(art).includes('_UjxcFX'), `Old Kakao ID found in guide ${slug}`);
   }
 });
 

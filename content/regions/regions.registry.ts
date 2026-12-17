@@ -15,6 +15,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     level: 'SIDO',
     parentRegionId: null,
     sido: '서울',
+    serviceCoverage: { status: 'UNVERIFIED' },
   },
   {
     regionId: 'gyeonggi',
@@ -23,6 +24,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     level: 'SIDO',
     parentRegionId: null,
     sido: '경기',
+    serviceCoverage: { status: 'UNVERIFIED' },
   },
   {
     regionId: 'incheon',
@@ -31,6 +33,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     level: 'SIDO',
     parentRegionId: null,
     sido: '인천',
+    serviceCoverage: { status: 'UNVERIFIED' },
   },
   {
     regionId: 'seoul-geumcheon',
@@ -41,6 +44,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sido: '서울',
     sigugun: '금천구',
     adjacentRegionIds: ['seoul-guro', 'seoul-gwanak'],
+    serviceCoverage: { status: 'UNVERIFIED' },
   },
   {
     regionId: 'seoul-gwangjin',
@@ -50,6 +54,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     parentRegionId: 'seoul',
     sido: '서울',
     sigugun: '광진구',
+    serviceCoverage: { status: 'UNVERIFIED' },
   },
   {
     regionId: 'seoul-guro',
@@ -60,6 +65,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sido: '서울',
     sigugun: '구로구',
     adjacentRegionIds: ['seoul-geumcheon'],
+    serviceCoverage: { status: 'UNVERIFIED' },
   },
   {
     regionId: 'seoul-gwanak',
@@ -70,6 +76,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sido: '서울',
     sigugun: '관악구',
     adjacentRegionIds: ['seoul-geumcheon'],
+    serviceCoverage: { status: 'UNVERIFIED' },
   },
   {
     regionId: 'gyeonggi-goyang',
@@ -79,6 +86,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     parentRegionId: 'gyeonggi',
     sido: '경기',
     sigugun: '고양시',
+    serviceCoverage: { status: 'UNVERIFIED' },
   },
   {
     regionId: 'gyeonggi-uijeongbu',
@@ -89,6 +97,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sido: '경기',
     sigugun: '의정부시',
     adjacentRegionIds: ['gyeonggi-yangju'],
+    serviceCoverage: { status: 'UNVERIFIED' },
   },
   {
     regionId: 'gyeonggi-yangju',
@@ -99,6 +108,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sido: '경기',
     sigugun: '양주시',
     adjacentRegionIds: ['gyeonggi-uijeongbu'],
+    serviceCoverage: { status: 'UNVERIFIED' },
   },
   {
     regionId: 'incheon-gyeyang',
@@ -124,6 +134,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     parentRegionId: 'incheon',
     sido: '인천',
     sigugun: '남동구',
+    serviceCoverage: { status: 'UNVERIFIED' },
   },
   // === BATCH 01: SEOUL 8 DISTRICTS & CONFIRMED SUB-DONGS (STEP 08-04-07-E3-B) ===
   {
