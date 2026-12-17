@@ -41,7 +41,7 @@ export const SITE_CONFIG_V2: SiteConfigV2 = {
   siteHost: OFFICIAL_SITE_HOST,
   phone: '010-8492-6900',
   phoneHref: 'tel:01084926900',
-  kakaoConsultUrl: 'https://pf.kakao.com/_UjxcFX',
+  kakaoConsultUrl: 'https://pf.kakao.com/_txoLNX',
   businessNumber: '405-15-02677',
   representativeName: '김재현',
   address: null, // 미제공 (임의 생성 금지)

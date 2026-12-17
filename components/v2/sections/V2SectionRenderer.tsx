@@ -2050,10 +2050,9 @@ export function V2SectionRenderer({
                         return (
                           <details
                             key={group.id}
-                            open
-                            className="rounded-2xl border border-[#E2DBD0] bg-white overflow-hidden"
+                            className="group rounded-2xl border border-[#E2DBD0] bg-white overflow-hidden"
                           >
-                            <summary className="cursor-pointer list-none px-5 sm:px-6 py-4 flex items-center justify-between gap-4 hover:bg-[#FAF8F4] transition-colors">
+                            <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden px-5 sm:px-6 py-4 flex items-center justify-between gap-4 hover:bg-[#FAF8F4] transition-colors">
                               <div className="flex items-center gap-3">
                                 <span
                                   className="w-3 h-3 rounded-full shrink-0"
@@ -2064,8 +2063,9 @@ export function V2SectionRenderer({
                                   {group.title}
                                 </span>
                               </div>
-                              <span className="text-xs font-semibold text-[#5A6550]">
-                                접기 / 펼치기
+                              <span className="text-xs font-semibold text-[#5A6550] shrink-0">
+                                <span className="group-open:hidden">펼치기 ＋</span>
+                                <span className="hidden group-open:inline">접기 －</span>
                               </span>
                             </summary>
 

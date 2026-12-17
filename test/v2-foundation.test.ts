@@ -295,7 +295,7 @@ runTest('18-19. Preserved real Phone, Kakao, Business Info, and Naver/Google ver
   assert.equal(SITE_CONFIG_V2.siteOrigin, 'https://www.allcaretan.co.kr');
   assert.equal(SITE_CONFIG_V2.phone, '010-8492-6900');
   assert.equal(SITE_CONFIG_V2.phoneHref, 'tel:01084926900');
-  assert.equal(SITE_CONFIG_V2.kakaoConsultUrl, 'https://pf.kakao.com/_UjxcFX');
+  assert.equal(SITE_CONFIG_V2.kakaoConsultUrl, 'https://pf.kakao.com/_txoLNX');
   assert.equal(SITE_CONFIG_V2.businessNumber, '405-15-02677');
   assert.equal(SITE_CONFIG_V2.representativeName, '김재현');
   assert.equal(SITE_CONFIG_V2.naverSiteVerification, '5be6e2d1aa00ee4b34febe66bb5f81e88a8600bd');
@@ -810,7 +810,7 @@ runTest('25. Regional Landing Enhancement QA (STEP 08-04-07-E3-B3: Centered Hero
     assert.ok(html.includes(p.h1), `Missing H1 on ${p.path}`);
     assert.ok(html.includes('일반 시공 참고 이미지'), `Missing Hero background photo notice on ${p.path}`);
     assert.ok(html.includes('/images/allcare/web/consultation-work-bg.jpg'), `Missing protected bottom CTA bg on ${p.path}`);
-    assert.ok(html.includes('010-8492-6900') && html.includes('https://pf.kakao.com/_UjxcFX'));
+    assert.ok(html.includes('010-8492-6900') && html.includes('https://pf.kakao.com/_txoLNX'));
   }
 
   // 3 & 4. /areas hub shows 3 work-type links for Gangseo-gu and omits non-existent Gyeyang balcony/recoating links
@@ -1061,7 +1061,7 @@ runTest('29. Home Content & Visual Redesign QA (STEP 08-04-07-L0-01)', () => {
     '벽면 사진 한 장으로 시작하는 시공 상담',
     '/images/allcare/web/consultation-work-bg.jpg',
     '010-8492-6900',
-    'https://pf.kakao.com/_UjxcFX',
+    'https://pf.kakao.com/_txoLNX',
   ];
   for (const snippet of mustContain) {
     assert.ok(html.includes(snippet), `Home SSR HTML missing confirmed element: ${snippet}`);
@@ -1654,7 +1654,9 @@ runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C
   assert.ok(areasHtml.includes('href="/services/elastic-coating"'));
   assert.ok(areasHtml.includes('href="/services/balcony"'));
   assert.ok(areasHtml.includes('href="/services/recoating"'));
-  assert.ok(areasHtml.includes('<details open=""') || areasHtml.includes('<details open>'));
+  assert.ok(areasHtml.includes('<details class="group'), '/areas directory must render native details');
+  assert.ok(!areasHtml.includes('<details open'), '/areas directory must default to collapsed (no open attr)');
+  assert.ok(areasHtml.includes('펼치기 ＋') && areasHtml.includes('접기 －'));
   assert.ok(areasHtml.includes('href="/areas/seoul-gangseogu"'));
   assert.ok(areasHtml.includes('href="/services/balcony/seoul-gangseogu"'));
   assert.ok(areasHtml.includes('href="/services/recoating/seoul-gangseogu"'));
@@ -1794,6 +1796,74 @@ runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C
       assert.ok(html.includes('지역별 상세 시공 안내는 준비 중입니다.'));
       assert.ok(!html.includes('href="/areas/seoul-gangseogu"'));
     }
+  }
+});
+
+runTest('36. Region Directory Default Collapsed & Kakao Channel Update QA (STEP 08-04-07-L2-C1)', () => {
+  // 1. /areas compact directory defaults to collapsed while keeping 100% of SSR internal links
+  const areasPage = getPageByPath('/areas', { pages: prodPages, includeUnpublished: true })!;
+  const areasHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: areasPage, allPages: prodPages, includeUnpublished: true })
+  );
+  const detailsMatches = areasHtml.match(/<details\b[^>]*>/g) ?? [];
+  assert.equal(detailsMatches.length, 3, '/areas must have 3 metropolitan details groups');
+  for (const tag of detailsMatches) {
+    assert.ok(!/\bopen\b/.test(tag), `Details group must default to collapsed: ${tag}`);
+  }
+  assert.ok(areasHtml.includes('펼치기 ＋'));
+  assert.ok(areasHtml.includes('접기 －'));
+  // Verify all 8 Seoul districts x 3 work types + 9 metro hubs + Incheon Gyeyang remain in initial SSR HTML
+  for (const href of [
+    '/areas/seoul',
+    '/services/balcony/seoul',
+    '/services/recoating/seoul',
+    '/areas/gyeonggi',
+    '/services/balcony/gyeonggi',
+    '/services/recoating/gyeonggi',
+    '/areas/incheon',
+    '/services/balcony/incheon',
+    '/services/recoating/incheon',
+    '/areas/seoul-gangseogu',
+    '/services/balcony/seoul-gangseogu',
+    '/services/recoating/seoul-gangseogu',
+    '/areas/seoul-eunpyeonggu',
+    '/areas/incheon-gyeyang',
+  ]) {
+    assert.ok(areasHtml.includes(`href="${href}"`), `Collapsed /areas SSR HTML missing link ${href}`);
+  }
+
+  // 2. Global Kakao channel update & zero old channel ID across all 265 PageDocuments & SSR outputs
+  assert.equal(SITE_CONFIG_V2.kakaoConsultUrl, 'https://pf.kakao.com/_txoLNX');
+  assert.equal(SITE_CONFIG_V2.phone, '010-8492-6900');
+  assert.equal(SITE_CONFIG_V2.phoneHref, 'tel:01084926900');
+
+  for (const p of prodPages) {
+    assert.ok(!JSON.stringify(p).includes('_UjxcFX'), `Old Kakao channel ID found in page JSON ${p.path}`);
+  }
+
+  const samplePaths = [
+    '/',
+    '/areas',
+    '/services',
+    '/services/elastic-coating',
+    '/services/balcony',
+    '/services/recoating',
+    '/areas/seoul',
+    '/about',
+    '/contact',
+    '/areas/seoul-eunpyeonggu-bulgwangdong',
+    '/services/balcony/seoul-eunpyeonggu-bulgwangdong',
+    '/services/recoating/seoul-eunpyeonggu-bulgwangdong',
+  ];
+  for (const sp of samplePaths) {
+    const doc = getPageByPath(sp, { pages: prodPages, includeUnpublished: true })!;
+    assert.ok(doc, `Missing sample page ${sp}`);
+    const html = renderToStaticMarkup(
+      React.createElement(V2SectionRenderer, { page: doc, allPages: prodPages, includeUnpublished: true })
+    );
+    assert.ok(!html.includes('_UjxcFX'), `Old Kakao ID leaked in SSR HTML on ${sp}`);
+    assert.ok(html.includes('https://pf.kakao.com/_txoLNX'), `New Kakao URL missing in SSR HTML on ${sp}`);
+    assert.ok(html.includes('tel:01084926900'), `Protected phoneHref missing in SSR HTML on ${sp}`);
   }
 });
 
