@@ -172,6 +172,7 @@ export interface HeroSectionData {
   readonly eyebrow?: string;
   readonly heading?: string; // Falls back to page.h1 if omitted
   readonly subtitle: string;
+  readonly paragraphs?: readonly string[];
   readonly imageId?: string | null;
   readonly imageAlt?: string;
   readonly imageCaption?: string;
@@ -201,6 +202,12 @@ export interface ImageTextSectionData {
   readonly imagePosition?: 'left' | 'right';
 }
 
+export interface ServiceCardOverride {
+  readonly title?: string;
+  readonly description?: string;
+  readonly ctaLabel?: string;
+}
+
 export interface ServiceCardsSectionData {
   readonly id: string;
   readonly type: 'service_cards';
@@ -208,6 +215,24 @@ export interface ServiceCardsSectionData {
   readonly heading: string;
   readonly subtitle?: string;
   readonly serviceIds?: readonly string[]; // If omitted, uses published service pages
+  readonly cardOverrides?: Readonly<Record<string, ServiceCardOverride>>;
+}
+
+export interface ServiceIntroBenefitItem {
+  readonly id: string;
+  readonly icon: 'sparkle' | 'clean' | 'home_paint';
+  readonly title: string;
+  readonly description: string;
+}
+
+export interface ServiceIntroSectionData {
+  readonly id: string;
+  readonly type: 'service_intro';
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+  readonly imageId: string;
+  readonly imageAlt?: string;
+  readonly benefits: readonly ServiceIntroBenefitItem[];
 }
 
 export interface CaseCardsSectionData {
@@ -304,15 +329,26 @@ export interface ComparisonSectionData {
   readonly cautionNote?: string;
 }
 
+export interface RegionNavigatorMetroCard {
+  readonly title: string;
+  readonly description: string;
+  readonly ctaLabel: string;
+  readonly href: string;
+}
+
 export interface RegionLinksSectionData {
   readonly id: string;
   readonly type: 'region_links';
-  readonly variant?: 'standard' | 'directory';
+  readonly variant?: 'standard' | 'directory' | 'home_navigator';
   readonly mode?: 'all' | 'contextual';
   readonly eyebrow?: string;
   readonly heading: string;
   readonly subtitle?: string;
   readonly coverageNote?: string;
+  readonly metroCards?: readonly RegionNavigatorMetroCard[];
+  readonly detailHeading?: string;
+  readonly allLinkLabel?: string;
+  readonly allLinkHref?: string;
 }
 
 export interface CaseSummarySectionData {
@@ -346,6 +382,16 @@ export interface GallerySectionData {
   readonly disclaimer?: string;
 }
 
+export interface WallPrepDiagramData {
+  readonly leftTitle: string;
+  readonly leftLayers: readonly string[];
+  readonly leftCaption: string;
+  readonly rightTitle: string;
+  readonly rightLayers: readonly string[];
+  readonly rightCaption: string;
+  readonly note: string;
+}
+
 export interface BentoGridItemData {
   readonly id: string;
   readonly kind: 'photo' | 'dark' | 'stone' | 'olive';
@@ -355,6 +401,8 @@ export interface BentoGridItemData {
   readonly description: string;
   readonly imageId?: string;
   readonly imageAlt?: string;
+  readonly icon?: 'wall_check' | 'shield_protect';
+  readonly diagram?: WallPrepDiagramData;
   readonly links?: readonly { readonly label: string; readonly href: string }[];
 }
 
@@ -364,6 +412,7 @@ export interface BentoGridSectionData {
   readonly sharedRefId?: string;
   readonly heading: string;
   readonly subtitle?: string;
+  readonly paragraphs?: readonly string[];
   readonly items: readonly BentoGridItemData[];
   readonly cautionNote?: string;
 }
@@ -384,6 +433,7 @@ export interface RegionalIntroSectionData {
 
 export type ContentSection =
   | HeroSectionData
+  | ServiceIntroSectionData
   | RegionalIntroSectionData
   | RichTextSectionData
   | ImageTextSectionData

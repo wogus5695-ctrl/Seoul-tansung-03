@@ -128,9 +128,9 @@ runTest('16b. Renewed Main Page modules render in SSR HTML and strictly hide una
       includeUnpublished: true,
     })
   );
-  assert.ok(previewHtml.includes('공간의 변화는'), 'Full-width Hero H1 must render in SSR HTML');
-  assert.ok(previewHtml.includes('사진으로 확인하는 공간의 변화'), 'Before/After Showcase must render in SSR HTML');
-  assert.ok(previewHtml.includes('완성도는 바탕면에서 시작됩니다.'), 'Bento Grid must render in SSR HTML');
+  assert.ok(previewHtml.includes('탄성코트로 달라지는'), 'Full-width Hero H1 must render in SSR HTML');
+  assert.ok(previewHtml.includes('탄성코트로 달라진 우리 집'), 'Before/After Showcase must render in SSR HTML');
+  assert.ok(previewHtml.includes('보이지 않는 곳까지,'), 'Bento Grid must render in SSR HTML');
   assert.ok(previewHtml.includes('<details'), 'Split FAQ accordion must render in SSR HTML');
   assert.ok(!previewHtml.includes('href="/cases/case-0001"'), 'Unapproved cases must be hidden on renewed Home');
 
@@ -999,6 +999,77 @@ runTest('28. Gemini Final Editorial Import & Preservation QA (STEP 08-04-07-E3-C
     }
   }
   assert.equal(holdCount, 9, 'Strictly 9 hold pages must remain preserved');
+});
+
+runTest('29. Home Content & Visual Redesign QA (STEP 08-04-07-L0-01)', () => {
+  const home = prodPages.find((p) => p.path === '/')!;
+  assert.ok(home);
+
+  // 1. Exact confirmed section order (Hero -> Service Intro -> Service Selector -> B/A -> Bento -> FAQ -> Region Navigator -> Existing CTA)
+  assert.deepEqual(
+    home.sections.map((s) => s.type),
+    ['hero', 'service_intro', 'service_cards', 'before_after', 'bento_grid', 'faq', 'region_links', 'cta']
+  );
+
+  // 2. Verbatim SSR HTML verification for all confirmed copy + Wall Diagram + 3 metro cards + 9 district links + protected CTA
+  const html = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: home, allPages: prodPages, includeUnpublished: true })
+  );
+  const mustContain = [
+    '탄성코트 전문 시공 · 올케어',
+    '탄성코트로 달라지는',
+    '우리 집의 공간.',
+    '매일 사용하는 베란다와 세탁실, 더 깔끔하고 관리하기 편한 공간으로 바꿔보세요.',
+    '깔끔한 공간은',
+    '벽면 마감부터 달라집니다.',
+    '깔끔한 벽면 마감',
+    '편리한 공간 관리',
+    '공간에 맞는 시공',
+    '우리 집에는 어떤 시공이 필요할까요?',
+    '탄성코트로 달라진 우리 집',
+    '한층 밝고 깔끔해진 베란다',
+    '보일러와 배관 주변까지 깔끔하게',
+    '보이지 않는 곳까지,',
+    '제대로 시공합니다.',
+    '손상된 벽면부터 꼼꼼하게',
+    '벽면 상태에 맞는 시공',
+    '덧칠보다 중요한 밑작업',
+    '단순 덧칠',
+    '손상된 기존 마감',
+    '올케어 시공',
+    '정리·보수',
+    '벽면 정리와 마감의 차이를 보여주는 개념도입니다.',
+    '창호와 가전제품까지 세심하게',
+    '우리 집에 필요한 시공 찾기',
+    '깔끔하게 완성된 생활공간',
+    '탄성코트 시공이 궁금하신가요?',
+    '오래된 페인트 벽면에도 탄성코트 시공이 가능한가요?',
+    '우리 지역 탄성코트 시공 안내',
+    'href="/areas/seoul"',
+    'href="/areas/incheon"',
+    'href="/areas/gyeonggi"',
+    '지역별 상세 시공 안내',
+    'href="/areas/seoul-gangseogu"',
+    'href="/areas/seoul-geumcheon"',
+    'href="/areas/seoul-eunpyeonggu"',
+    'href="/areas/incheon-gyeyang"',
+    '전체 시공지역 보기 →',
+    '벽면 사진 한 장으로 시작하는 시공 상담',
+    '/images/allcare/web/consultation-work-bg.jpg',
+    '010-8492-6900',
+    'https://pf.kakao.com/_UjxcFX',
+  ];
+  for (const snippet of mustContain) {
+    assert.ok(html.includes(snippet), `Home SSR HTML missing confirmed element: ${snippet}`);
+  }
+
+  // 3. FAQ precedes Region Navigator, which precedes Existing CTA
+  assert.ok(html.indexOf('탄성코트 시공이 궁금하신가요?') < html.indexOf('우리 지역 탄성코트 시공 안내'));
+  assert.ok(html.indexOf('우리 지역 탄성코트 시공 안내') < html.indexOf('벽면 사진 한 장으로 시작하는 시공 상담'));
+
+  // 4. Zero SERVICES_ONLY images referenced on Home
+  const homeJsonStr = JSON.stringify(home);
+  assert.ok(!/svc-img-/.test(homeJsonStr), 'Home page must not use SERVICES_ONLY images');
 });
 
 // ============================================================================

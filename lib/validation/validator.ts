@@ -250,7 +250,7 @@ export function validateV2Site(input: ValidatorInput): ValidationReport {
     if (page.navigation?.cardImageId) referencedImageIds.add(page.navigation.cardImageId);
     for (const rawSec of page.sections) {
       const sec = resolveSharedSection(rawSec);
-      if ((sec.type === 'hero' || sec.type === 'image_text' || sec.type === 'regional_intro') && sec.imageId) {
+      if ((sec.type === 'hero' || sec.type === 'image_text' || sec.type === 'regional_intro' || sec.type === 'service_intro') && sec.imageId) {
         referencedImageIds.add(sec.imageId);
       }
       if (sec.type === 'before_after') {

@@ -179,9 +179,17 @@ export function V2SectionRenderer({
                           </React.Fragment>
                         ))}
                       </h1>
-                      <p className="text-[15px] sm:text-[18px] text-white/90 leading-[1.65] max-w-xl break-keep">
-                        {section.subtitle}
-                      </p>
+                      {section.paragraphs && section.paragraphs.length > 0 ? (
+                        <div className="space-y-2 text-[15px] sm:text-[18px] text-white/90 leading-[1.65] max-w-xl break-keep">
+                          {section.paragraphs.map((p, idx) => (
+                            <p key={idx}>{p}</p>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-[15px] sm:text-[18px] text-white/90 leading-[1.65] max-w-xl break-keep">
+                          {section.subtitle}
+                        </p>
+                      )}
                       {section.showCta && (
                         <div className="pt-2 flex flex-wrap items-center gap-3">
                           {SITE_CONFIG_V2.kakaoConsultUrl && (
@@ -201,7 +209,7 @@ export function V2SectionRenderer({
                               className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/40 text-white font-semibold px-6 py-3.5 text-sm sm:text-[15px] hover:bg-white/25 transition-colors"
                             >
                               <span>{section.secondaryLinkLabel}</span>
-                              <span aria-hidden="true">↓</span>
+                              {!section.secondaryLinkLabel.includes('↓') && <span aria-hidden="true">↓</span>}
                             </a>
                           )}
                         </div>
@@ -442,44 +450,57 @@ export function V2SectionRenderer({
 
                     {cards.length > 0 && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-                        {cards.map((card) => (
-                          <a
-                            key={card.serviceId}
-                            href={card.href}
-                            className="group relative block overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#1F241E] aspect-[4/3] sm:aspect-[16/11]"
-                          >
-                            {card.image && (
-                              <img
-                                src={card.image.filePath}
-                                alt={card.imageAlt}
-                                width={card.image.width}
-                                height={card.image.height}
-                                loading="lazy"
-                                className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
-                              />
-                            )}
-                            <div
-                              aria-hidden="true"
-                              className="absolute inset-0 bg-gradient-to-t from-[#1A2018]/85 via-[#1A2018]/30 to-transparent"
-                            />
-                            <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex items-end justify-between gap-4">
-                              <div className="space-y-1.5">
-                                <h3 className="text-[22px] sm:text-[26px] font-bold text-white tracking-tight">
-                                  {card.title}
-                                </h3>
-                                <p className="text-sm sm:text-[15px] text-white/85 leading-snug max-w-md">
-                                  {card.description}
-                                </p>
-                              </div>
-                              <span
+                        {cards.map((card) => {
+                          const ov = section.cardOverrides?.[card.serviceId];
+                          const displayTitle = ov?.title || card.title;
+                          const displayDesc = ov?.description || card.description;
+                          const displayCta = ov?.ctaLabel;
+                          return (
+                            <a
+                              key={card.serviceId}
+                              href={card.href}
+                              className="group relative block overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#1F241E] aspect-[4/3] sm:aspect-[16/11]"
+                            >
+                              {card.image && (
+                                <img
+                                  src={card.image.filePath}
+                                  alt={card.imageAlt}
+                                  width={card.image.width}
+                                  height={card.image.height}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                                />
+                              )}
+                              <div
                                 aria-hidden="true"
-                                className="w-11 h-11 rounded-full bg-white/95 text-[#1F241E] flex items-center justify-center text-base font-bold shrink-0 group-hover:bg-[#3F4A38] group-hover:text-white transition-colors"
-                              >
-                                →
-                              </span>
-                            </div>
-                          </a>
-                        ))}
+                                className="absolute inset-0 bg-gradient-to-t from-[#1A2018]/90 via-[#1A2018]/40 to-transparent"
+                              />
+                              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex items-end justify-between gap-4">
+                                <div className="space-y-2">
+                                  <h3 className="text-[22px] sm:text-[26px] font-bold text-white tracking-tight">
+                                    {displayTitle}
+                                  </h3>
+                                  <p className="text-sm sm:text-[15px] text-white/90 leading-relaxed max-w-md break-keep">
+                                    {displayDesc}
+                                  </p>
+                                  {displayCta && (
+                                    <span className="inline-flex items-center pt-1 text-xs sm:text-sm font-bold text-[#DCE6D3] group-hover:text-white transition-colors">
+                                      {displayCta}
+                                    </span>
+                                  )}
+                                </div>
+                                {!displayCta && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="w-11 h-11 rounded-full bg-white/95 text-[#1F241E] flex items-center justify-center text-base font-bold shrink-0 group-hover:bg-[#3F4A38] group-hover:text-white transition-colors"
+                                  >
+                                    →
+                                  </span>
+                                )}
+                              </div>
+                            </a>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -917,6 +938,103 @@ export function V2SectionRenderer({
                       ※ {section.note}
                     </p>
                   )}
+                </div>
+              </section>
+            );
+          }
+
+          case 'service_intro': {
+            const introPhoto = getApprovedMediaAsset(section.imageId, media);
+            const headingLines = section.heading.split('\n');
+            const renderBenefitIcon = (icon: 'sparkle' | 'clean' | 'home_paint') => {
+              if (icon === 'sparkle') {
+                return (
+                  <svg className="w-6 h-6 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 5h16v14H4z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9.5 9.5l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1 1-2.2zM16.5 8l.5 1.1 1.1.5-1.1.5-.5 1.1-.5-1.1-1.1-.5 1.1-.5.5-1.1z" />
+                  </svg>
+                );
+              }
+              if (icon === 'clean') {
+                return (
+                  <svg className="w-6 h-6 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m14.12-6.12l-2.12 2.12M8 16l-2.12 2.12m12.24 0L16 16M8 8L5.88 5.88" />
+                    <circle cx="12" cy="12" r="3.2" />
+                  </svg>
+                );
+              }
+              return (
+                <svg className="w-6 h-6 text-[#3F4A38]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L12 4l9 6.5M5.5 9.5V19h13V9.5" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 14h6m-3 0v5" />
+                </svg>
+              );
+            };
+
+            return (
+              <section
+                id={section.id}
+                key={section.id}
+                aria-labelledby={`${section.id}-heading`}
+                className="w-full py-16 sm:py-24 bg-white border-b border-[#E2DBD0]"
+              >
+                <div className="v2-container max-w-[1240px] space-y-10 sm:space-y-14 text-left">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                    <div className="lg:col-span-6 space-y-5">
+                      <h2
+                        id={`${section.id}-heading`}
+                        className="text-[28px] sm:text-[38px] lg:text-[42px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep"
+                      >
+                        {headingLines.map((line, i) => (
+                          <React.Fragment key={i}>
+                            {line}
+                            {i < headingLines.length - 1 && <br />}
+                          </React.Fragment>
+                        ))}
+                      </h2>
+                      <div className="space-y-3 text-[15px] sm:text-[17px] text-[#57524A] leading-[1.72] break-keep">
+                        {section.paragraphs.map((p, idx) => (
+                          <p key={idx}>{p}</p>
+                        ))}
+                      </div>
+                    </div>
+
+                    {introPhoto && (
+                      <div className="lg:col-span-6">
+                        <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#F6F4EF]">
+                          <img
+                            src={introPhoto.filePath}
+                            alt={section.imageAlt || introPhoto.defaultAlt}
+                            width={introPhoto.width}
+                            height={introPhoto.height}
+                            loading="lazy"
+                            className="w-full h-full object-cover object-center"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 pt-6 border-t border-[#E2DBD0]">
+                    {section.benefits.map((b) => (
+                      <div
+                        key={b.id}
+                        className="flex md:flex-col items-start gap-4 md:gap-3 rounded-xl bg-[#F6F4EF]/70 px-5 py-4 sm:p-6"
+                      >
+                        <div className="w-11 h-11 rounded-xl bg-white border border-[#E2DBD0] flex items-center justify-center shrink-0">
+                          {renderBenefitIcon(b.icon)}
+                        </div>
+                        <div className="space-y-1">
+                          <h3 className="text-base sm:text-lg font-bold text-[#1F241E]">
+                            {b.title}
+                          </h3>
+                          <p className="text-sm text-[#57524A] leading-relaxed break-keep">
+                            {b.description}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </section>
             );
@@ -1455,6 +1573,100 @@ export function V2SectionRenderer({
               return p.pageType === 'AREA' && reg?.level !== 'SIDO';
             });
 
+            if (section.variant === 'home_navigator') {
+              const sigugunPages = allPages.filter((p) => {
+                if (p.pageType !== 'AREA' || !p.regionId || !isPageAccessible(p, includeUnpublished)) return false;
+                const reg = regions.find((r) => r.regionId === p.regionId);
+                return reg?.level === 'SIGUGUN';
+              });
+
+              return (
+                <section
+                  id={section.id}
+                  key={section.id}
+                  aria-labelledby={`${section.id}-heading`}
+                  className="w-full py-16 sm:py-24 bg-[#F6F4EF] border-b border-[#E2DBD0]"
+                >
+                  <div className="v2-container max-w-[1240px] space-y-10 text-left">
+                    <div className="max-w-2xl space-y-2.5">
+                      <h2
+                        id={`${section.id}-heading`}
+                        className="text-[28px] sm:text-[38px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep"
+                      >
+                        {section.heading}
+                      </h2>
+                      {section.subtitle && (
+                        <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed break-keep">
+                          {section.subtitle}
+                        </p>
+                      )}
+                    </div>
+
+                    {section.metroCards && section.metroCards.length > 0 && (
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                        {section.metroCards.map((mc) => (
+                          <Link
+                            key={mc.href}
+                            href={mc.href}
+                            className="group flex flex-col justify-between gap-4 rounded-2xl border border-[#E2DBD0] bg-white p-6 hover:border-[#3F4A38] hover:shadow-sm transition-all"
+                          >
+                            <div className="flex items-start gap-3.5">
+                              <div className="w-10 h-10 rounded-xl bg-[#F6F4EF] border border-[#E2DBD0] flex items-center justify-center shrink-0 text-[#3F4A38]">
+                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
+                                  <circle cx="12" cy="11" r="2.2" />
+                                </svg>
+                              </div>
+                              <div className="space-y-1">
+                                <h3 className="text-lg sm:text-xl font-bold text-[#1F241E] group-hover:text-[#3F4A38] transition-colors">
+                                  {mc.title}
+                                </h3>
+                                <p className="text-sm text-[#57524A]">{mc.description}</p>
+                              </div>
+                            </div>
+                            <span className="inline-flex items-center justify-between text-xs sm:text-sm font-semibold text-[#3F4A38] pt-3 border-t border-[#F0ECE3]">
+                              <span>{mc.ctaLabel}</span>
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+
+                    {sigugunPages.length > 0 && (
+                      <div className="space-y-4 pt-6 border-t border-[#E2DBD0]">
+                        <h3 className="text-base sm:text-lg font-bold text-[#1F241E]">
+                          {section.detailHeading || '지역별 상세 시공 안내'}
+                        </h3>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                          {sigugunPages.map((ap) => (
+                            <Link
+                              key={ap.pageId}
+                              href={ap.path}
+                              className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-[#E2DBD0] bg-white text-xs sm:text-sm font-medium text-[#1F241E] hover:border-[#3F4A38] hover:text-[#3F4A38] transition-colors"
+                            >
+                              <span className="truncate">{ap.h1}</span>
+                              <span aria-hidden="true" className="text-[#5A6550] shrink-0">→</span>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {section.allLinkLabel && section.allLinkHref && (
+                      <div className="pt-1">
+                        <Link
+                          href={section.allLinkHref}
+                          className="inline-flex items-center justify-center rounded-full border border-[#3F4A38] bg-white px-6 py-3 text-sm font-semibold text-[#1F241E] hover:bg-[#3F4A38] hover:text-white transition-colors"
+                        >
+                          {section.allLinkLabel}
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              );
+            }
+
             if (section.variant === 'directory') {
               const GROUP_ORDER = ['서울특별시', '경기도', '인천광역시', '기타 확인된 지역'];
               const grouped = new Map<string, PageDocument[]>();
@@ -1908,6 +2120,28 @@ export function V2SectionRenderer({
               medium: 'lg:col-span-6',
               narrow: 'lg:col-span-5',
             };
+            const headingLines = section.heading.split('\n');
+            const renderBentoIcon = (icon: 'wall_check' | 'shield_protect', isDark: boolean) => {
+              const strokeClass = isDark ? 'text-[#DCE6D3]' : 'text-[#3F4A38]';
+              const bgClass = isDark
+                ? 'bg-white/10 border-white/20'
+                : 'bg-white border-[#E2DBD0]';
+              return (
+                <div className={`w-11 h-11 rounded-xl border flex items-center justify-center ${bgClass} ${strokeClass}`}>
+                  {icon === 'wall_check' ? (
+                    <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                      <circle cx="11" cy="11" r="6.5" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M20 20l-4.2-4.2M8.5 11l1.8 1.8 3.4-3.6" />
+                    </svg>
+                  ) : (
+                    <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 3v5.5c0 4.4-3 7.7-7 9.5-4-1.8-7-5.1-7-9.5V6l7-3z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
+                    </svg>
+                  )}
+                </div>
+              );
+            };
             return (
               <section
                 id={section.id}
@@ -1921,12 +2155,25 @@ export function V2SectionRenderer({
                       id={`${section.id}-heading`}
                       className="text-[28px] sm:text-[38px] lg:text-[42px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep"
                     >
-                      {section.heading}
+                      {headingLines.map((line, i) => (
+                        <React.Fragment key={i}>
+                          {line}
+                          {i < headingLines.length - 1 && <br />}
+                        </React.Fragment>
+                      ))}
                     </h2>
-                    {section.subtitle && (
-                      <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed">
-                        {section.subtitle}
-                      </p>
+                    {section.paragraphs && section.paragraphs.length > 0 ? (
+                      <div className="space-y-2 text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed break-keep">
+                        {section.paragraphs.map((p, idx) => (
+                          <p key={idx}>{p}</p>
+                        ))}
+                      </div>
+                    ) : (
+                      section.subtitle && (
+                        <p className="text-[15px] sm:text-[17px] text-[#57524A] leading-relaxed">
+                          {section.subtitle}
+                        </p>
+                      )
                     )}
                   </div>
 
@@ -1939,7 +2186,7 @@ export function V2SectionRenderer({
                         return (
                           <article
                             key={item.id}
-                            className={`${colClass} relative overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#1F241E] min-h-[280px] sm:min-h-[340px] flex items-end`}
+                            className={`${colClass} relative overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#1F241E] min-h-[260px] sm:min-h-[340px] flex items-end`}
                           >
                             <img
                               src={img.filePath}
@@ -1951,7 +2198,7 @@ export function V2SectionRenderer({
                             />
                             <div
                               aria-hidden="true"
-                              className="absolute inset-0 bg-gradient-to-t from-[#1A2018]/85 via-[#1A2018]/30 to-transparent"
+                              className="absolute inset-0 bg-gradient-to-t from-[#1A2018]/88 via-[#1A2018]/35 to-transparent"
                             />
                             <div className="relative z-10 p-6 sm:p-8 space-y-1.5 max-w-lg">
                               {item.label && (
@@ -1962,7 +2209,7 @@ export function V2SectionRenderer({
                               <h3 className="text-xl sm:text-[23px] font-bold text-white leading-snug">
                                 {item.title}
                               </h3>
-                              <p className="text-sm text-white/85 leading-relaxed">
+                              <p className="text-sm text-white/90 leading-relaxed break-keep">
                                 {item.description}
                               </p>
                             </div>
@@ -1970,6 +2217,7 @@ export function V2SectionRenderer({
                         );
                       }
 
+                      const isDark = item.kind === 'dark' || item.kind === 'olive';
                       const toneClasses =
                         item.kind === 'dark'
                           ? 'bg-[#283024] text-white border-[#283024]'
@@ -1984,9 +2232,10 @@ export function V2SectionRenderer({
                       return (
                         <article
                           key={item.id}
-                          className={`${colClass} rounded-2xl border p-6 sm:p-8 flex flex-col justify-between gap-6 min-h-[240px] sm:min-h-[280px] ${toneClasses}`}
+                          className={`${colClass} rounded-2xl border p-6 sm:p-8 flex flex-col justify-between gap-5 lg:min-h-[270px] ${toneClasses}`}
                         >
                           <div className="space-y-3">
+                            {item.icon && renderBentoIcon(item.icon, isDark)}
                             {item.label && (
                               <p className={`text-xs font-semibold tracking-wide ${labelTone}`}>
                                 {item.label}
@@ -1995,10 +2244,73 @@ export function V2SectionRenderer({
                             <h3 className="text-xl sm:text-[24px] font-bold leading-snug break-keep">
                               {item.title}
                             </h3>
-                            <p className={`text-sm sm:text-[15px] leading-[1.7] ${subTone}`}>
+                            <p className={`text-sm sm:text-[15px] leading-[1.7] break-keep ${subTone}`}>
                               {item.description}
                             </p>
                           </div>
+
+                          {item.diagram && (
+                            <div className="space-y-3 pt-1">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {/* Left: 단순 덧칠 */}
+                                <div className="rounded-xl border border-[#DFD8CC] bg-white p-4 space-y-2.5">
+                                  <p className="text-xs font-bold text-[#7A3E3E]">
+                                    {item.diagram.leftTitle}
+                                  </p>
+                                  <div className="space-y-1.5" role="list" aria-label={item.diagram.leftTitle}>
+                                    {item.diagram.leftLayers.map((layer, idx) => (
+                                      <div
+                                        key={idx}
+                                        role="listitem"
+                                        className={`rounded-md px-3 py-2 text-xs font-semibold text-center border ${
+                                          idx === 0
+                                            ? 'bg-[#F6F4EF] border-[#D8D1C4] text-[#46423B]'
+                                            : idx === 1
+                                              ? 'bg-[#FBECEC] border-[#E5B8B8] border-dashed text-[#8A3A3A]'
+                                              : 'bg-[#ECEAE4] border-[#D5D0C5] text-[#57524A]'
+                                        }`}
+                                      >
+                                        {layer}
+                                      </div>
+                                    ))}
+                                  </div>
+                                  <p className="text-[11px] sm:text-xs font-medium text-[#8A3A3A] text-center pt-0.5">
+                                    {item.diagram.leftCaption}
+                                  </p>
+                                </div>
+
+                                {/* Right: 올케어 시공 */}
+                                <div className="rounded-xl border border-[#C7D4BE] bg-white p-4 space-y-2.5">
+                                  <p className="text-xs font-bold text-[#3F4A38]">
+                                    {item.diagram.rightTitle}
+                                  </p>
+                                  <div className="space-y-1.5" role="list" aria-label={item.diagram.rightTitle}>
+                                    {item.diagram.rightLayers.map((layer, idx) => (
+                                      <div
+                                        key={idx}
+                                        role="listitem"
+                                        className={`rounded-md px-3 py-2 text-xs font-semibold text-center border ${
+                                          idx === 0
+                                            ? 'bg-[#3F4A38] border-[#3F4A38] text-white'
+                                            : idx === 1
+                                              ? 'bg-[#E9EFE5] border-[#BFCFBA] text-[#283024]'
+                                              : 'bg-[#ECEAE4] border-[#D5D0C5] text-[#57524A]'
+                                        }`}
+                                      >
+                                        {layer}
+                                      </div>
+                                    ))}
+                                  </div>
+                                  <p className="text-[11px] sm:text-xs font-semibold text-[#3F4A38] text-center pt-0.5">
+                                    {item.diagram.rightCaption}
+                                  </p>
+                                </div>
+                              </div>
+                              <p className="text-[11px] text-[#787268] leading-relaxed">
+                                {item.diagram.note}
+                              </p>
+                            </div>
+                          )}
 
                           {item.links && item.links.length > 0 && (
                             <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-2">
@@ -2006,7 +2318,7 @@ export function V2SectionRenderer({
                                 <Link
                                   key={lnk.href}
                                   href={lnk.href}
-                                  className="inline-flex items-center justify-center rounded-full bg-white text-[#1F241E] px-4 py-2 text-xs sm:text-sm font-bold hover:bg-[#F6F4EF] transition-colors"
+                                  className="inline-flex items-center justify-center rounded-full bg-white text-[#1F241E] px-4 py-2.5 text-xs sm:text-sm font-bold hover:bg-[#F6F4EF] transition-colors"
                                 >
                                   {lnk.label}
                                 </Link>
