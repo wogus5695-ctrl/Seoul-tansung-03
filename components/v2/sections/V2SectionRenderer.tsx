@@ -3005,8 +3005,14 @@ export function V2SectionRenderer({
                 className="w-full py-14 sm:py-20 lg:py-24 bg-[#F6F4EF] border-b border-[#E2DBD0]"
               >
                 <div className="v2-container max-w-[1240px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 lg:items-center text-left">
-                  {/* Mobile 1st / PC Top-Right: Eyebrow + Heading + Paragraphs */}
-                  <div className="lg:col-span-6 lg:col-start-7 lg:row-start-1 space-y-4">
+                  {/* Heading + Paragraphs */}
+                  <div
+                    className={
+                      mapImg
+                        ? 'lg:col-span-6 lg:col-start-7 lg:row-start-1 space-y-4'
+                        : 'lg:col-span-6 space-y-4'
+                    }
+                  >
                     {section.eyebrow && (
                       <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#5A6550]">
                         {section.eyebrow}
@@ -3030,11 +3036,11 @@ export function V2SectionRenderer({
                     </div>
                   </div>
 
-                  {/* Mobile 2nd / PC Left (spans 2 rows): Coverage Map Image */}
-                  <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:row-span-2">
-                    <figure className="space-y-2.5">
-                      <div className="rounded-2xl border border-[#E2DBD0] bg-[#FBF9F5] p-4 sm:p-6 flex items-center justify-center overflow-hidden">
-                        {mapImg ? (
+                  {/* Optional Coverage Map Image (shown only when image rights are approvedForPublic) */}
+                  {mapImg && (
+                    <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:row-span-2">
+                      <figure className="space-y-2.5">
+                        <div className="rounded-2xl border border-[#E2DBD0] bg-[#FBF9F5] p-4 sm:p-6 flex items-center justify-center overflow-hidden">
                           <img
                             src={mapImg.filePath}
                             alt={section.imageAlt || mapImg.defaultAlt}
@@ -3043,22 +3049,24 @@ export function V2SectionRenderer({
                             loading="lazy"
                             className="w-full max-w-[460px] h-auto object-contain"
                           />
-                        ) : (
-                          <div className="aspect-square w-full flex items-center justify-center text-sm text-[#787268]">
-                            수도권 시공지역 지도 준비 중
-                          </div>
+                        </div>
+                        {section.caption && (
+                          <figcaption className="text-xs text-[#6F6A61] text-center">
+                            {section.caption}
+                          </figcaption>
                         )}
-                      </div>
-                      {section.caption && (
-                        <figcaption className="text-xs text-[#6F6A61] text-center">
-                          {section.caption}
-                        </figcaption>
-                      )}
-                    </figure>
-                  </div>
+                      </figure>
+                    </div>
+                  )}
 
-                  {/* Mobile 3rd / PC Bottom-Right: 3 Metropolitan Region Legend Items & Links */}
-                  <div className="lg:col-span-6 lg:col-start-7 lg:row-start-2 space-y-3">
+                  {/* 3 Metropolitan Region Legend Items & Links */}
+                  <div
+                    className={
+                      mapImg
+                        ? 'lg:col-span-6 lg:col-start-7 lg:row-start-2 space-y-3'
+                        : 'lg:col-span-6 space-y-3'
+                    }
+                  >
                     {section.regions.map((item) => {
                       const isActive =
                         Boolean(section.activeRegionId) && section.activeRegionId === item.regionId;

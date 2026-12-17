@@ -3,8 +3,15 @@
   "pageType": "SERVICE",
   "path": "/services/elastic-coating",
   "primaryKeyword": "탄성코트",
-  "relatedKeywords": ["탄성코트 시공", "아파트 탄성코트", "베란다 탄성코트", "탄성코트 재시공"],
-  "serviceIds": ["elastic-coating"],
+  "relatedKeywords": [
+    "탄성코트 시공",
+    "아파트 탄성코트",
+    "베란다 탄성코트",
+    "탄성코트 재시공"
+  ],
+  "serviceIds": [
+    "elastic-coating"
+  ],
   "seo": {
     "title": "탄성코트 전문 시공 안내 | 올케어",
     "ogTitle": "탄성코트 전문 시공 안내 | 올케어",
@@ -177,10 +184,18 @@
         "imageId": "wall-preparation-comparison",
         "imageAlt": "손상된 기존 벽면에 단순 덧칠한 경우와 벽면 정리 및 보수 후 탄성코트로 마감한 경우의 단면 비교 개념도",
         "leftTitle": "단순 덧칠",
-        "leftLayers": ["새로운 마감", "손상된 기존 마감", "벽면"],
+        "leftLayers": [
+          "새로운 마감",
+          "손상된 기존 마감",
+          "벽면"
+        ],
         "leftCaption": "손상된 부분이 남음",
         "rightTitle": "올케어 시공",
-        "rightLayers": ["탄성코트 마감", "정리·보수", "기존 벽면"],
+        "rightLayers": [
+          "탄성코트 마감",
+          "정리·보수",
+          "기존 벽면"
+        ],
         "rightCaption": "필요한 밑작업 후 마감",
         "note": "벽면 정리와 마감의 차이를 보여주는 개념도입니다."
       }
@@ -300,11 +315,11 @@
     "cardOrder": 0
   },
   "governance": {
-    "editorialStatus": "DRAFT",
-    "visibility": "PRIVATE",
-    "indexPolicy": "NOINDEX",
+    "editorialStatus": "READY",
+    "visibility": "PUBLIC",
+    "indexPolicy": "ALLOW",
     "contentUpdatedAt": "2026-12-17",
-    "reviewStatus": "PENDING",
-    "isOperatorApproved": false
+    "reviewStatus": "APPROVED",
+    "isOperatorApproved": true
   }
 }

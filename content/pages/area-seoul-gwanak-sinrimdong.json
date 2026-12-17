@@ -171,11 +171,11 @@
     "cardOrder": 10
   },
   "governance": {
-    "editorialStatus": "DRAFT",
-    "visibility": "PRIVATE",
-    "indexPolicy": "NOINDEX",
+    "editorialStatus": "READY",
+    "visibility": "PUBLIC",
+    "indexPolicy": "ALLOW",
     "contentUpdatedAt": "2026-12-17",
-    "reviewStatus": "PENDING",
-    "isOperatorApproved": false
+    "reviewStatus": "APPROVED",
+    "isOperatorApproved": true
   }
 }

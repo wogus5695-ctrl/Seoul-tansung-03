@@ -9,7 +9,10 @@
     "세탁실 탄성코트",
     "베란다 벽면 정리"
   ],
-  "serviceIds": ["balcony", "recoating"],
+  "serviceIds": [
+    "balcony",
+    "recoating"
+  ],
   "seo": {
     "title": "올케어 탄성코트 | 베란다 탄성코트·재시공 전문 시공",
     "description": "벽면 상태부터 먼저 확인하는 베란다 탄성코트 및 기존 도막 재시공 전문 올케어. 실제 시공 전후 사진과 바탕면 정리 기준을 확인하고 사진으로 편하게 상담해 보세요.",
@@ -72,7 +75,10 @@
       "variant": "portfolio",
       "heading": "우리 집에는 어떤 시공이 필요할까요?",
       "subtitle": "입주를 앞두고 계신가요? 오래된 벽면 때문에 고민하고 계신가요? 현재 우리 집의 상태에 맞는 시공을 확인해 보세요.",
-      "serviceIds": ["balcony", "recoating"],
+      "serviceIds": [
+        "balcony",
+        "recoating"
+      ],
       "cardOverrides": {
         "balcony": {
           "title": "베란다 탄성코트",
@@ -165,10 +171,18 @@
             "imageId": "wall-preparation-comparison",
             "imageAlt": "손상된 기존 벽면에 단순 덧칠한 경우와 벽면 정리 및 보수 후 탄성코트로 마감한 경우의 단면 비교 개념도",
             "leftTitle": "단순 덧칠",
-            "leftLayers": ["새로운 마감", "손상된 기존 마감", "벽면"],
+            "leftLayers": [
+              "새로운 마감",
+              "손상된 기존 마감",
+              "벽면"
+            ],
             "leftCaption": "손상된 부분이 남음",
             "rightTitle": "올케어 시공",
-            "rightLayers": ["탄성코트 마감", "정리·보수", "기존 벽면"],
+            "rightLayers": [
+              "탄성코트 마감",
+              "정리·보수",
+              "기존 벽면"
+            ],
             "rightCaption": "필요한 밑작업 후 마감",
             "note": "벽면 정리와 마감의 차이를 보여주는 개념도입니다."
           }
@@ -188,8 +202,14 @@
           "title": "우리 집에 필요한 시공 찾기",
           "description": "새롭게 탄성코트를 시공하거나 기존 탄성코트를 다시 시공해야 한다면 자세한 작업 안내를 확인해 보세요.",
           "links": [
-            { "label": "베란다 탄성코트 보기 →", "href": "/services/balcony" },
-            { "label": "탄성코트 재시공 보기 →", "href": "/services/recoating" }
+            {
+              "label": "베란다 탄성코트 보기 →",
+              "href": "/services/balcony"
+            },
+            {
+              "label": "탄성코트 재시공 보기 →",
+              "href": "/services/recoating"
+            }
           ]
         },
         {
@@ -278,11 +298,11 @@
     "cardOrder": 0
   },
   "governance": {
-    "editorialStatus": "DRAFT",
-    "visibility": "PRIVATE",
-    "indexPolicy": "NOINDEX",
+    "editorialStatus": "READY",
+    "visibility": "PUBLIC",
+    "indexPolicy": "ALLOW",
     "contentUpdatedAt": "2026-12-17",
-    "reviewStatus": "PENDING",
-    "isOperatorApproved": false
+    "reviewStatus": "APPROVED",
+    "isOperatorApproved": true
   }
 }

@@ -64,9 +64,10 @@ runTest('02. Real content/pages/*.json loads and passes build validation', () =>
   const report = validateV2Site({ pages: prodPages });
   assert.equal(report.isValidForBuild, true, `Build validation failed: ${JSON.stringify(report.errors)}`);
   assert.equal(report.errors.length, 0);
-  // All initial foundation pages remain DRAFT/PRIVATE until operator approval
-  assert.equal(report.publicPages, 0);
-  assert.equal(report.sitemapEligiblePages, 0);
+  // Operator-approved Production publication: 252 PUBLIC + 13 HOLD PRIVATE
+  assert.equal(report.publicPages, 252);
+  assert.equal(report.sitemapEligiblePages, 252);
+  assert.equal(report.isValidForPublication, true);
 });
 
 // Check 03: Duplicate Page ID detection
@@ -116,12 +117,15 @@ runTest('06. Unregistered URL and PRIVATE Home return null in production mode (t
   });
   assert.equal(found, null);
 
-  // Section 16 fix verification: PRIVATE home.json MUST NOT leak in production mode
+  // Approved PUBLIC home resolves in production; PRIVATE hold pages still return null (404)
   const prodHome = getPageByPath('/', { pages: prodPages, includeUnpublished: false });
-  assert.equal(prodHome, null, 'PRIVATE home.json must return null in production mode');
+  assert.ok(prodHome, 'Approved PUBLIC home.json must resolve in production mode');
 
-  const previewHome = getPageByPath('/', { pages: prodPages, includeUnpublished: true });
-  assert.ok(previewHome, 'PRIVATE home.json must be accessible in local preview mode');
+  const prodHoldCase = getPageByPath('/cases/case-0001', { pages: prodPages, includeUnpublished: false });
+  assert.equal(prodHoldCase, null, 'Unapproved PRIVATE case must return null in production mode');
+
+  const prodHoldDong = getPageByPath('/areas/seoul-gangseogu-gwahaedong', { pages: prodPages, includeUnpublished: false });
+  assert.equal(prodHoldDong, null, 'Hold editorial PRIVATE dong must return null in production mode');
 });
 
 // Check 16b: Renewed V2 Main Page modules (Full-width Hero, Portfolio Service Cards, Showcase Before/After, Bento Grid, Split FAQ, hidden unapproved cases)
@@ -205,13 +209,12 @@ runTest('10-11. Publication state separation & Sitemap eligibility', () => {
 // Check 12 & 13: DRAFT documents excluded from Sitemap and production Menu
 runTest('12-13. DRAFT documents are excluded from Sitemap and production Header navigation', () => {
   const xml = generateSitemapXml(prodPages);
-  assert.ok(!xml.includes('<url>'), 'All current DRAFT pages must be excluded from production Sitemap');
+  assert.ok(!xml.includes('gwahaedong'), 'Hold DRAFT/PRIVATE pages must be excluded from production Sitemap');
+  assert.ok(!xml.includes('/cases'), 'Unapproved CASE pages must be excluded from production Sitemap');
 
   const prodNav = getHeaderNavLinks(prodPages, false);
-  assert.equal(prodNav.length, 0, 'Production menu must exclude DRAFT/PRIVATE pages');
-
-  const previewNav = getHeaderNavLinks(prodPages, true);
-  assert.ok(previewNav.length >= 3, 'Local preview menu should display draft navigation items');
+  assert.ok(prodNav.length >= 3, 'Production menu must display approved PUBLIC navigation items');
+  assert.ok(!prodNav.some((n) => n.href === '/cases'), 'Production menu must exclude unapproved /cases');
 });
 
 // Check 14 & 15: Non-existent image & case references detected
@@ -427,8 +430,8 @@ runTest('21. Regional Pilot QA (/areas & /areas/incheon-gyeyang): Routing, Meta,
   const areasPreview = getPageByPath('/areas', { pages: prodPages, includeUnpublished: true });
   assert.ok(gyeyangPreview, '/areas/incheon-gyeyang must resolve in preview mode');
   assert.ok(areasPreview, '/areas must resolve in preview mode');
-  assert.equal(getPageByPath('/areas/incheon-gyeyang', { pages: prodPages, includeUnpublished: false }), null, 'PRIVATE regional page must 404 in prod');
-  assert.equal(getPageByPath('/areas', { pages: prodPages, includeUnpublished: false }), null, 'PRIVATE areas hub must 404 in prod');
+  assert.ok(getPageByPath('/areas/incheon-gyeyang', { pages: prodPages, includeUnpublished: false }), 'Approved PUBLIC gyeyang must resolve in prod');
+  assert.ok(getPageByPath('/areas', { pages: prodPages, includeUnpublished: false }), 'Approved PUBLIC areas hub must resolve in prod');
   assert.equal(getPageByPath('/areas/incheon-unknown', { pages: prodPages, includeUnpublished: true }), null, 'Unregistered regional URL must 404');
 
   // 2. Independent Title, Description, Canonical, Robots Meta
@@ -436,14 +439,18 @@ runTest('21. Regional Pilot QA (/areas & /areas/incheon-gyeyang): Routing, Meta,
   assert.ok(String(meta.title).includes('계양구'));
   assert.ok(String(meta.description).includes('계양구'));
   assert.equal(meta.alternates?.canonical, 'https://www.allcaretan.co.kr/areas/incheon-gyeyang');
-  assert.deepEqual(meta.robots, { index: false, follow: false });
+  assert.deepEqual(meta.robots, { index: true, follow: true });
 
   // 3. JSON-LD WebPage + BreadcrumbList + Service (omits areaServed while UNVERIFIED) + FAQPage
   const crumbs = buildBreadcrumbs(gyeyangPreview, prodPages, true);
   const jsonLd = buildPageJsonLd({ page: gyeyangPreview, breadcrumbs: crumbs });
   const serviceNode = jsonLd.find((n) => n['@type'] === 'Service') as Record<string, unknown> | undefined;
   assert.ok(serviceNode, 'Regional page must emit Service JSON-LD');
-  assert.equal(serviceNode?.areaServed, undefined, 'UNVERIFIED region must NOT falsely emit Service.areaServed');
+  assert.deepEqual(
+    serviceNode?.areaServed,
+    { '@type': 'AdministrativeArea', name: '인천광역시 계양구' },
+    'CONFIRMED gyeyang region must emit Service.areaServed'
+  );
   const faqNode = jsonLd.find((n) => n['@type'] === 'FAQPage') as Record<string, unknown> | undefined;
   assert.ok(faqNode, 'Regional page with FAQ section must emit matching FAQPage JSON-LD');
   assert.equal((faqNode?.mainEntity as unknown[])?.length, 5, 'FAQPage JSON-LD item count must match visible FAQ');
@@ -482,13 +489,15 @@ runTest('21. Regional Pilot QA (/areas & /areas/incheon-gyeyang): Routing, Meta,
     React.createElement(V2SectionRenderer, { page: balconyPage, allPages: prodPages, includeUnpublished: false })
   );
   assert.ok(balconyPreviewHtml.includes('href="/services/balcony/incheon"'), 'Balcony preview must link to Incheon metropolitan hub');
-  assert.ok(!balconyProdHtml.includes('href="/services/balcony/incheon"'), 'Balcony prod must NOT link to PRIVATE metropolitan hubs');
+  assert.ok(balconyProdHtml.includes('href="/services/balcony/incheon"'), 'Balcony prod must link to approved PUBLIC metropolitan hubs');
+  assert.ok(!balconyProdHtml.includes('gwahaedong'), 'Balcony prod must NOT link to PRIVATE hold pages');
 
-  // 6. Preview header nav includes 시공지역 (/areas) and production Sitemap stays 0
+  // 6. Preview/Prod header nav includes 시공지역 (/areas) and production Sitemap includes strictly approved 252 V2 pages
   const previewNav = getHeaderNavLinks(prodPages, true);
   assert.ok(previewNav.some((n) => n.href === '/areas' && n.label === '시공지역'));
   const sitemapXml = generateSitemapXml(prodPages);
-  assert.ok(!sitemapXml.includes('<url>'), 'Production Sitemap must remain 0 while all pages are DRAFT/PRIVATE');
+  assert.equal((sitemapXml.match(/<url>/g) ?? []).length, 252, 'Production Sitemap must include strictly 252 approved V2 pages');
+  assert.ok(!sitemapXml.includes('gwahaedong'), 'Production Sitemap must exclude hold pages');
 });
 
 runTest('22. Regional SEO Content Standard (Isolated Fixtures A-K: Hierarchy, Same-Name, Cross-Links, Shared Override, Intent/Scope/Coverage Guards)', () => {
@@ -620,7 +629,7 @@ runTest('22. Regional SEO Content Standard (Isolated Fixtures A-K: Hierarchy, Sa
   };
 
   const valReport = validateV2Site({
-    pages: [pubJungPage, dupIntentPage, scopeViolationPage, unverifiedPublicGyeyang],
+    pages: [pubJungPage, dupIntentPage, scopeViolationPage, { ...unverifiedPublicGyeyang, regionId: 'gyeonggi-goyang' }],
     regions: [...REGION_REGISTRY, ...fixtureRegions.filter((r) => !REGION_REGISTRY.some((er) => er.regionId === r.regionId))],
     checkDiskFiles: false,
   });
@@ -728,8 +737,11 @@ runTest('23. Regional Master Data Integrity & V2 Bridge QA (STEP 08-04-07-E3: Ze
   const juyeopIntent = regionalMasterToSearchIntent(juyeop);
   assert.equal(juyeopIntent.intentKey, `${juyeop.regionId}::elastic-coating`);
 
-  // 7. Production Sitemap still has 0 URLs (all Batch 01 pages are DRAFT/PRIVATE/NOINDEX)
-  assert.ok(!generateSitemapXml(prodPages).includes('<url>'));
+  // 7. Production Sitemap contains strictly the 252 approved PUBLIC V2 pages (0 hold/unapproved)
+  const smXml = generateSitemapXml(prodPages);
+  assert.equal((smXml.match(/<url>/g) ?? []).length, 252);
+  assert.ok(!smXml.includes('gwahaedong'));
+  assert.ok(!smXml.includes('/cases'));
 });
 
 runTest('24. Batch 01 Regional Service Page Production QA (243 Pages: 8 Seoul Districts x 3 Work Types, Differentiation, Cross-Links, Prod 404)', () => {
@@ -748,13 +760,22 @@ runTest('24. Batch 01 Regional Service Page Production QA (243 Pages: 8 Seoul Di
   assert.equal(typeB.length, 81, 'TYPE B (베란다 탄성코트) must be 81 pages');
   assert.equal(typeC.length, 81, 'TYPE C (탄성코트 재시공) must be 81 pages');
 
-  // Governance & Production 404 check on ALL 243 Batch 01 pages
+  // Governance check on ALL 243 Batch 01 pages: 234 approved PUBLIC + 9 hold PRIVATE
+  const HOLD_DONGS = new Set(['seoul-gangseogu-gwahaedong', 'seoul-gangseogu-ogokdong', 'seoul-gangseogu-osoedong']);
   for (const p of batch01) {
-    assert.equal(p.governance.editorialStatus, 'DRAFT');
-    assert.equal(p.governance.visibility, 'PRIVATE');
-    assert.equal(p.governance.indexPolicy, 'NOINDEX');
-    assert.equal(p.governance.isOperatorApproved, false);
-    assert.equal(getPageByPath(p.path, { pages: prodPages, includeUnpublished: false }), null, `Batch 01 page must 404 in prod: ${p.path}`);
+    if (p.regionId && HOLD_DONGS.has(p.regionId)) {
+      assert.equal(p.governance.editorialStatus, 'DRAFT');
+      assert.equal(p.governance.visibility, 'PRIVATE');
+      assert.equal(p.governance.indexPolicy, 'NOINDEX');
+      assert.equal(p.governance.isOperatorApproved, false);
+      assert.equal(getPageByPath(p.path, { pages: prodPages, includeUnpublished: false }), null, `Hold page must 404 in prod: ${p.path}`);
+    } else {
+      assert.equal(p.governance.editorialStatus, 'READY');
+      assert.equal(p.governance.visibility, 'PUBLIC');
+      assert.equal(p.governance.indexPolicy, 'ALLOW');
+      assert.equal(p.governance.isOperatorApproved, true);
+      assert.ok(getPageByPath(p.path, { pages: prodPages, includeUnpublished: false }), `Approved page must resolve in prod: ${p.path}`);
+    }
   }
 
   // Differentiation check across 3 work types for Gangseo-gu and Magok-dong
@@ -841,12 +862,13 @@ runTest('25. Regional Landing Enhancement QA (STEP 08-04-07-E3-B3: Centered Hero
   assert.ok(recoatingSvcHtml.includes('href="/services/recoating/incheon"'));
   assert.ok(recoatingSvcHtml.includes('href="/services/recoating/gyeonggi"'));
 
-  // 5. Production mode hides all unapproved regional links & keeps Sitemap empty
+  // 5. Production mode renders approved regional links & strictly excludes hold/unapproved pages from Sitemap
   const areasProdHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, { page: areasHub, allPages: prodPages, includeUnpublished: false })
   );
-  assert.ok(!areasProdHtml.includes('href="/areas/seoul-gangseogu"'));
-  assert.ok(!generateSitemapXml(prodPages).includes('<url>'));
+  assert.ok(areasProdHtml.includes('href="/areas/seoul-gangseogu"'));
+  assert.ok(!areasProdHtml.includes('gwahaedong'));
+  assert.ok(!generateSitemapXml(prodPages).includes('gwahaedong'));
 });
 
 runTest('26. Service Hierarchy, 9 Metropolitan Hubs & 5-Level Breadcrumbs QA (STEP 08-04-07-E3-B5/B7)', () => {
@@ -864,7 +886,7 @@ runTest('26. Service Hierarchy, 9 Metropolitan Hubs & 5-Level Breadcrumbs QA (ST
   for (const hp of hubPaths) {
     const doc = getPageByPath(hp, { pages: prodPages, includeUnpublished: true });
     assert.ok(doc, `Metropolitan hub must exist in preview: ${hp}`);
-    assert.equal(getPageByPath(hp, { pages: prodPages, includeUnpublished: false }), null, `Hub must 404 in prod: ${hp}`);
+    assert.ok(getPageByPath(hp, { pages: prodPages, includeUnpublished: false }), `Approved PUBLIC hub must resolve in prod: ${hp}`);
   }
 
   // 5-level Breadcrumbs for Magok-dong Elastic, Balcony & Recoating
@@ -904,7 +926,7 @@ runTest('27. Service Architecture Redesign & Decoupled Regional Editorial QA (ST
   // Elastic-coating common service page renders all 3 metro hubs
   const elasticSvc = getPageByPath('/services/elastic-coating', { pages: prodPages, includeUnpublished: true })!;
   assert.ok(elasticSvc);
-  assert.equal(getPageByPath('/services/elastic-coating', { pages: prodPages, includeUnpublished: false }), null);
+  assert.ok(getPageByPath('/services/elastic-coating', { pages: prodPages, includeUnpublished: false }));
   const elasticHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, { page: elasticSvc, allPages: prodPages, includeUnpublished: true })
   );
@@ -1111,10 +1133,10 @@ runTest('30. Service Directory Content & Visual Redesign QA (STEP 08-04-07-L1-D)
 
   const servicesPage = prodPages.find((p) => p.path === '/services')!;
   assert.ok(servicesPage, 'Missing /services page');
-  assert.equal(servicesPage.governance.editorialStatus, 'DRAFT');
-  assert.equal(servicesPage.governance.visibility, 'PRIVATE');
-  assert.equal(servicesPage.governance.indexPolicy, 'NOINDEX');
-  assert.equal(servicesPage.governance.isOperatorApproved, false);
+  assert.equal(servicesPage.governance.editorialStatus, 'READY');
+  assert.equal(servicesPage.governance.visibility, 'PUBLIC');
+  assert.equal(servicesPage.governance.indexPolicy, 'ALLOW');
+  assert.equal(servicesPage.governance.isOperatorApproved, true);
 
   // 1. Exact section order: Hero -> Service Selector -> Wall Condition Selector -> Existing CTA
   assert.deepEqual(
@@ -1208,10 +1230,10 @@ runTest('31. Elastic Coating Service Content & Visual Redesign QA (STEP 08-04-07
 
   const elastic = prodPages.find((p) => p.path === '/services/elastic-coating')!;
   assert.ok(elastic, 'Missing /services/elastic-coating page');
-  assert.equal(elastic.governance.editorialStatus, 'DRAFT');
-  assert.equal(elastic.governance.visibility, 'PRIVATE');
-  assert.equal(elastic.governance.indexPolicy, 'NOINDEX');
-  assert.equal(elastic.governance.isOperatorApproved, false);
+  assert.equal(elastic.governance.editorialStatus, 'READY');
+  assert.equal(elastic.governance.visibility, 'PUBLIC');
+  assert.equal(elastic.governance.indexPolicy, 'ALLOW');
+  assert.equal(elastic.governance.isOperatorApproved, true);
 
   // 1. Exact 10-section order (Hero -> Service Intro -> Before/After -> Space Portfolio -> Wall Condition -> Wall Diagram -> Process Timeline -> FAQ -> Region Navigator -> Existing CTA)
   assert.deepEqual(
@@ -1314,10 +1336,10 @@ runTest('32. Balcony Service Content & Visual Redesign QA (STEP 08-04-07-L1-B)',
 
   const balcony = prodPages.find((p) => p.path === '/services/balcony')!;
   assert.ok(balcony, 'Missing /services/balcony page');
-  assert.equal(balcony.governance.editorialStatus, 'DRAFT');
-  assert.equal(balcony.governance.visibility, 'PRIVATE');
-  assert.equal(balcony.governance.indexPolicy, 'NOINDEX');
-  assert.equal(balcony.governance.isOperatorApproved, false);
+  assert.equal(balcony.governance.editorialStatus, 'READY');
+  assert.equal(balcony.governance.visibility, 'PUBLIC');
+  assert.equal(balcony.governance.indexPolicy, 'ALLOW');
+  assert.equal(balcony.governance.isOperatorApproved, true);
 
   // 1. Exact 10-section order (Hero -> Service Intro -> B/A -> Space Portfolio -> Wall Condition -> Process Timeline -> Estimate Guide -> FAQ -> Region Navigator -> Existing CTA)
   assert.deepEqual(
@@ -1406,10 +1428,10 @@ runTest('33. Recoating Service Content & Visual Redesign QA (STEP 08-04-07-L1-C)
 
   const recoating = prodPages.find((p) => p.path === '/services/recoating')!;
   assert.ok(recoating, 'Missing /services/recoating page');
-  assert.equal(recoating.governance.editorialStatus, 'DRAFT');
-  assert.equal(recoating.governance.visibility, 'PRIVATE');
-  assert.equal(recoating.governance.indexPolicy, 'NOINDEX');
-  assert.equal(recoating.governance.isOperatorApproved, false);
+  assert.equal(recoating.governance.editorialStatus, 'READY');
+  assert.equal(recoating.governance.visibility, 'PUBLIC');
+  assert.equal(recoating.governance.indexPolicy, 'ALLOW');
+  assert.equal(recoating.governance.isOperatorApproved, true);
 
   // 1. Exact 9-section order (Hero -> Damage Portfolio -> Wall Diagram -> Recoating Scope Guide -> Process Timeline -> Estimate Guide -> FAQ -> Region Navigator -> Existing CTA)
   assert.deepEqual(
@@ -1483,7 +1505,8 @@ runTest('33. Recoating Service Content & Visual Redesign QA (STEP 08-04-07-L1-C)
   const prodHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, { page: recoating, allPages: prodPages, includeUnpublished: false })
   );
-  assert.ok(!prodHtml.includes('href="/services/recoating/seoul"'), 'Recoating prod must NOT link to PRIVATE metropolitan hubs');
+  assert.ok(prodHtml.includes('href="/services/recoating/seoul"'), 'Recoating prod must link to approved PUBLIC metropolitan hubs');
+  assert.ok(!prodHtml.includes('gwahaedong'), 'Recoating prod must NOT link to PRIVATE hold pages');
 
   // 4. FAQPage JSON-LD synced to 6 FAQs
   const schemas = buildPageJsonLd({ page: recoating, breadcrumbs: [] });
@@ -1550,8 +1573,12 @@ runTest('34. Regional Keyword Template Master & Full Rollout QA (STEP L2-A / L2-
   for (const p of prodPages) {
     if (p.pageType !== 'AREA' && p.pageType !== 'SERVICE_AREA') continue;
 
-    // Production 404 gate: PRIVATE regional pages must NOT be accessible in prod mode
-    assert.equal(getPageByPath(p.path, { pages: prodPages, includeUnpublished: false }), null);
+    // Production 404 gate: HOLD regional pages must NOT be accessible in prod mode; approved ones resolve
+    if (p.regionId && HOLD_REGIONS.has(p.regionId)) {
+      assert.equal(getPageByPath(p.path, { pages: prodPages, includeUnpublished: false }), null);
+    } else {
+      assert.ok(getPageByPath(p.path, { pages: prodPages, includeUnpublished: false }));
+    }
 
     if (p.regionId && SIDO_IDS.has(p.regionId)) {
       assert.ok(
@@ -1619,7 +1646,7 @@ runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C
   assert.ok(mapAsset, 'capital-service-coverage-map must be registered');
   assert.equal(mapAsset.usageScope, 'GLOBAL');
   assert.equal(mapAsset.regionAttribution, 'GENERAL_REFERENCE');
-  assert.equal(mapAsset.approvedForPublic, true);
+  assert.equal(mapAsset.approvedForPublic, false, 'C-option: map image held until rights confirmed');
   assert.equal(mapAsset.width, 1024);
   assert.equal(mapAsset.height, 989);
   assert.ok(
@@ -1637,7 +1664,7 @@ runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C
   // 3. /areas Region Directory checks
   const areasIndex = getPageByPath('/areas', { pages: prodPages, includeUnpublished: true })!;
   assert.ok(areasIndex);
-  assert.equal(getPageByPath('/areas', { pages: prodPages, includeUnpublished: false }), null);
+  assert.ok(getPageByPath('/areas', { pages: prodPages, includeUnpublished: false }));
   const areasSections = resolveRegionalTemplateSections(areasIndex, prodPages, true);
   assert.deepEqual(
     areasSections.map((s) => s.type),
@@ -1648,7 +1675,7 @@ runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C
   );
   assert.ok(areasHtml.includes('ALLCARE SERVICE AREAS'));
   assert.ok(areasHtml.includes('서울·경기·인천,'));
-  assert.ok(areasHtml.includes('/images/allcare/web/allcare-capital-coverage.webp'));
+  assert.ok(!areasHtml.includes('/images/allcare/web/allcare-capital-coverage.webp'), 'C-option: unverified map image excluded');
   assert.ok(!areasHtml.includes('현재 지역'), '/areas must not highlight a single active region');
   assert.ok(areasHtml.includes('href="/areas/seoul"'));
   assert.ok(areasHtml.includes('href="/areas/gyeonggi"'));
@@ -1666,12 +1693,13 @@ runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C
   assert.ok(areasHtml.includes('지역별 상세 시공 안내는 준비 중입니다.'));
   assert.ok(areasHtml.includes('/images/allcare/web/consultation-work-bg.jpg'));
 
-  // Production gate on /areas: private links must not leak when includeUnpublished=false
+  // Production gate on /areas: approved links render; hold pages must NOT leak when includeUnpublished=false
   const areasProdHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, { page: areasIndex, allPages: prodPages, includeUnpublished: false })
   );
-  assert.ok(!areasProdHtml.includes('href="/areas/seoul"'), 'Private metro link must be hidden when includeUnpublished=false');
-  assert.ok(!areasProdHtml.includes('href="/areas/seoul-gangseogu"'), 'Private district link must be hidden when includeUnpublished=false');
+  assert.ok(areasProdHtml.includes('href="/areas/seoul"'), 'Approved PUBLIC metro link must render');
+  assert.ok(areasProdHtml.includes('href="/areas/seoul-gangseogu"'), 'Approved PUBLIC district link must render');
+  assert.ok(!areasProdHtml.includes('gwahaedong'), 'Hold page link must NEVER leak');
 
   // 4. All 9 Metropolitan Hubs checks
   const METRO_SPECS: readonly {
@@ -1752,7 +1780,7 @@ runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C
     const hub = getPageByPath(spec.path, { pages: prodPages, includeUnpublished: true })!;
     assert.ok(hub, `Missing metro hub ${spec.path}`);
     assert.equal(hub.regionalTemplate, spec.template);
-    assert.equal(getPageByPath(spec.path, { pages: prodPages, includeUnpublished: false }), null);
+    assert.ok(getPageByPath(spec.path, { pages: prodPages, includeUnpublished: false }));
 
     const resolved = resolveRegionalTemplateSections(hub, prodPages, true);
     assert.deepEqual(
@@ -1772,7 +1800,7 @@ runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C
     assert.ok(html.includes(hub.h1), `Missing H1 on ${spec.path}`);
     assert.ok(html.includes(intro.heading), `Missing locked regional_intro H2 on ${spec.path}`);
     assert.ok(html.includes(cta.heading), `Missing locked CTA heading on ${spec.path}`);
-    assert.ok(html.includes('/images/allcare/web/allcare-capital-coverage.webp'), `Missing map image on ${spec.path}`);
+    assert.ok(!html.includes('/images/allcare/web/allcare-capital-coverage.webp'), `C-option: unverified map image excluded on ${spec.path}`);
     assert.ok(html.includes('현재 지역'), `Missing active region badge on ${spec.path}`);
     assert.ok(!html.includes(`href="${spec.path}"`), `Self-referencing href found on ${spec.path}`);
     assert.ok(!restrictedSvcImgRe.test(html), `Restricted SERVICES_ONLY image leaked onto ${spec.path}`);
@@ -1910,12 +1938,17 @@ runTest('37. Final SEO Release Preparation & Safe Legacy URL Migration QA (STEP 
   assert.deepEqual(orgSchema.sameAs, ['https://pf.kakao.com/_txoLNX']);
   assert.equal(orgSchema.telephone, '010-8492-6900');
 
+  const HOLD_DONG_SET = new Set(['seoul-gangseogu-gwahaedong', 'seoul-gangseogu-ogokdong', 'seoul-gangseogu-osoedong']);
   for (const p of prodPages) {
     if (p.pageType !== 'AREA' && p.pageType !== 'SERVICE_AREA') continue;
     const bc = buildBreadcrumbs(p, prodPages, true);
     const schemas = buildPageJsonLd({ page: p, breadcrumbs: bc });
     const svc = schemas.find((s) => s['@type'] === 'Service') as Record<string, unknown> | undefined;
-    assert.ok(!svc?.areaServed, `UNVERIFIED region ${p.path} must NOT emit areaServed`);
+    if (p.regionId && HOLD_DONG_SET.has(p.regionId)) {
+      assert.ok(!svc?.areaServed, `UNVERIFIED hold region ${p.path} must NOT emit areaServed`);
+    } else {
+      assert.ok(svc?.areaServed, `CONFIRMED region ${p.path} must emit areaServed`);
+    }
   }
 
   // Confirmed region DOES emit areaServed cleanly
@@ -1950,14 +1983,25 @@ runTest('37. Final SEO Release Preparation & Safe Legacy URL Migration QA (STEP 
   for (const rule of LEGACY_REDIRECT_301_RULES) {
     assert.ok(allPaths.has(rule.targetPath), `301 target must exist: ${rule.targetPath}`);
     assert.notEqual(rule.targetPath, '/', '301 rules must never bulk-redirect to /');
-    // Production mode (targets currently PRIVATE): MUST NOT redirect to 404
+    // Production mode: targets are now approved PUBLIC -> exact 301 activates cleanly
     const prodRes = resolveLegacyRedirect({
       pathname: rule.sourcePath,
       kParam: rule.sourceQueryK,
       allPages: prodPages,
       includeUnpublished: false,
     });
-    assert.equal(prodRes.action, 'DEFERRED_TARGET_UNPUBLISHED');
+    assert.equal(prodRes.action, 'REDIRECT_301');
+    // Synthetic PRIVATE target guard: MUST defer when target is unpublished
+    const privatePages = prodPages.map((p) =>
+      p.path === rule.targetPath ? { ...p, governance: { ...p.governance, visibility: 'PRIVATE' as const } } : p
+    );
+    const deferredRes = resolveLegacyRedirect({
+      pathname: rule.sourcePath,
+      kParam: rule.sourceQueryK,
+      allPages: privatePages,
+      includeUnpublished: false,
+    });
+    assert.equal(deferredRes.action, 'DEFERRED_TARGET_UNPUBLISHED');
     // When target is accessible (Preview / future PUBLIC): returns exact 301
     const activeRes = resolveLegacyRedirect({
       pathname: rule.sourcePath,
@@ -2166,10 +2210,39 @@ try {
   // Verification D: Unpublished DRAFT document excluded from prod routing, Sitemap, Menu, Service Cards
   runTest('Verification D: Unpublished DRAFT excluded from prod routing, Sitemap, Menu, and Service Cards', () => {
     const loaded = loadAllPages(tmpDir);
-    assert.equal(getPageByPath('/areas/seoul-geumcheon', { pages: loaded, includeUnpublished: false }), null);
-    assert.ok(!generateSitemapXml(loaded).includes('seoul-geumcheon'));
-    assert.equal(getHeaderNavLinks(loaded, false).length, 0);
-    assert.equal(getServiceCards({ pages: loaded, includeUnpublished: false }).length, 0);
+    assert.equal(getPageByPath('/areas/seoul-gangseogu-gwahaedong', { pages: loaded, includeUnpublished: false }), null);
+    assert.equal(getPageByPath('/cases/case-0001', { pages: loaded, includeUnpublished: false }), null);
+    assert.ok(!generateSitemapXml(loaded).includes('gwahaedong'));
+    assert.ok(!generateSitemapXml(loaded).includes('/cases'));
+    assert.ok(!getHeaderNavLinks(loaded, false).some((n) => n.href === '/cases'));
+  });
+
+  runTest('38. Final Production Publication, C-Option Map, Sitemap 285 & Hold Protection QA (STEP 08-04-08-D)', () => {
+    const val = validateV2Site({
+      pages: prodPages,
+      services: SERVICE_REGISTRY,
+      regions: REGION_REGISTRY,
+      media: MEDIA_REGISTRY,
+      cases: CASE_REGISTRY,
+    });
+    assert.equal(val.isValidForBuild, true);
+    assert.equal(val.isValidForPublication, true);
+    assert.equal(val.errors.length, 0);
+    assert.equal(val.publicPages, 252);
+    assert.equal(val.sitemapEligiblePages, 252);
+
+    const guideExtras = [
+      { path: '/guide', lastmod: '2026-12-17' },
+      ...getAllGuideSlugs().map((s) => ({ path: `/guide/${s}`, lastmod: '2026-12-17' })),
+    ];
+    const fullSitemap = generateSitemapXml(prodPages, OFFICIAL_SITE_ORIGIN, guideExtras);
+    const locs = [...fullSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    assert.equal(locs.length, 285, 'Production Sitemap must contain exactly 252 V2 + 33 guides = 285 URLs');
+    assert.equal(new Set(locs).size, 285, 'Zero duplicate URLs in Sitemap');
+    assert.ok(locs.every((u) => u.startsWith('https://www.allcaretan.co.kr')));
+    assert.ok(!fullSitemap.includes('gwahaedong') && !fullSitemap.includes('ogokdong') && !fullSitemap.includes('osoedong'));
+    assert.ok(!fullSitemap.includes('/cases'));
+    assert.ok(!fullSitemap.includes('vercel.app'));
   });
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });

@@ -52,7 +52,10 @@
       "type": "service_cards",
       "heading": "올케어 주요 시공서비스",
       "subtitle": "베란다 신규 탄성코트와 기존 탄성층 재시공의 작업 기준을 확인해 보세요.",
-      "serviceIds": ["balcony", "recoating"]
+      "serviceIds": [
+        "balcony",
+        "recoating"
+      ]
     },
     {
       "id": "about-cta",
@@ -68,11 +71,11 @@
     "cardOrder": 4
   },
   "governance": {
-    "editorialStatus": "DRAFT",
-    "visibility": "PRIVATE",
-    "indexPolicy": "NOINDEX",
-    "contentUpdatedAt": "2026-12-16",
-    "reviewStatus": "PENDING",
-    "isOperatorApproved": false
+    "editorialStatus": "READY",
+    "visibility": "PUBLIC",
+    "indexPolicy": "ALLOW",
+    "contentUpdatedAt": "2026-12-17",
+    "reviewStatus": "APPROVED",
+    "isOperatorApproved": true
   }
 }

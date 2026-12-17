@@ -3,8 +3,15 @@
   "pageType": "SERVICE",
   "path": "/services/balcony",
   "primaryKeyword": "베란다 탄성코트",
-  "relatedKeywords": ["아파트 베란다 탄성코트", "세탁실 탄성코트", "입주 전 탄성코트", "다용도실 탄성코트"],
-  "serviceIds": ["balcony"],
+  "relatedKeywords": [
+    "아파트 베란다 탄성코트",
+    "세탁실 탄성코트",
+    "입주 전 탄성코트",
+    "다용도실 탄성코트"
+  ],
+  "serviceIds": [
+    "balcony"
+  ],
   "seo": {
     "title": "베란다 탄성코트 시공·견적 안내 | 올케어",
     "ogTitle": "베란다 탄성코트 시공·견적 안내 | 올케어",
@@ -367,11 +374,11 @@
     "cardOrder": 1
   },
   "governance": {
-    "editorialStatus": "DRAFT",
-    "visibility": "PRIVATE",
-    "indexPolicy": "NOINDEX",
-    "contentUpdatedAt": "2026-12-16",
-    "reviewStatus": "PENDING",
-    "isOperatorApproved": false
+    "editorialStatus": "READY",
+    "visibility": "PUBLIC",
+    "indexPolicy": "ALLOW",
+    "contentUpdatedAt": "2026-12-17",
+    "reviewStatus": "APPROVED",
+    "isOperatorApproved": true
   }
 }

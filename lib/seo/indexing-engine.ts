@@ -74,23 +74,39 @@ export function getSitemapEligiblePages(pages: readonly PageDocument[]): PageDoc
   return eligible;
 }
 
+export interface SitemapExtraEntry {
+  readonly path: string;
+  readonly lastmod?: string;
+}
+
 export function generateSitemapXml(
   pages: readonly PageDocument[],
-  siteOrigin: string = SITE_CONFIG_V2.siteOrigin || OFFICIAL_SITE_ORIGIN
+  siteOrigin: string = SITE_CONFIG_V2.siteOrigin || OFFICIAL_SITE_ORIGIN,
+  extraEntries: readonly SitemapExtraEntry[] = []
 ): string {
   const eligible = getSitemapEligiblePages(pages);
+  const seenLocs = new Set<string>();
+  const urlNodes: string[] = [];
 
-  const urlNodes = eligible
-    .map((page) => {
-      const loc = buildCanonicalUrl(page.path, siteOrigin);
-      const lastmod = page.governance.contentUpdatedAt
-        ? `\n    <lastmod>${page.governance.contentUpdatedAt}</lastmod>`
-        : '';
-      return `  <url>\n    <loc>${loc}</loc>${lastmod}\n  </url>`;
-    })
-    .join('\n');
+  for (const page of eligible) {
+    const loc = buildCanonicalUrl(page.path, siteOrigin);
+    if (seenLocs.has(loc)) continue;
+    seenLocs.add(loc);
+    const lastmod = page.governance.contentUpdatedAt
+      ? `\n    <lastmod>${page.governance.contentUpdatedAt}</lastmod>`
+      : '';
+    urlNodes.push(`  <url>\n    <loc>${loc}</loc>${lastmod}\n  </url>`);
+  }
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlNodes}\n</urlset>`;
+  for (const extra of extraEntries) {
+    const loc = buildCanonicalUrl(extra.path, siteOrigin);
+    if (seenLocs.has(loc)) continue;
+    seenLocs.add(loc);
+    const lastmod = extra.lastmod ? `\n    <lastmod>${extra.lastmod}</lastmod>` : '';
+    urlNodes.push(`  <url>\n    <loc>${loc}</loc>${lastmod}\n  </url>`);
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlNodes.join('\n')}\n</urlset>`;
 }
 
 export function generateRobotsTxt(options?: {

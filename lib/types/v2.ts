@@ -234,7 +234,7 @@ export interface ServiceIntroSectionData {
   readonly type: 'service_intro';
   readonly heading: string;
   readonly paragraphs: readonly string[];
-  readonly imageId: string;
+  readonly imageId?: string | null;
   readonly imageAlt?: string;
   readonly benefits: readonly ServiceIntroBenefitItem[];
 }
@@ -517,7 +517,7 @@ export interface ServiceCoverageMapSectionData {
   readonly eyebrow?: string;
   readonly heading: string;
   readonly paragraphs: readonly string[];
-  readonly imageId: string;
+  readonly imageId?: string | null;
   readonly imageAlt?: string;
   readonly caption?: string;
   readonly activeRegionId?: 'seoul' | 'gyeonggi' | 'incheon' | null;

@@ -37,7 +37,10 @@
       "type": "service_cards",
       "heading": "상담 전 확인하면 좋은 시공 안내",
       "subtitle": "신규 베란다 탄성코트와 기존 탄성층 재시공의 차이를 미리 살펴보실 수 있습니다.",
-      "serviceIds": ["balcony", "recoating"]
+      "serviceIds": [
+        "balcony",
+        "recoating"
+      ]
     },
     {
       "id": "contact-cta",
@@ -54,11 +57,11 @@
     "cardOrder": 5
   },
   "governance": {
-    "editorialStatus": "DRAFT",
-    "visibility": "PRIVATE",
-    "indexPolicy": "NOINDEX",
-    "contentUpdatedAt": "2026-12-16",
-    "reviewStatus": "PENDING",
-    "isOperatorApproved": false
+    "editorialStatus": "READY",
+    "visibility": "PUBLIC",
+    "indexPolicy": "ALLOW",
+    "contentUpdatedAt": "2026-12-17",
+    "reviewStatus": "APPROVED",
+    "isOperatorApproved": true
   }
 }

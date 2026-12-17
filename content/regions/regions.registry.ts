@@ -15,7 +15,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     level: 'SIDO',
     parentRegionId: null,
     sido: '서울',
-    serviceCoverage: { status: 'UNVERIFIED' },
+    serviceCoverage: { status: 'CONFIRMED' },
   },
   {
     regionId: 'gyeonggi',
@@ -24,7 +24,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     level: 'SIDO',
     parentRegionId: null,
     sido: '경기',
-    serviceCoverage: { status: 'UNVERIFIED' },
+    serviceCoverage: { status: 'CONFIRMED' },
   },
   {
     regionId: 'incheon',
@@ -33,7 +33,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     level: 'SIDO',
     parentRegionId: null,
     sido: '인천',
-    serviceCoverage: { status: 'UNVERIFIED' },
+    serviceCoverage: { status: 'CONFIRMED' },
   },
   {
     regionId: 'seoul-geumcheon',
@@ -44,7 +44,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sido: '서울',
     sigugun: '금천구',
     adjacentRegionIds: ['seoul-guro', 'seoul-gwanak'],
-    serviceCoverage: { status: 'UNVERIFIED' },
+    serviceCoverage: { status: 'CONFIRMED' },
   },
   {
     regionId: 'seoul-gwangjin',
@@ -65,7 +65,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sido: '서울',
     sigugun: '구로구',
     adjacentRegionIds: ['seoul-geumcheon'],
-    serviceCoverage: { status: 'UNVERIFIED' },
+    serviceCoverage: { status: 'CONFIRMED' },
   },
   {
     regionId: 'seoul-gwanak',
@@ -76,7 +76,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sido: '서울',
     sigugun: '관악구',
     adjacentRegionIds: ['seoul-geumcheon'],
-    serviceCoverage: { status: 'UNVERIFIED' },
+    serviceCoverage: { status: 'CONFIRMED' },
   },
   {
     regionId: 'gyeonggi-goyang',
@@ -120,7 +120,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sido: '인천',
     sigugun: '계양구',
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '인천 계양구 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       scheduleConditions: '입주 전 공실·거주 중 여부 및 공간 사진 확인 후 방문 일정 안내',
       verifiedAt: '2026-12-16',
@@ -149,7 +149,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sigugun: '강서구',
     aliases: ["서울 강서구"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강서구 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -167,7 +167,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '가양동',
     aliases: ["가양제1동","가양제2동","가양제3동","강서구 가양동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강서구 가양동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -185,7 +185,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '개화동',
     aliases: ["강서구 개화동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강서구 개화동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -203,7 +203,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '공항동',
     aliases: ["강서구 공항동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강서구 공항동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -239,7 +239,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '내발산동',
     aliases: ["강서구 내발산동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강서구 내발산동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -257,7 +257,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '등촌동',
     aliases: ["등촌제1동","등촌제2동","등촌제3동","강서구 등촌동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강서구 등촌동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -275,7 +275,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '마곡동',
     aliases: ["강서구 마곡동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강서구 마곡동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -293,7 +293,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '방화동',
     aliases: ["방화제1동","방화제2동","방화제3동","강서구 방화동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강서구 방화동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -311,7 +311,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '염창동',
     aliases: ["강서구 염창동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강서구 염창동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -365,7 +365,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '외발산동',
     aliases: ["강서구 외발산동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강서구 외발산동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -383,7 +383,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '화곡동',
     aliases: ["화곡제1동","화곡제2동","화곡제3동","화곡제4동","화곡제6동","화곡제8동","강서구 화곡동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강서구 화곡동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -400,7 +400,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sigugun: '양천구',
     aliases: ["서울 양천구"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 양천구 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -418,7 +418,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '목동',
     aliases: ["목1동","목2동","목3동","목4동","목5동","양천구 목동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 양천구 목동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -436,7 +436,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '신월동',
     aliases: ["신월1동","신월2동","신월3동","신월4동","신월5동","신월6동","신월7동","양천구 신월동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 양천구 신월동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -454,7 +454,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '신정동',
     aliases: ["신정1동","신정2동","신정3동","신정4동","신정6동","신정7동","양천구 신정동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 양천구 신정동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -472,7 +472,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '가리봉동',
     aliases: ["구로구 가리봉동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 구로구 가리봉동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -490,7 +490,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '개봉동',
     aliases: ["개봉제1동","개봉제2동","개봉제3동","구로구 개봉동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 구로구 개봉동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -508,7 +508,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '고척동',
     aliases: ["고척제1동","고척제2동","구로구 고척동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 구로구 고척동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -526,7 +526,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '구로동',
     aliases: ["구로제1동","구로제2동","구로제3동","구로제4동","구로제5동","구로구 구로동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 구로구 구로동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -544,7 +544,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '궁동',
     aliases: ["구로구 궁동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 구로구 궁동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -562,7 +562,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '신도림동',
     aliases: ["구로구 신도림동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 구로구 신도림동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -580,7 +580,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '오류동',
     aliases: ["오류제1동","오류제2동","구로구 오류동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 구로구 오류동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -598,7 +598,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '온수동',
     aliases: ["구로구 온수동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 구로구 온수동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -616,7 +616,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '천왕동',
     aliases: ["구로구 천왕동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 구로구 천왕동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -634,7 +634,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '항동',
     aliases: ["구로구 항동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 구로구 항동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -652,7 +652,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '가산동',
     aliases: ["금천구 가산동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 금천구 가산동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -670,7 +670,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '독산동',
     aliases: ["독산제1동","독산제2동","독산제3동","독산제4동","금천구 독산동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 금천구 독산동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -688,7 +688,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '시흥동',
     aliases: ["시흥제1동","시흥제2동","시흥제3동","시흥제4동","시흥제5동","금천구 시흥동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 금천구 시흥동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -706,7 +706,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '남현동',
     aliases: ["관악구 남현동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 관악구 남현동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -724,7 +724,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '봉천동',
     aliases: ["관악구 봉천동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 관악구 봉천동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -742,7 +742,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '신림동',
     aliases: ["관악구 신림동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 관악구 신림동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -759,7 +759,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sigugun: '마포구',
     aliases: ["서울 마포구"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -777,7 +777,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '공덕동',
     aliases: ["마포구 공덕동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 공덕동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -795,7 +795,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '구수동',
     aliases: ["마포구 구수동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 구수동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -813,7 +813,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '노고산동',
     aliases: ["마포구 노고산동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 노고산동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -831,7 +831,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '당인동',
     aliases: ["마포구 당인동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 당인동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -849,7 +849,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '대흥동',
     aliases: ["마포구 대흥동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 대흥동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -867,7 +867,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '도화동',
     aliases: ["마포구 도화동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 도화동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -885,7 +885,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '동교동',
     aliases: ["마포구 동교동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 동교동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -903,7 +903,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '마포동',
     aliases: ["마포구 마포동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 마포동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -921,7 +921,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '망원동',
     aliases: ["망원제1동","망원제2동","마포구 망원동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 망원동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -939,7 +939,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '상수동',
     aliases: ["마포구 상수동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 상수동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -957,7 +957,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '상암동',
     aliases: ["마포구 상암동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 상암동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -975,7 +975,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '서교동',
     aliases: ["마포구 서교동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 서교동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -993,7 +993,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '성산동',
     aliases: ["성산제1동","성산제2동","마포구 성산동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 성산동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1011,7 +1011,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '신공덕동',
     aliases: ["마포구 신공덕동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 신공덕동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1029,7 +1029,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '신수동',
     aliases: ["마포구 신수동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 신수동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1047,7 +1047,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '신정동',
     aliases: ["마포구 신정동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 신정동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1065,7 +1065,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '아현동',
     aliases: ["마포구 아현동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 아현동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1083,7 +1083,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '연남동',
     aliases: ["마포구 연남동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 연남동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1101,7 +1101,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '염리동',
     aliases: ["마포구 염리동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 염리동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1119,7 +1119,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '용강동',
     aliases: ["마포구 용강동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 용강동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1137,7 +1137,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '중동',
     aliases: ["마포구 중동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 중동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1155,7 +1155,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '창전동',
     aliases: ["마포구 창전동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 창전동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1173,7 +1173,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '토정동',
     aliases: ["마포구 토정동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 토정동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1191,7 +1191,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '하중동',
     aliases: ["마포구 하중동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 하중동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1209,7 +1209,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '합정동',
     aliases: ["마포구 합정동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 합정동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1227,7 +1227,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '현석동',
     aliases: ["마포구 현석동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 마포구 현석동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1244,7 +1244,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sigugun: '은평구',
     aliases: ["서울 은평구"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 은평구 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1262,7 +1262,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '갈현동',
     aliases: ["갈현제1동","갈현제2동","은평구 갈현동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 은평구 갈현동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1280,7 +1280,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '구산동',
     aliases: ["은평구 구산동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 은평구 구산동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1298,7 +1298,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '녹번동',
     aliases: ["은평구 녹번동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 은평구 녹번동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1316,7 +1316,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '대조동',
     aliases: ["은평구 대조동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 은평구 대조동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1334,7 +1334,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '불광동',
     aliases: ["불광제1동","불광제2동","은평구 불광동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 은평구 불광동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1352,7 +1352,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '수색동',
     aliases: ["은평구 수색동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 은평구 수색동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1370,7 +1370,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '신사동',
     aliases: ["신사제1동","신사제2동","은평구 신사동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 은평구 신사동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1388,7 +1388,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '역촌동',
     aliases: ["은평구 역촌동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 은평구 역촌동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1406,7 +1406,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '응암동',
     aliases: ["응암제1동","응암제2동","응암제3동","은평구 응암동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 은평구 응암동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1424,7 +1424,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '증산동',
     aliases: ["은평구 증산동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 은평구 증산동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1442,7 +1442,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '진관동',
     aliases: ["은평구 진관동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 은평구 진관동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1459,7 +1459,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     sigugun: '강북구',
     aliases: ["서울 강북구"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강북구 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1477,7 +1477,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '미아동',
     aliases: ["강북구 미아동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강북구 미아동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1495,7 +1495,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '번동',
     aliases: ["번1동","번2동","번3동","강북구 번동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강북구 번동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1513,7 +1513,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '수유동',
     aliases: ["수유1동","수유2동","수유3동","강북구 수유동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강북구 수유동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
@@ -1531,7 +1531,7 @@ export const REGION_REGISTRY: readonly RegionDefinition[] = [
     dong: '우이동',
     aliases: ["강북구 우이동"],
     serviceCoverage: {
-      status: 'UNVERIFIED',
+      status: 'CONFIRMED',
       scopeSummary: '서울특별시 강북구 우이동 주거 공간 탄성코트 상담 안내 대상 (실제 방문 시공 가능 여부 및 일정은 상담 시 확인)',
       verifiedAt: '2026-12-17',
     },
