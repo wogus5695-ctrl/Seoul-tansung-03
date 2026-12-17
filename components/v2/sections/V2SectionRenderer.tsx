@@ -2249,68 +2249,102 @@ export function V2SectionRenderer({
                             </p>
                           </div>
 
-                          {item.diagram && (
-                            <div className="space-y-3 pt-1">
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                {/* Left: 단순 덧칠 */}
-                                <div className="rounded-xl border border-[#DFD8CC] bg-white p-4 space-y-2.5">
-                                  <p className="text-xs font-bold text-[#7A3E3E]">
-                                    {item.diagram.leftTitle}
-                                  </p>
-                                  <div className="space-y-1.5" role="list" aria-label={item.diagram.leftTitle}>
-                                    {item.diagram.leftLayers.map((layer, idx) => (
-                                      <div
-                                        key={idx}
-                                        role="listitem"
-                                        className={`rounded-md px-3 py-2 text-xs font-semibold text-center border ${
-                                          idx === 0
-                                            ? 'bg-[#F6F4EF] border-[#D8D1C4] text-[#46423B]'
-                                            : idx === 1
-                                              ? 'bg-[#FBECEC] border-[#E5B8B8] border-dashed text-[#8A3A3A]'
-                                              : 'bg-[#ECEAE4] border-[#D5D0C5] text-[#57524A]'
-                                        }`}
-                                      >
-                                        {layer}
-                                      </div>
-                                    ))}
-                                  </div>
-                                  <p className="text-[11px] sm:text-xs font-medium text-[#8A3A3A] text-center pt-0.5">
-                                    {item.diagram.leftCaption}
-                                  </p>
-                                </div>
+                          {item.diagram && (() => {
+                            const diagramImg = item.diagram.imageId
+                              ? getApprovedMediaAsset(item.diagram.imageId, media)
+                              : null;
 
-                                {/* Right: 올케어 시공 */}
-                                <div className="rounded-xl border border-[#C7D4BE] bg-white p-4 space-y-2.5">
-                                  <p className="text-xs font-bold text-[#3F4A38]">
-                                    {item.diagram.rightTitle}
-                                  </p>
-                                  <div className="space-y-1.5" role="list" aria-label={item.diagram.rightTitle}>
-                                    {item.diagram.rightLayers.map((layer, idx) => (
-                                      <div
-                                        key={idx}
-                                        role="listitem"
-                                        className={`rounded-md px-3 py-2 text-xs font-semibold text-center border ${
-                                          idx === 0
-                                            ? 'bg-[#3F4A38] border-[#3F4A38] text-white'
-                                            : idx === 1
-                                              ? 'bg-[#E9EFE5] border-[#BFCFBA] text-[#283024]'
-                                              : 'bg-[#ECEAE4] border-[#D5D0C5] text-[#57524A]'
-                                        }`}
-                                      >
-                                        {layer}
-                                      </div>
-                                    ))}
+                            if (diagramImg) {
+                              return (
+                                <figure className="space-y-2.5 pt-1 -mx-2 sm:mx-0">
+                                  <div className="w-full overflow-hidden rounded-xl border border-[#E2DBD0] bg-white">
+                                    <img
+                                      src={diagramImg.filePath}
+                                      alt={item.diagram.imageAlt || diagramImg.defaultAlt}
+                                      width={diagramImg.width}
+                                      height={diagramImg.height}
+                                      loading="lazy"
+                                      className="w-full h-auto object-contain block"
+                                    />
                                   </div>
-                                  <p className="text-[11px] sm:text-xs font-semibold text-[#3F4A38] text-center pt-0.5">
-                                    {item.diagram.rightCaption}
-                                  </p>
+                                  <figcaption className="text-[11px] sm:text-xs text-[#787268] leading-relaxed px-2 sm:px-0">
+                                    {item.diagram.note}
+                                  </figcaption>
+                                  <div className="sr-only">
+                                    <p>
+                                      {item.diagram.leftTitle}: {item.diagram.leftLayers.join(' → ')} ({item.diagram.leftCaption})
+                                    </p>
+                                    <p>
+                                      {item.diagram.rightTitle}: {item.diagram.rightLayers.join(' → ')} ({item.diagram.rightCaption})
+                                    </p>
+                                  </div>
+                                </figure>
+                              );
+                            }
+
+                            return (
+                              <div className="space-y-3 pt-1">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                  {/* Left: 단순 덧칠 */}
+                                  <div className="rounded-xl border border-[#DFD8CC] bg-white p-4 space-y-2.5">
+                                    <p className="text-xs font-bold text-[#7A3E3E]">
+                                      {item.diagram.leftTitle}
+                                    </p>
+                                    <div className="space-y-1.5" role="list" aria-label={item.diagram.leftTitle}>
+                                      {item.diagram.leftLayers.map((layer, idx) => (
+                                        <div
+                                          key={idx}
+                                          role="listitem"
+                                          className={`rounded-md px-3 py-2 text-xs font-semibold text-center border ${
+                                            idx === 0
+                                              ? 'bg-[#F6F4EF] border-[#D8D1C4] text-[#46423B]'
+                                              : idx === 1
+                                                ? 'bg-[#FBECEC] border-[#E5B8B8] border-dashed text-[#8A3A3A]'
+                                                : 'bg-[#ECEAE4] border-[#D5D0C5] text-[#57524A]'
+                                          }`}
+                                        >
+                                          {layer}
+                                        </div>
+                                      ))}
+                                    </div>
+                                    <p className="text-[11px] sm:text-xs font-medium text-[#8A3A3A] text-center pt-0.5">
+                                      {item.diagram.leftCaption}
+                                    </p>
+                                  </div>
+
+                                  {/* Right: 올케어 시공 */}
+                                  <div className="rounded-xl border border-[#C7D4BE] bg-white p-4 space-y-2.5">
+                                    <p className="text-xs font-bold text-[#3F4A38]">
+                                      {item.diagram.rightTitle}
+                                    </p>
+                                    <div className="space-y-1.5" role="list" aria-label={item.diagram.rightTitle}>
+                                      {item.diagram.rightLayers.map((layer, idx) => (
+                                        <div
+                                          key={idx}
+                                          role="listitem"
+                                          className={`rounded-md px-3 py-2 text-xs font-semibold text-center border ${
+                                            idx === 0
+                                              ? 'bg-[#3F4A38] border-[#3F4A38] text-white'
+                                              : idx === 1
+                                                ? 'bg-[#E9EFE5] border-[#BFCFBA] text-[#283024]'
+                                                : 'bg-[#ECEAE4] border-[#D5D0C5] text-[#57524A]'
+                                          }`}
+                                        >
+                                          {layer}
+                                        </div>
+                                      ))}
+                                    </div>
+                                    <p className="text-[11px] sm:text-xs font-semibold text-[#3F4A38] text-center pt-0.5">
+                                      {item.diagram.rightCaption}
+                                    </p>
+                                  </div>
                                 </div>
+                                <p className="text-[11px] text-[#787268] leading-relaxed">
+                                  {item.diagram.note}
+                                </p>
                               </div>
-                              <p className="text-[11px] text-[#787268] leading-relaxed">
-                                {item.diagram.note}
-                              </p>
-                            </div>
-                          )}
+                            );
+                          })()}
 
                           {item.links && item.links.length > 0 && (
                             <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-2">

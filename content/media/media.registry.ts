@@ -109,6 +109,18 @@ export const MEDIA_REGISTRY: readonly MediaAsset[] = [
     regionAttribution: 'GENERAL_REFERENCE',
   },
   {
+    imageId: 'wall-preparation-comparison',
+    filePath: '/images/allcare/web/wall-preparation-comparison.webp',
+    width: 1024,
+    height: 524,
+    defaultAlt: '손상된 기존 벽면에 단순 덧칠한 경우와 벽면 정리 및 보수 후 탄성코트로 마감한 경우의 단면 비교 개념도',
+    role: 'CONTENT',
+    source: '운영자 직접 제공 설명용 3D 벽면 단면 비교 개념도 (실제 현장 사진 아님, WebP 최적화본)',
+    approvedForPublic: true,
+    usageScope: 'GLOBAL',
+    regionAttribution: 'GENERAL_REFERENCE',
+  },
+  {
     imageId: 'ba-01-before',
     filePath: '/images/allcare/web/ba-01-before.jpg',
     width: 1280,

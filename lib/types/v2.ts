@@ -383,6 +383,8 @@ export interface GallerySectionData {
 }
 
 export interface WallPrepDiagramData {
+  readonly imageId?: string;
+  readonly imageAlt?: string;
   readonly leftTitle: string;
   readonly leftLayers: readonly string[];
   readonly leftCaption: string;

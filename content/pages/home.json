@@ -162,6 +162,8 @@
           "title": "덧칠보다 중요한 밑작업",
           "description": "손상된 기존 마감을 그대로 덮기보다 필요한 부분을 정리하고 보수한 후 시공합니다.",
           "diagram": {
+            "imageId": "wall-preparation-comparison",
+            "imageAlt": "손상된 기존 벽면에 단순 덧칠한 경우와 벽면 정리 및 보수 후 탄성코트로 마감한 경우의 단면 비교 개념도",
             "leftTitle": "단순 덧칠",
             "leftLayers": ["새로운 마감", "손상된 기존 마감", "벽면"],
             "leftCaption": "손상된 부분이 남음",

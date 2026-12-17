@@ -1070,6 +1070,34 @@ runTest('29. Home Content & Visual Redesign QA (STEP 08-04-07-L0-01)', () => {
   // 4. Zero SERVICES_ONLY images referenced on Home
   const homeJsonStr = JSON.stringify(home);
   assert.ok(!/svc-img-/.test(homeJsonStr), 'Home page must not use SERVICES_ONLY images');
+
+  // 5. Wall Preparation Infographic image renders with exact Alt, Caption, sr-only summary & no visual HTML duplication (STEP L0-01-A)
+  assert.ok(html.includes('/images/allcare/web/wall-preparation-comparison.webp'), 'Wall diagram WebP must render in Home SSR HTML');
+  assert.ok(
+    html.includes('손상된 기존 벽면에 단순 덧칠한 경우와 벽면 정리 및 보수 후 탄성코트로 마감한 경우의 단면 비교 개념도'),
+    'Wall diagram exact Alt must render'
+  );
+  assert.ok(html.includes('sr-only'), 'Accessible sr-only diagram text must be preserved');
+  assert.ok(!html.includes('role="list" aria-label="단순 덧칠"'), 'HTML diagram must not visually duplicate when imageId is active');
+
+  // 6. Existing HTML diagram fallback still works when diagram.imageId is omitted
+  const htmlFallbackHome: PageDocument = {
+    ...home,
+    sections: home.sections.map((s) =>
+      s.type === 'bento_grid'
+        ? {
+            ...s,
+            items: s.items.map((it) =>
+              it.diagram ? { ...it, diagram: { ...it.diagram, imageId: undefined } } : it
+            ),
+          }
+        : s
+    ),
+  };
+  const fallbackHtml = renderToStaticMarkup(
+    React.createElement(V2SectionRenderer, { page: htmlFallbackHome, allPages: prodPages, includeUnpublished: true })
+  );
+  assert.ok(fallbackHtml.includes('role="list" aria-label="단순 덧칠"'), 'HTML fallback diagram must still render when imageId is omitted');
 });
 
 // ============================================================================

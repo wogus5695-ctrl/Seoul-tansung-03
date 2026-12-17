@@ -267,6 +267,7 @@ export function validateV2Site(input: ValidatorInput): ValidationReport {
       if (sec.type === 'bento_grid') {
         for (const item of sec.items) {
           if (item.imageId) referencedImageIds.add(item.imageId);
+          if (item.diagram?.imageId) referencedImageIds.add(item.diagram.imageId);
         }
       }
     }
