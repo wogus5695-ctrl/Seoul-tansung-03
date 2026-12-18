@@ -1628,8 +1628,16 @@ runTest('34. Regional Keyword Template Master & Full Rollout QA (STEP L2-A / L2-
       assert.ok(html.includes('/images/allcare/web/svc-img-07.jpg'), `Missing approved svc-img-07 on ${p.path}`);
     }
 
-    // No Bulgwang hardcoding on non-Bulgwang pages
-    if (p.regionId !== 'seoul-eunpyeonggu-bulgwangdong' && p.regionId !== 'seoul-eunpyeonggu') {
+    // No Bulgwang hardcoding on non-Bulgwang & non-adjacent pages (true bordering dongs link to Bulgwang legitimately)
+    const bulgwangNeighbors = new Set([
+      'seoul-eunpyeonggu-bulgwangdong',
+      'seoul-eunpyeonggu',
+      'seoul-eunpyeonggu-daejodong',
+      'seoul-eunpyeonggu-galhyeondong',
+      'seoul-eunpyeonggu-nokbeondong',
+      'seoul-eunpyeonggu-jingwandong',
+    ]);
+    if (!p.regionId || !bulgwangNeighbors.has(p.regionId)) {
       assert.ok(!html.includes('불광동 탄성코트'), `Unexpected Bulgwang leak on ${p.path}`);
     }
     verifiedActiveSsr++;
@@ -2245,6 +2253,77 @@ try {
     assert.ok(!fullSitemap.includes('gwahaedong') && !fullSitemap.includes('ogokdong') && !fullSitemap.includes('osoedong'));
     assert.ok(!fullSitemap.includes('/cases'));
     assert.ok(!fullSitemap.includes('vercel.app'));
+  });
+
+  runTest('39. Adjacent Regional Service Internal Linking QA (STEP 08-04-09 TASK A)', () => {
+    const SIDO_SET = new Set(['seoul', 'incheon', 'gyeonggi']);
+    const regionById = new Map(REGION_REGISTRY.map((r) => [r.regionId, r]));
+    const pubDetailPages = prodPages.filter(
+      (p) =>
+        (p.pageType === 'AREA' || p.pageType === 'SERVICE_AREA') &&
+        p.regionId &&
+        !SIDO_SET.has(p.regionId) &&
+        p.governance.visibility === 'PUBLIC'
+    );
+    assert.equal(pubDetailPages.length, 235, 'Published regional detail pages must remain 235');
+
+    let totalAdjLinks = 0;
+    let pagesWithAdj = 0;
+
+    for (const p of pubDetailPages) {
+      const links = getRegionalCrossLinks({
+        page: p,
+        pages: prodPages,
+        regions: REGION_REGISTRY,
+        includeUnpublished: false,
+      });
+      const adj = links.filter((l) => l.relation === 'RELATED_REGION');
+      assert.ok(adj.length <= 5, `Max 5 adjacent links exceeded on ${p.path}: ${adj.length}`);
+      const hrefs = new Set(links.map((l) => l.href));
+      assert.equal(hrefs.size, links.length, `Duplicate href in crossLinks on ${p.path}`);
+      assert.ok(!hrefs.has(p.path), `Self-referencing link on ${p.path}`);
+
+      const curReg = regionById.get(p.regionId!);
+      for (const a of adj) {
+        const targetDoc = getPageByPath(a.href, { pages: prodPages, includeUnpublished: false });
+        assert.ok(targetDoc, `Adjacent link target must be PUBLIC/accessible: ${a.href}`);
+        assert.equal(targetDoc.pageType, p.pageType, `Same pageType required: ${p.path} -> ${a.href}`);
+        if (p.pageType === 'SERVICE_AREA') {
+          assert.equal(targetDoc.serviceIds?.[0], p.serviceIds?.[0], `Same serviceId required: ${p.path} -> ${a.href}`);
+        }
+        const targetReg = regionById.get(targetDoc.regionId!);
+        assert.equal(targetReg?.level, curReg?.level, `Same level required: ${p.path} -> ${a.href}`);
+        assert.equal(targetReg?.serviceCoverage?.status, 'CONFIRMED', `CONFIRMED target required: ${a.href}`);
+        assert.ok(!a.href.includes('gwahaedong') && !a.href.includes('ogokdong') && !a.href.includes('osoedong'));
+      }
+
+      if (adj.length > 0) pagesWithAdj++;
+      totalAdjLinks += adj.length;
+    }
+
+    assert.equal(pagesWithAdj, 232, '232 of 235 detail pages should have verified adjacent links (excluding 3 gangbuk-gu pages)');
+    assert.ok(totalAdjLinks >= 850, `Expected >=850 total adjacent links, got ${totalAdjLinks}`);
+
+    // Gangbuk-gu (no published bordering Gu) must cleanly omit '인근 지역 시공 안내'
+    const gangbukA = getPageByPath('/areas/seoul-gangbukgu', { pages: prodPages, includeUnpublished: false })!;
+    const gangbukHtml = renderToStaticMarkup(
+      React.createElement(V2SectionRenderer, { page: gangbukA, allPages: prodPages, includeUnpublished: false })
+    );
+    assert.ok(!gangbukHtml.includes('인근 지역 시공 안내'), 'Gangbuk-gu must omit adjacent block when 0 verified neighbors');
+
+    // Bulgwang-dong A/B/C must render '인근 지역 시공 안내' with verified same-service neighbors in SSR HTML
+    for (const [sp, expectedHref] of [
+      ['/areas/seoul-eunpyeonggu-bulgwangdong', '/areas/seoul-eunpyeonggu-daejodong'],
+      ['/services/balcony/seoul-eunpyeonggu-bulgwangdong', '/services/balcony/seoul-eunpyeonggu-daejodong'],
+      ['/services/recoating/seoul-eunpyeonggu-bulgwangdong', '/services/recoating/seoul-eunpyeonggu-daejodong'],
+    ]) {
+      const doc = getPageByPath(sp, { pages: prodPages, includeUnpublished: false })!;
+      const html = renderToStaticMarkup(
+        React.createElement(V2SectionRenderer, { page: doc, allPages: prodPages, includeUnpublished: false })
+      );
+      assert.ok(html.includes('인근 지역 시공 안내'), `Missing 인근 지역 시공 안내 on ${sp}`);
+      assert.ok(html.includes(`href="${expectedHref}"`), `Missing adjacent link ${expectedHref} on ${sp}`);
+    }
   });
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });

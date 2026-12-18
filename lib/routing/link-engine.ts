@@ -1,9 +1,11 @@
 import { SERVICE_REGISTRY } from '../../content/services/services.registry';
 import { REGION_REGISTRY } from '../../content/regions/regions.registry';
+import { REGION_ADJACENCY_MAP } from '../../content/regions/region-adjacency';
 import { MediaAsset, PageDocument, RegionDefinition, ServiceDefinition } from '../types/v2';
 import { MEDIA_REGISTRY } from '../../content/media/media.registry';
 import { getApprovedMediaAsset } from '../content/image-engine';
 import { isLocalPreviewEnabled, isPageAccessible } from '../content/page-registry';
+import { evaluatePageIndexing } from '../seo/indexing-engine';
 
 /**
  * M05. LINK ENGINE
@@ -264,6 +266,42 @@ export function getRegionalCrossLinks(params: {
   const isServiceArea = params.page.pageType === 'SERVICE_AREA';
   const currentPrimarySvc = params.page.serviceIds?.[0];
 
+  const currentRegionMeta = hierarchy.current;
+  const regionById = new Map(regions.map((r) => [r.regionId, r]));
+
+  const isEligibleAdjacentTarget = (target: PageDocument): boolean => {
+    if (!target.regionId) return false;
+    const targetRegion = regionById.get(target.regionId);
+    if (!targetRegion || !currentRegionMeta) return false;
+    // RULE 02: strictly same administrative level (DONG <-> DONG, SIGUGUN <-> SIGUGUN; never on SIDO hubs)
+    if (currentRegionMeta.level === 'SIDO' || targetRegion.level !== currentRegionMeta.level) {
+      return false;
+    }
+    // RULE 04: in production mode, require CONFIRMED coverage & full sitemap/index eligibility
+    if (!includeUnpublished) {
+      if (targetRegion.serviceCoverage?.status !== 'CONFIRMED') return false;
+      if (!evaluatePageIndexing(target).isSitemapEligible) return false;
+    }
+    return true;
+  };
+
+  const getAdjacentCandidateIds = (): string[] => {
+    if (!currentRegionMeta || currentRegionMeta.level === 'SIDO') return [];
+    const ordered: string[] = [];
+    const seen = new Set<string>([currentRegionId]);
+    for (const rid of [
+      ...(REGION_ADJACENCY_MAP[currentRegionId] ?? []),
+      ...(currentRegionMeta.adjacentRegionIds ?? []),
+      ...(params.page.relatedRegionIds ?? []),
+    ]) {
+      if (!seen.has(rid)) {
+        seen.add(rid);
+        ordered.push(rid);
+      }
+    }
+    return ordered;
+  };
+
   if (isServiceArea && currentPrimarySvc) {
     // On TYPE B/C (/services/{svc}/{region}):
     // 1. Same region's main AREA page (/areas/{region})
@@ -301,6 +339,23 @@ export function getRegionalCrossLinks(params: {
       if (childSvcPage) pushIfNew('CHILD_REGION', childSvcPage);
     }
 
+    // 5. RELATED_REGION: Adjacent same-level regions' SAME service pages (max 5, RULE 01-04)
+    let addedAdjacent = 0;
+    for (const rid of getAdjacentCandidateIds()) {
+      if (addedAdjacent >= 5) break;
+      const adjSvcPage = accessibleAreaPages.find(
+        (p) =>
+          p.pageType === 'SERVICE_AREA' &&
+          p.regionId === rid &&
+          p.serviceIds?.[0] === currentPrimarySvc &&
+          isEligibleAdjacentTarget(p)
+      );
+      if (adjSvcPage) {
+        pushIfNew('RELATED_REGION', adjSvcPage);
+        addedAdjacent++;
+      }
+    }
+
     return results;
   }
 
@@ -328,16 +383,17 @@ export function getRegionalCrossLinks(params: {
     if (childPage) pushIfNew('CHILD_REGION', childPage);
   }
 
-  // 4. RELATED_REGION (explicit page.relatedRegionIds + registry adjacentRegionIds)
-  const relatedIds = new Set<string>([
-    ...(params.page.relatedRegionIds ?? []),
-    ...(hierarchy.current?.adjacentRegionIds ?? []),
-  ]);
-  for (const rid of relatedIds) {
+  // 4. RELATED_REGION: Adjacent same-level regions' SAME service (AREA) pages (max 5, RULE 01-04)
+  let addedAdjacent = 0;
+  for (const rid of getAdjacentCandidateIds()) {
+    if (addedAdjacent >= 5) break;
     const relPage = accessibleAreaPages.find(
-      (p) => p.pageType === 'AREA' && p.regionId === rid
+      (p) => p.pageType === 'AREA' && p.regionId === rid && isEligibleAdjacentTarget(p)
     );
-    if (relPage) pushIfNew('RELATED_REGION', relPage);
+    if (relPage) {
+      pushIfNew('RELATED_REGION', relPage);
+      addedAdjacent++;
+    }
   }
 
   return results;

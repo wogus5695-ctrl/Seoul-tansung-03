@@ -1795,7 +1795,10 @@ export function V2SectionRenderer({
                 RELATED_REGION: '관련 지역',
               };
               const childLinks = crossLinks.filter((l) => l.relation === 'CHILD_REGION');
-              const primaryCrossLinks = crossLinks.filter((l) => l.relation !== 'CHILD_REGION');
+              const adjacentLinks = crossLinks.filter((l) => l.relation === 'RELATED_REGION');
+              const primaryCrossLinks = crossLinks.filter(
+                (l) => l.relation !== 'CHILD_REGION' && l.relation !== 'RELATED_REGION'
+              );
 
               return (
                 <section
@@ -1834,6 +1837,26 @@ export function V2SectionRenderer({
                             <span aria-hidden="true" className="text-[#5A6550]">→</span>
                           </Link>
                         ))}
+                      </div>
+                    )}
+
+                    {adjacentLinks.length > 0 && (
+                      <div className="space-y-3 pt-3 border-t border-[#E2DBD0]">
+                        <h3 className="text-xs font-semibold tracking-wide text-[#5A6550]">
+                          인근 지역 시공 안내
+                        </h3>
+                        <div className="flex flex-wrap gap-2.5">
+                          {adjacentLinks.map((lnk) => (
+                            <Link
+                              key={lnk.href}
+                              href={lnk.href}
+                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E2DBD0] bg-white text-sm font-semibold text-[#1F241E] hover:border-[#3F4A38] hover:text-[#283024] transition-colors"
+                            >
+                              <span>{lnk.label}</span>
+                              <span aria-hidden="true" className="text-[#5A6550]">→</span>
+                            </Link>
+                          ))}
+                        </div>
                       </div>
                     )}
 
