@@ -37,6 +37,7 @@ export function HomeBeforeAfterShowcase({
   const [sliderPos, setSliderPos] = useState(50);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isInteracting, setIsInteracting] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -72,13 +73,13 @@ export function HomeBeforeAfterShowcase({
 
   // 6-second auto-advance, paused while interacting / dragging / reducedMotion
   useEffect(() => {
-    if (!isPlaying || isInteracting || reducedMotion || count <= 1) return;
+    if (!isPlaying || isInteracting || isDragging || reducedMotion || count <= 1) return;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % count);
       setSliderPos(50);
     }, 6000);
     return () => window.clearInterval(timer);
-  }, [isPlaying, isInteracting, reducedMotion, count]);
+  }, [isPlaying, isInteracting, isDragging, reducedMotion, count]);
 
   if (count === 0) return null;
 
@@ -179,7 +180,7 @@ export function HomeBeforeAfterShowcase({
             </button>
           )}
 
-          {/* Center Focused Showcase Card */}
+          {/* Center Focused Showcase Card — Unified Interactive Drag Slider */}
           <div
             className="w-full max-w-[760px] rounded-2xl border border-[#E2DBD0] bg-white overflow-hidden shadow-sm"
             onTouchStart={(e) => {
@@ -196,113 +197,106 @@ export function HomeBeforeAfterShowcase({
               }
             }}
           >
-            {active.comparisonMode === 'slider' ? (
-              <div
-                ref={stageRef}
-                className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE5DC] select-none touch-pan-y cursor-ew-resize"
-                onPointerDown={(e) => {
-                  draggingSlider.current = true;
-                  setIsInteracting(true);
-                  updateSliderFromClientX(e.clientX);
-                }}
-                onPointerMove={(e) => {
-                  if (!draggingSlider.current) return;
-                  updateSliderFromClientX(e.clientX);
-                }}
-                onPointerUp={() => {
-                  draggingSlider.current = false;
-                }}
-                onPointerCancel={() => {
-                  draggingSlider.current = false;
-                }}
-              >
-                {/* AFTER base image */}
-                <img
-                  src={active.afterSrc}
-                  alt={active.afterAlt}
-                  width={active.afterWidth}
-                  height={active.afterHeight}
-                  loading="eager"
-                  className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                />
-
-                {/* BEFORE clipped overlay */}
+            {(() => {
+              const isPortrait = active.beforeHeight > active.beforeWidth && active.afterHeight > active.afterWidth;
+              const imgFitClass = isPortrait ? 'object-contain' : 'object-cover';
+              return (
                 <div
-                  className="absolute inset-0 overflow-hidden pointer-events-none"
-                  style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
+                  ref={stageRef}
+                  data-comparison-mode="slider"
+                  className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE5DC] select-none touch-none cursor-ew-resize"
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onTouchEnd={(e) => e.stopPropagation()}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    draggingSlider.current = true;
+                    setIsDragging(true);
+                    setIsInteracting(true);
+                    try {
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                    } catch {
+                      // Ignore capture errors on synthetic events
+                    }
+                    updateSliderFromClientX(e.clientX);
+                  }}
+                  onPointerMove={(e) => {
+                    if (!draggingSlider.current) return;
+                    e.stopPropagation();
+                    updateSliderFromClientX(e.clientX);
+                  }}
+                  onPointerUp={(e) => {
+                    e.stopPropagation();
+                    draggingSlider.current = false;
+                    setIsDragging(false);
+                  }}
+                  onPointerCancel={(e) => {
+                    e.stopPropagation();
+                    draggingSlider.current = false;
+                    setIsDragging(false);
+                  }}
                 >
-                  <img
-                    src={active.beforeSrc}
-                    alt={active.beforeAlt}
-                    width={active.beforeWidth}
-                    height={active.beforeHeight}
-                    loading="eager"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-
-                {/* Vertical divider & handle */}
-                <div
-                  className="absolute top-0 bottom-0 w-[2px] bg-white/95 shadow-sm pointer-events-none"
-                  style={{ left: `${sliderPos}%` }}
-                >
-                  <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white text-[#1F241E] shadow-md border border-[#E2DBD0] flex items-center justify-center text-xs font-bold">
-                    ↔
-                  </div>
-                </div>
-
-                {/* Badges */}
-                <span className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#1F241E]/75 text-white text-[11px] font-semibold tracking-wider">
-                  BEFORE
-                </span>
-                <span className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#3F4A38]/90 text-white text-[11px] font-semibold tracking-wider">
-                  AFTER
-                </span>
-
-                {/* Accessible keyboard slider control */}
-                <input
-                  type="range"
-                  min={5}
-                  max={95}
-                  value={sliderPos}
-                  aria-label={`${active.spaceTitle} 시공 전후 비교 슬라이더`}
-                  onFocus={() => setIsInteracting(true)}
-                  onBlur={() => setIsInteracting(false)}
-                  onChange={(e) => setSliderPos(Number(e.target.value))}
-                  className="sr-only"
-                />
-              </div>
-            ) : (
-              /* Side-by-side comparison for different camera angles */
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-0.5 bg-[#E2DBD0]">
-                <div className="relative aspect-[4/3] bg-[#EAE5DC] overflow-hidden">
-                  <img
-                    src={active.beforeSrc}
-                    alt={active.beforeAlt}
-                    width={active.beforeWidth}
-                    height={active.beforeHeight}
-                    loading="lazy"
-                    className="w-full h-full object-cover"
-                  />
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#1F241E]/75 text-white text-[11px] font-semibold">
-                    BEFORE
-                  </span>
-                </div>
-                <div className="relative aspect-[4/3] bg-[#EAE5DC] overflow-hidden">
+                  {/* AFTER base image */}
                   <img
                     src={active.afterSrc}
                     alt={active.afterAlt}
                     width={active.afterWidth}
                     height={active.afterHeight}
-                    loading="lazy"
-                    className="w-full h-full object-cover"
+                    loading={activeIndex === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    sizes="(max-width: 768px) 100vw, 760px"
+                    className={`absolute inset-0 w-full h-full ${imgFitClass} pointer-events-none`}
                   />
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#3F4A38]/90 text-white text-[11px] font-semibold">
+
+                  {/* BEFORE clipped overlay */}
+                  <div
+                    className="absolute inset-0 overflow-hidden pointer-events-none"
+                    style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
+                  >
+                    <img
+                      src={active.beforeSrc}
+                      alt={active.beforeAlt}
+                      width={active.beforeWidth}
+                      height={active.beforeHeight}
+                      loading={activeIndex === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      sizes="(max-width: 768px) 100vw, 760px"
+                      className={`w-full h-full ${imgFitClass}`}
+                    />
+                  </div>
+
+                  {/* Vertical divider & handle */}
+                  <div
+                    className="absolute top-0 bottom-0 w-[2px] bg-white/95 shadow-sm pointer-events-none"
+                    style={{ left: `${sliderPos}%` }}
+                  >
+                    <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white text-[#1F241E] shadow-md border border-[#E2DBD0] flex items-center justify-center text-xs font-bold">
+                      ↔
+                    </div>
+                  </div>
+
+                  {/* Badges */}
+                  <span className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#1F241E]/75 text-white text-[11px] font-semibold tracking-wider">
+                    BEFORE
+                  </span>
+                  <span className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#3F4A38]/90 text-white text-[11px] font-semibold tracking-wider">
                     AFTER
                   </span>
+
+                  {/* Accessible keyboard slider control */}
+                  <input
+                    type="range"
+                    min={5}
+                    max={95}
+                    value={sliderPos}
+                    aria-label={`${active.spaceTitle} 시공 전후 비교 슬라이더`}
+                    onFocus={() => setIsInteracting(true)}
+                    onBlur={() => setIsInteracting(false)}
+                    onChange={(e) => setSliderPos(Number(e.target.value))}
+                    className="sr-only"
+                  />
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Caption Bar */}
             <div className="px-5 py-4 sm:px-7 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
@@ -318,9 +312,7 @@ export function HomeBeforeAfterShowcase({
                 <p className="text-xs sm:text-sm text-[#57524A]">{active.summary}</p>
               </div>
               <span className="text-[11px] font-medium text-[#787268] shrink-0">
-                {active.comparisonMode === 'slider'
-                  ? '좌우로 드래그해 전후 비교'
-                  : '촬영 각도 차이로 좌우 비교 제공'}
+                좌우로 드래그해 전후 비교
               </span>
             </div>
           </div>

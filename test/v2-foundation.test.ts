@@ -1306,9 +1306,9 @@ runTest('31. Elastic Coating Service Content & Visual Redesign QA (STEP 08-04-07
     assert.ok(html.includes(snippet), `/services/elastic-coating SSR HTML missing confirmed item: ${snippet}`);
   }
 
-  // 3. Before/After 2-slide preview deduplication: zero duplicate left preview button (이전 현장:), single right preview (다음 현장:)
-  assert.ok(!html.includes('aria-label="이전 현장:'), '2-slide Before/After must NOT render duplicate left preview card');
-  assert.ok(html.includes('aria-label="다음 현장:'), '2-slide Before/After must render single right preview card');
+  // 3. Before/After 7-slide Coverflow renders both left (이전 현장:) and right (다음 현장:) previews
+  assert.ok(html.includes('aria-label="이전 현장:'), '7-slide Before/After must render left preview card');
+  assert.ok(html.includes('aria-label="다음 현장:'), '7-slide Before/After must render right preview card');
 
   // 4. Home `/` 3-slide Before/After still renders BOTH left & right Coverflow previews
   const home = prodPages.find((p) => p.path === '/')!;
@@ -2324,6 +2324,91 @@ try {
       assert.ok(html.includes('인근 지역 시공 안내'), `Missing 인근 지역 시공 안내 on ${sp}`);
       assert.ok(html.includes(`href="${expectedHref}"`), `Missing adjacent link ${expectedHref} on ${sp}`);
     }
+  });
+
+  runTest('40. Before-After Gallery Expansion & Unified Slider QA (STEP 08-04-09 TASK B)', () => {
+    // 1. All 10 new WebP media assets exist on disk and are GLOBAL / GENERAL_REFERENCE / approvedForPublic
+    const newBaIds = [
+      'ba-04-before', 'ba-04-after',
+      'ba-05-before', 'ba-05-after',
+      'ba-06-before', 'ba-06-after',
+      'ba-07-before', 'ba-07-after',
+      'ba-08-before', 'ba-08-after',
+    ];
+    for (const id of newBaIds) {
+      const m = MEDIA_REGISTRY.find((x) => x.imageId === id);
+      assert.ok(m, `Missing media registry entry: ${id}`);
+      assert.equal(m.usageScope, 'GLOBAL', `${id} must be GLOBAL`);
+      assert.equal(m.regionAttribution, 'GENERAL_REFERENCE', `${id} must be GENERAL_REFERENCE`);
+      assert.equal(m.approvedForPublic, true, `${id} must be approvedForPublic`);
+      assert.ok(m.filePath.endsWith('.webp'), `${id} must be WebP: ${m.filePath}`);
+      const diskPath = path.join(process.cwd(), 'public', m.filePath.replace(/^\//, ''));
+      assert.ok(fs.existsSync(diskPath), `Missing WebP file on disk: ${diskPath}`);
+    }
+
+    // 2. Verify expanded slide counts & 100% slider unification (zero side_by_side anywhere)
+    const home = prodPages.find((p) => p.path === '/')!;
+    const elastic = prodPages.find((p) => p.path === '/services/elastic-coating')!;
+    const balcony = prodPages.find((p) => p.path === '/services/balcony')!;
+    const recoating = prodPages.find((p) => p.path === '/services/recoating')!;
+
+    const homeBa = home.sections.find((s) => s.type === 'before_after');
+    const elasticBa = elastic.sections.find((s) => s.type === 'before_after');
+    const balconyBa = balcony.sections.find((s) => s.type === 'before_after');
+    const recoatingBa = recoating.sections.find((s) => s.type === 'before_after');
+
+    assert.ok(homeBa && homeBa.type === 'before_after' && homeBa.items.length === 8, 'Home must have 8 before_after pairs');
+    assert.ok(elasticBa && elasticBa.type === 'before_after' && elasticBa.items.length === 7, 'Elastic coating must have 7 before_after pairs');
+    assert.ok(balconyBa && balconyBa.type === 'before_after' && balconyBa.items.length === 8, 'Balcony must have 8 before_after pairs');
+    assert.equal(recoatingBa, undefined, '/services/recoating must NOT have a before_after section');
+
+    // Check zero side_by_side in any page JSON or HomeBeforeAfterShowcase.tsx
+    for (const p of prodPages) {
+      for (const s of p.sections) {
+        if (s.type === 'before_after') {
+          for (const item of s.items) {
+            assert.notEqual(item.comparisonMode, 'side_by_side', `side_by_side must be removed on ${p.path}`);
+          }
+        }
+      }
+    }
+    const showcaseSrc = fs.readFileSync(
+      path.join(process.cwd(), 'components/v2/home/HomeBeforeAfterShowcase.tsx'),
+      'utf8'
+    );
+    assert.ok(!showcaseSrc.includes("=== 'side_by_side'") && !showcaseSrc.includes("=== 'slider'"), 'HomeBeforeAfterShowcase.tsx must not contain side_by_side rendering branch');
+
+    // 3. Angle disclaimer present on angle-different pairs (ba-03, ba-04, ba-05, ba-08)
+    for (const id of ['ba-03', 'ba-04', 'ba-05', 'ba-08']) {
+      const item = homeBa.items.find((x) => x.id === id);
+      assert.ok(item, `Missing ${id} in home before_after`);
+      assert.ok(
+        item.summary?.includes('촬영 각도에 차이가 있는 시공 전후 사진입니다.'),
+        `${id} must include angle disclaimer note`
+      );
+    }
+
+    // 4. Regional Template A & B resolved sections have 6 unified slider pairs; Template C has none
+    const bulgwangA = prodPages.find((p) => p.path === '/areas/seoul-eunpyeonggu-bulgwangdong')!;
+    const bulgwangB = prodPages.find((p) => p.path === '/services/balcony/seoul-eunpyeonggu-bulgwangdong')!;
+    const bulgwangC = prodPages.find((p) => p.path === '/services/recoating/seoul-eunpyeonggu-bulgwangdong')!;
+    const resA = resolveRegionalTemplateSections(bulgwangA, prodPages, false).find((s) => s.type === 'before_after');
+    const resB = resolveRegionalTemplateSections(bulgwangB, prodPages, false).find((s) => s.type === 'before_after');
+    const resC = resolveRegionalTemplateSections(bulgwangC, prodPages, false).find((s) => s.type === 'before_after');
+    assert.ok(resA && resA.type === 'before_after' && resA.items.length === 6, 'Template A must have 6 before_after pairs');
+    assert.ok(resB && resB.type === 'before_after' && resB.items.length === 6, 'Template B must have 6 before_after pairs');
+    assert.equal(resC, undefined, 'Template C must NOT have before_after section');
+    for (const item of resA.items) {
+      assert.notEqual(item.comparisonMode, 'side_by_side', 'Regional template before_after must not use side_by_side');
+    }
+
+    // 5. Home SSR HTML renders interactive slider & 8 pagination buttons
+    const homeHtml = renderToStaticMarkup(
+      React.createElement(V2SectionRenderer, { page: home, allPages: prodPages, includeUnpublished: false })
+    );
+    assert.ok(homeHtml.includes('data-comparison-mode="slider"'), 'Home before_after must render interactive slider');
+    assert.ok(homeHtml.includes('type="range"'), 'Home before_after must render accessible range input');
+    assert.equal((homeHtml.match(/role="tab"/g) || []).length, 8, 'Home before_after must render 8 slide pagination dots');
   });
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });

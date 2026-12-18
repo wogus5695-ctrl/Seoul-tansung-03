@@ -103,12 +103,67 @@
           "id": "balcony-ba-03",
           "label": "03",
           "spaceTitle": "창호 상단 모서리 벽면 마감",
-          "summary": "창틀 상단 모서리 오염과 노후 도막을 정리해 마감한 다용도 공간 시공 전후",
-          "comparisonMode": "side_by_side",
+          "summary": "창틀 상단 모서리 오염과 노후 도막을 정리해 마감한 다용도 공간 시공 전후 (촬영 각도에 차이가 있는 시공 전후 사진입니다.)",
+          "comparisonMode": "slider",
           "beforeImageId": "ba-03-before",
           "beforeAlt": "시공 전 창호 상단 모서리 오염 벽면",
           "afterImageId": "ba-03-after",
           "afterAlt": "시공 후 정돈된 창호 상단 및 배관 주변 벽면"
+        },
+        {
+          "id": "balcony-ba-04",
+          "label": "04",
+          "spaceTitle": "배관 주변 벽면까지 깔끔하게",
+          "summary": "가스 계량기와 수직 배관 주변 오염 벽면을 정리한 뒤 균일하게 마감한 시공 전후 (촬영 각도에 차이가 있는 시공 전후 사진입니다.)",
+          "comparisonMode": "slider",
+          "beforeImageId": "ba-04-before",
+          "beforeAlt": "탄성코트 시공 전 가스 계량기와 수직 배관 주변 오염된 벽면 상태 일반 참고 사진",
+          "afterImageId": "ba-04-after",
+          "afterAlt": "탄성코트 시공 후 가스 계량기와 배관 주변까지 균일하게 마감된 벽면 일반 참고 사진"
+        },
+        {
+          "id": "balcony-ba-05",
+          "label": "05",
+          "spaceTitle": "손상된 베란다 천장 마감 개선",
+          "summary": "기존 도막이 들뜨고 벗겨진 베란다 천장을 정리하고 균일하게 마감한 시공 전후 (촬영 각도에 차이가 있는 시공 전후 사진입니다.)",
+          "comparisonMode": "slider",
+          "beforeImageId": "ba-05-before",
+          "beforeAlt": "탄성코트 시공 전 도막이 들뜨고 벗겨진 베란다 천장 정리 작업 모습 일반 참고 사진",
+          "afterImageId": "ba-05-after",
+          "afterAlt": "탄성코트 시공 후 조명과 창틀 주변까지 균일하게 마감된 베란다 천장 일반 참고 사진"
+        },
+        {
+          "id": "balcony-ba-06",
+          "label": "06",
+          "spaceTitle": "한층 깔끔해진 베란다 벽면",
+          "summary": "창틀 하단과 모서리 주변 오염 벽면을 정리하고 밝고 균일한 질감으로 정돈한 베란다 시공 전후",
+          "comparisonMode": "slider",
+          "beforeImageId": "ba-06-before",
+          "beforeAlt": "탄성코트 시공 전 창틀 하단과 모서리에 오염 흔적이 있는 베란다 벽면 일반 참고 사진",
+          "afterImageId": "ba-06-after",
+          "afterAlt": "탄성코트 시공 후 창틀 하단과 모서리까지 밝고 깔끔하게 마감된 베란다 벽면 일반 참고 사진"
+        },
+        {
+          "id": "balcony-ba-07",
+          "label": "07",
+          "spaceTitle": "오염된 벽면의 시공 전후",
+          "summary": "창호 인접 벽면의 어두운 오염을 정리하고 탄성코트로 정돈한 시공 전후",
+          "comparisonMode": "slider",
+          "beforeImageId": "ba-07-before",
+          "beforeAlt": "탄성코트 시공 전 창호 인접 면에 어두운 오염이 넓게 분포한 벽면 일반 참고 사진",
+          "afterImageId": "ba-07-after",
+          "afterAlt": "탄성코트 시공 후 선반과 창호 옆 벽면이 균일한 질감으로 정돈된 모습 일반 참고 사진"
+        },
+        {
+          "id": "balcony-ba-08",
+          "label": "08",
+          "spaceTitle": "다용도 공간의 깔끔한 벽면 마감",
+          "summary": "세탁 수전과 다용도실 벽면의 노후 흔적을 정리하고 밝게 마감한 시공 전후 (촬영 각도에 차이가 있는 시공 전후 사진입니다.)",
+          "comparisonMode": "slider",
+          "beforeImageId": "ba-08-before",
+          "beforeAlt": "탄성코트 시공 전 세탁 수전과 벽면에 생활 오염 및 노후 흔적이 남은 다용도실 일반 참고 사진",
+          "afterImageId": "ba-08-after",
+          "afterAlt": "탄성코트 시공 후 벽면과 수전 주변까지 깔끔하게 마감된 다용도실 일반 참고 사진"
         }
       ],
       "disclaimer": "지역이 특정되지 않은 올케어 일반 주거공간 참고 사진입니다."
