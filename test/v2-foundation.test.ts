@@ -21,7 +21,7 @@ import {
   resolveRegionHierarchy,
   getRegionalCrossLinks,
 } from '../lib/routing/link-engine';
-import { resolveSharedSection } from '../content/shared/regional-common-sections';
+import { GLOBAL_BEFORE_AFTER_ITEMS, resolveSharedSection } from '../content/shared/regional-common-sections';
 import { resolveCasesForPage, isCasePublishable } from '../lib/content/case-engine';
 import {
   buildRegionalDraftDocument,
@@ -602,7 +602,7 @@ runTest('22. Regional SEO Content Standard (Isolated Fixtures A-K: Hierarchy, Sa
   const resolvedRef = resolveSharedSection(refSec);
   assert.equal(resolvedRef.type, 'before_after');
   if (resolvedRef.type === 'before_after') {
-    assert.equal(resolvedRef.items.length, 3, 'Shared template items must populate automatically');
+    assert.equal(resolvedRef.items.length, 8, 'Shared template items must populate automatically with all 8 global pairs');
     assert.ok(resolvedRef.disclaimer?.includes('인천 계양구 특정 현장의 시공실적이 아닙니다'), 'Page-level disclaimer override must be preserved');
   }
 
@@ -1433,10 +1433,10 @@ runTest('33. Recoating Service Content & Visual Redesign QA (STEP 08-04-07-L1-C)
   assert.equal(recoating.governance.indexPolicy, 'ALLOW');
   assert.equal(recoating.governance.isOperatorApproved, true);
 
-  // 1. Exact 9-section order (Hero -> Damage Portfolio -> Wall Diagram -> Recoating Scope Guide -> Process Timeline -> Estimate Guide -> FAQ -> Region Navigator -> Existing CTA)
+  // 1. Exact 10-section order (Hero -> Damage Portfolio -> Wall Diagram -> Before/After -> Recoating Scope Guide -> Process Timeline -> Estimate Guide -> FAQ -> Region Navigator -> Existing CTA)
   assert.deepEqual(
     recoating.sections.map((s) => s.type),
-    ['hero', 'gallery', 'wall_prep_diagram', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
+    ['hero', 'gallery', 'wall_prep_diagram', 'before_after', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
   );
 
   const html = renderToStaticMarkup(
@@ -1603,7 +1603,7 @@ runTest('34. Regional Keyword Template Master & Full Rollout QA (STEP L2-A / L2-
         ? ['hero', 'regional_intro', 'before_after', 'gallery', 'comparison', 'wall_prep_diagram', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
         : p.regionalTemplate === 'REGIONAL_TEMPLATE_B'
           ? ['hero', 'regional_intro', 'before_after', 'gallery', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta']
-          : ['hero', 'regional_intro', 'gallery', 'wall_prep_diagram', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta'];
+          : ['hero', 'regional_intro', 'gallery', 'wall_prep_diagram', 'before_after', 'comparison', 'process', 'estimate_guide', 'faq', 'region_links', 'cta'];
     assert.deepEqual(
       resolved.map((s) => s.type),
       expectedOrder,
@@ -1764,21 +1764,21 @@ runTest('35. Metropolitan Hub & Region Directory Redesign QA (STEP 08-04-07-L2-C
     {
       path: '/services/recoating/seoul',
       template: 'METRO_HUB_C',
-      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'gallery', 'wall_prep_diagram', 'comparison', 'region_links', 'cta'],
+      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'gallery', 'wall_prep_diagram', 'before_after', 'comparison', 'region_links', 'cta'],
       otherMetroHrefs: ['/services/recoating/gyeonggi', '/services/recoating/incheon'],
       expectDistrictHref: '/services/recoating/seoul-gangseogu',
     },
     {
       path: '/services/recoating/incheon',
       template: 'METRO_HUB_C',
-      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'gallery', 'wall_prep_diagram', 'comparison', 'region_links', 'cta'],
+      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'gallery', 'wall_prep_diagram', 'before_after', 'comparison', 'region_links', 'cta'],
       otherMetroHrefs: ['/services/recoating/seoul', '/services/recoating/gyeonggi'],
       expectEmptyNotice: true,
     },
     {
       path: '/services/recoating/gyeonggi',
       template: 'METRO_HUB_C',
-      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'gallery', 'wall_prep_diagram', 'comparison', 'region_links', 'cta'],
+      expectedTypes: ['hero', 'regional_intro', 'service_coverage_map', 'gallery', 'wall_prep_diagram', 'before_after', 'comparison', 'region_links', 'cta'],
       otherMetroHrefs: ['/services/recoating/seoul', '/services/recoating/incheon'],
       expectEmptyNotice: true,
     },
@@ -2352,19 +2352,19 @@ try {
     const balcony = prodPages.find((p) => p.path === '/services/balcony')!;
     const recoating = prodPages.find((p) => p.path === '/services/recoating')!;
 
-    const homeBa = home.sections.find((s) => s.type === 'before_after');
-    const elasticBa = elastic.sections.find((s) => s.type === 'before_after');
-    const balconyBa = balcony.sections.find((s) => s.type === 'before_after');
-    const recoatingBa = recoating.sections.find((s) => s.type === 'before_after');
+    const homeBa = resolveRegionalTemplateSections(home, prodPages, false).find((s) => s.type === 'before_after');
+    const elasticBa = resolveRegionalTemplateSections(elastic, prodPages, false).find((s) => s.type === 'before_after');
+    const balconyBa = resolveRegionalTemplateSections(balcony, prodPages, false).find((s) => s.type === 'before_after');
+    const recoatingBa = resolveRegionalTemplateSections(recoating, prodPages, false).find((s) => s.type === 'before_after');
 
     assert.ok(homeBa && homeBa.type === 'before_after' && homeBa.items.length === 8, 'Home must have 8 before_after pairs');
-    assert.ok(elasticBa && elasticBa.type === 'before_after' && elasticBa.items.length === 7, 'Elastic coating must have 7 before_after pairs');
+    assert.ok(elasticBa && elasticBa.type === 'before_after' && elasticBa.items.length === 8, 'Elastic coating must have 8 before_after pairs');
     assert.ok(balconyBa && balconyBa.type === 'before_after' && balconyBa.items.length === 8, 'Balcony must have 8 before_after pairs');
-    assert.equal(recoatingBa, undefined, '/services/recoating must NOT have a before_after section');
+    assert.ok(recoatingBa && recoatingBa.type === 'before_after' && recoatingBa.items.length === 8, 'Recoating must have 8 before_after pairs');
 
     // Check zero side_by_side in any page JSON or HomeBeforeAfterShowcase.tsx
     for (const p of prodPages) {
-      for (const s of p.sections) {
+      for (const s of resolveRegionalTemplateSections(p, prodPages, false)) {
         if (s.type === 'before_after') {
           for (const item of s.items) {
             assert.notEqual(item.comparisonMode, 'side_by_side', `side_by_side must be removed on ${p.path}`);
@@ -2388,16 +2388,16 @@ try {
       );
     }
 
-    // 4. Regional Template A & B resolved sections have 6 unified slider pairs; Template C has none
+    // 4. Regional Template A, B & C resolved sections all have 8 unified slider pairs
     const bulgwangA = prodPages.find((p) => p.path === '/areas/seoul-eunpyeonggu-bulgwangdong')!;
     const bulgwangB = prodPages.find((p) => p.path === '/services/balcony/seoul-eunpyeonggu-bulgwangdong')!;
     const bulgwangC = prodPages.find((p) => p.path === '/services/recoating/seoul-eunpyeonggu-bulgwangdong')!;
     const resA = resolveRegionalTemplateSections(bulgwangA, prodPages, false).find((s) => s.type === 'before_after');
     const resB = resolveRegionalTemplateSections(bulgwangB, prodPages, false).find((s) => s.type === 'before_after');
     const resC = resolveRegionalTemplateSections(bulgwangC, prodPages, false).find((s) => s.type === 'before_after');
-    assert.ok(resA && resA.type === 'before_after' && resA.items.length === 6, 'Template A must have 6 before_after pairs');
-    assert.ok(resB && resB.type === 'before_after' && resB.items.length === 6, 'Template B must have 6 before_after pairs');
-    assert.equal(resC, undefined, 'Template C must NOT have before_after section');
+    assert.ok(resA && resA.type === 'before_after' && resA.items.length === 8, 'Template A must have 8 before_after pairs');
+    assert.ok(resB && resB.type === 'before_after' && resB.items.length === 8, 'Template B must have 8 before_after pairs');
+    assert.ok(resC && resC.type === 'before_after' && resC.items.length === 8, 'Template C must have 8 before_after pairs');
     for (const item of resA.items) {
       assert.notEqual(item.comparisonMode, 'side_by_side', 'Regional template before_after must not use side_by_side');
     }
@@ -2409,6 +2409,70 @@ try {
     assert.ok(homeHtml.includes('data-comparison-mode="slider"'), 'Home before_after must render interactive slider');
     assert.ok(homeHtml.includes('type="range"'), 'Home before_after must render accessible range input');
     assert.equal((homeHtml.match(/role="tab"/g) || []).length, 8, 'Home before_after must render 8 slide pagination dots');
+  });
+
+  runTest('41. Global Before & After Showcase Standardization & Recoating Insertion QA (STEP 08-04-09-C)', () => {
+    // 1. Canonical 8 global pairs & order
+    const canonicalIds = GLOBAL_BEFORE_AFTER_ITEMS.map((i) => i.id);
+    assert.deepEqual(canonicalIds, ['ba-02', 'ba-01', 'ba-03', 'ba-04', 'ba-05', 'ba-06', 'ba-07', 'ba-08']);
+    assert.ok(GLOBAL_BEFORE_AFTER_ITEMS.every((i) => i.comparisonMode === 'slider'));
+
+    const EXCLUDED_PUBLIC_PATHS = new Set(['/services', '/areas', '/about', '/contact']);
+    const publicPages = prodPages.filter((p) => p.governance.visibility === 'PUBLIC');
+    assert.equal(publicPages.length, 252, 'Public V2 pages must remain 252');
+
+    let appliedPages = 0;
+    let recoatingAppliedPages = 0;
+
+    for (const p of publicPages) {
+      const resolved = resolveRegionalTemplateSections(p, prodPages, false);
+      const baSec = resolved.find((s) => s.type === 'before_after');
+
+      if (EXCLUDED_PUBLIC_PATHS.has(p.path)) {
+        assert.equal(baSec, undefined, `Excluded public page ${p.path} must NOT have before_after`);
+        continue;
+      }
+
+      // Every one of the 248 target pages must have the exact 8 canonical pairs in exact order
+      assert.ok(baSec && baSec.type === 'before_after', `Target page ${p.path} missing before_after section`);
+      assert.equal(baSec.heading, '탄성코트로 달라진 우리 집', `Heading mismatch on ${p.path}`);
+      assert.equal(baSec.items.length, 8, `Expected 8 before_after pairs on ${p.path}, got ${baSec.items.length}`);
+      assert.deepEqual(
+        baSec.items.map((i) => i.id),
+        canonicalIds,
+        `Pair order mismatch on ${p.path}`
+      );
+      appliedPages++;
+
+      // Recoating insertion position check: wall_prep_diagram -> before_after -> comparison
+      const isRecoating = p.path === '/services/recoating' || p.serviceIds?.[0] === 'recoating';
+      if (isRecoating) {
+        const types = resolved.map((s) => s.type);
+        const wallIdx = types.indexOf('wall_prep_diagram');
+        const baIdx = types.indexOf('before_after');
+        const compIdx = types.indexOf('comparison');
+        assert.ok(wallIdx >= 0 && baIdx >= 0 && compIdx >= 0, `Missing core recoating section on ${p.path}`);
+        assert.equal(baIdx, wallIdx + 1, `before_after must immediately follow wall_prep_diagram on ${p.path}`);
+        assert.equal(compIdx, baIdx + 1, `comparison (RECOATING_SCOPE_GUIDE) must immediately follow before_after on ${p.path}`);
+        recoatingAppliedPages++;
+      }
+    }
+
+    assert.equal(appliedPages, 248, 'Exactly 248 target pages (1 Home + 3 Services + 9 Metro Hubs + 235 Regional Details) must have unified 8-pair showcase');
+    assert.equal(recoatingAppliedPages, 82, 'Exactly 82 published recoating pages (1 Common + 3 Metro + 78 Details) must have before_after inserted');
+
+    // SSR HTML check on representative recoating pages (Common, Metro, Detail)
+    for (const rp of ['/services/recoating', '/services/recoating/seoul', '/services/recoating/seoul-eunpyeonggu-bulgwangdong']) {
+      const doc = getPageByPath(rp, { pages: prodPages, includeUnpublished: false })!;
+      const html = renderToStaticMarkup(
+        React.createElement(V2SectionRenderer, { page: doc, allPages: prodPages, includeUnpublished: false })
+      );
+      const wallPos = html.indexOf('덧칠보다 중요한 밑작업');
+      const baPos = html.indexOf('탄성코트로 달라진 우리 집');
+      const scopePos = html.indexOf('모든 벽면을 무조건 제거할 필요는 없습니다.');
+      assert.ok(wallPos > 0 && baPos > wallPos && scopePos > baPos, `Recoating SSR section order invalid on ${rp}`);
+      assert.equal((html.match(/role="tab"/g) || []).length, 8, `Expected 8 before_after tabs in SSR HTML on ${rp}`);
+    }
   });
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });

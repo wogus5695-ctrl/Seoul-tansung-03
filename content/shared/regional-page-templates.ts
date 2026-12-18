@@ -12,7 +12,7 @@ import {
   WallPrepDiagramSectionData,
 } from '../../lib/types/v2';
 import { isPageAccessible } from '../../lib/content/page-registry';
-import { resolveSharedSection } from './regional-common-sections';
+import { GLOBAL_BEFORE_AFTER_ITEMS, resolveSharedSection } from './regional-common-sections';
 
 /**
  * Reusable Regional Keyword Template Master (STEP 08-04-07-L2-A)
@@ -26,74 +26,7 @@ import { resolveSharedSection } from './regional-common-sections';
  *    - Dynamic same-region link resolution gated by isPageAccessible().
  */
 
-const SHARED_BEFORE_AFTER_ITEMS = [
-  {
-    id: 'tpl-ba-01',
-    label: '01',
-    spaceTitle: '한층 밝고 깔끔해진 베란다',
-    summary: '노후된 기존 벽면을 정리하고 밝고 균일한 탄성코트로 마감한 일반 참고 사진',
-    comparisonMode: 'slider' as const,
-    beforeImageId: 'ba-02-before',
-    afterImageId: 'ba-02-after',
-    beforeAlt: '일반 주거공간 베란다 탄성코트 시공 전 기존 벽면 상태 참고 사진',
-    afterAlt: '일반 주거공간 베란다 탄성코트 시공 후 정돈된 벽면 상태 참고 사진',
-  },
-  {
-    id: 'tpl-ba-02',
-    label: '02',
-    spaceTitle: '보일러와 배관 주변까지 깔끔하게',
-    summary: '보일러와 배관 주변 오염 벽면을 보양·정리 후 균일하게 마감한 일반 참고 사진',
-    comparisonMode: 'slider' as const,
-    beforeImageId: 'ba-01-before',
-    afterImageId: 'ba-01-after',
-    beforeAlt: '일반 주거공간 보일러실 탄성코트 시공 전 기존 벽면 상태 참고 사진',
-    afterAlt: '일반 주거공간 보일러실 탄성코트 시공 후 정돈된 벽면 상태 참고 사진',
-  },
-  {
-    id: 'tpl-ba-03',
-    label: '03',
-    spaceTitle: '다용도 공간 벽면 마감 (일반 참고)',
-    summary: '일반 주거공간 다용도실 시공 전후 참고 사진 (촬영 각도에 차이가 있는 시공 전후 사진입니다.)',
-    comparisonMode: 'slider' as const,
-    beforeImageId: 'ba-03-before',
-    afterImageId: 'ba-03-after',
-    beforeAlt: '일반 주거공간 다용도실 탄성코트 시공 전 기존 벽면 상태 참고 사진',
-    afterAlt: '일반 주거공간 다용도실 탄성코트 시공 후 정돈된 벽면 상태 참고 사진',
-  },
-  {
-    id: 'tpl-ba-04',
-    label: '04',
-    spaceTitle: '배관 주변 벽면까지 깔끔하게',
-    summary: '가스 계량기와 배관 주변 오염 벽면을 정리해 마감한 일반 참고 사진 (촬영 각도에 차이가 있는 시공 전후 사진입니다.)',
-    comparisonMode: 'slider' as const,
-    beforeImageId: 'ba-04-before',
-    afterImageId: 'ba-04-after',
-    beforeAlt: '일반 주거공간 가스 계량기와 배관 주변 탄성코트 시공 전 벽면 참고 사진',
-    afterAlt: '일반 주거공간 가스 계량기와 배관 주변 탄성코트 시공 후 마감 참고 사진',
-  },
-  {
-    id: 'tpl-ba-05',
-    label: '05',
-    spaceTitle: '손상된 베란다 천장 마감 개선',
-    summary: '도막이 들뜨고 벗겨진 베란다 천장을 정리해 마감한 일반 참고 사진 (촬영 각도에 차이가 있는 시공 전후 사진입니다.)',
-    comparisonMode: 'slider' as const,
-    beforeImageId: 'ba-05-before',
-    afterImageId: 'ba-05-after',
-    beforeAlt: '일반 주거공간 베란다 천장 도막 손상 및 정리 작업 참고 사진',
-    afterAlt: '일반 주거공간 베란다 천장 탄성코트 시공 후 마감 참고 사진',
-  },
-  {
-    id: 'tpl-ba-06',
-    label: '06',
-    spaceTitle: '한층 깔끔해진 베란다 벽면',
-    summary: '창틀 하단과 모서리 오염 벽면을 정리하고 균일하게 마감한 일반 참고 사진',
-    comparisonMode: 'slider' as const,
-    beforeImageId: 'ba-06-before',
-    afterImageId: 'ba-06-after',
-    beforeAlt: '일반 주거공간 창틀 하단 오염이 있는 베란다 시공 전 참고 사진',
-    afterAlt: '일반 주거공간 창틀 하단과 벽면이 정돈된 베란다 시공 후 참고 사진',
-  },
-];
+// Global Before/After 8-pair showcase is centrally managed in regional-common-sections.ts (GLOBAL_BEFORE_AFTER_ITEMS)
 
 const SHARED_SPACE_PORTFOLIO: Omit<GallerySectionData, 'id'> = {
   type: 'gallery',
@@ -606,7 +539,7 @@ export function resolveRegionalTemplateSections(
         heading: '탄성코트로 달라진 우리 집',
         subtitle:
           '오래되고 지저분했던 벽면이 어떻게 달라지는지, 올케어의 실제 시공 전후 사진으로 확인해 보세요.',
-        items: SHARED_BEFORE_AFTER_ITEMS,
+        items: GLOBAL_BEFORE_AFTER_ITEMS,
         disclaimer:
           existingBaDisclaimer ||
           '위 사진은 지역이 특정되지 않은 일반 주거공간 시공 참고 사진이며, 특정 지역의 시공실적이 아닙니다.',
@@ -681,7 +614,7 @@ export function resolveRegionalTemplateSections(
         heading: '탄성코트로 달라진 우리 집',
         subtitle:
           '오래되고 지저분했던 벽면이 어떻게 달라지는지, 올케어의 실제 시공 전후 사진으로 확인해 보세요.',
-        items: SHARED_BEFORE_AFTER_ITEMS,
+        items: GLOBAL_BEFORE_AFTER_ITEMS,
         disclaimer:
           existingBaDisclaimer ||
           '위 사진은 지역이 특정되지 않은 일반 주거공간 참고 사진이며, 특정 지역의 시공실적이 아닙니다.',
@@ -789,11 +722,25 @@ export function resolveRegionalTemplateSections(
       },
     };
 
+    const recoatingMetroBeforeAfter: BeforeAfterSectionData = {
+      id: `${prefix}-recoating-metro-before-after`,
+      type: 'before_after',
+      variant: 'showcase',
+      heading: '탄성코트로 달라진 우리 집',
+      subtitle:
+        '오래되고 지저분했던 벽면이 어떻게 달라지는지, 올케어의 실제 시공 전후 사진으로 확인해 보세요.',
+      items: GLOBAL_BEFORE_AFTER_ITEMS,
+      disclaimer:
+        existingBaDisclaimer ||
+        '위 사진은 지역이 특정되지 않은 일반 주거공간 시공 참고 사진이며, 특정 지역의 시공실적이 아닙니다.',
+    };
+
     return [
       ...topTwo,
       coverageMap,
       { id: `${prefix}-recoating-metro-damage`, ...SHARED_DAMAGE_PORTFOLIO_REGIONAL },
       { id: `${prefix}-recoating-metro-wall-diagram`, ...SHARED_WALL_DIAGRAM },
+      recoatingMetroBeforeAfter,
       scopeGuide,
       compactDirectory,
       ...metroTail,
@@ -808,7 +755,7 @@ export function resolveRegionalTemplateSections(
       heading: '탄성코트로 달라진 우리 집',
       subtitle:
         '오래되고 지저분했던 벽면이 어떻게 달라지는지, 올케어의 실제 시공 전후 사진으로 확인해 보세요.',
-      items: SHARED_BEFORE_AFTER_ITEMS,
+      items: GLOBAL_BEFORE_AFTER_ITEMS,
       disclaimer:
         existingBaDisclaimer ||
         '위 사진은 지역이 특정되지 않은 일반 주거공간 시공 참고 사진이며, 특정 지역의 시공실적이 아닙니다.',
@@ -891,7 +838,7 @@ export function resolveRegionalTemplateSections(
       heading: '탄성코트로 달라진 우리 집',
       subtitle:
         '오래되고 지저분했던 벽면이 어떻게 달라지는지, 올케어의 실제 시공 전후 사진으로 확인해 보세요.',
-      items: SHARED_BEFORE_AFTER_ITEMS,
+      items: GLOBAL_BEFORE_AFTER_ITEMS,
       disclaimer:
         existingBaDisclaimer ||
         '위 사진은 지역이 특정되지 않은 일반 주거공간 참고 사진이며, 특정 지역의 시공실적이 아닙니다.',
@@ -1011,10 +958,24 @@ export function resolveRegionalTemplateSections(
     },
   };
 
+  const recoatingTplBeforeAfter: BeforeAfterSectionData = {
+    id: `${prefix}-recoating-tpl-before-after`,
+    type: 'before_after',
+    variant: 'showcase',
+    heading: '탄성코트로 달라진 우리 집',
+    subtitle:
+      '오래되고 지저분했던 벽면이 어떻게 달라지는지, 올케어의 실제 시공 전후 사진으로 확인해 보세요.',
+    items: GLOBAL_BEFORE_AFTER_ITEMS,
+    disclaimer:
+      existingBaDisclaimer ||
+      '위 사진은 지역이 특정되지 않은 일반 주거공간 시공 참고 사진이며, 특정 지역의 시공실적이 아닙니다.',
+  };
+
   return [
     ...topTwo,
     { id: `${prefix}-recoating-tpl-damage`, ...SHARED_DAMAGE_PORTFOLIO_REGIONAL },
     { id: `${prefix}-recoating-tpl-wall-diagram`, ...SHARED_WALL_DIAGRAM },
+    recoatingTplBeforeAfter,
     scopeGuide,
     { id: `${prefix}-recoating-tpl-process`, ...SHARED_PROCESS_RECOATING_REGIONAL },
     { id: `${prefix}-recoating-tpl-estimate`, ...SHARED_ESTIMATE_RECOATING },

@@ -95,6 +95,16 @@
       }
     },
     {
+      "id": "recoating-before-after",
+      "type": "before_after",
+      "sharedRefId": "global-before-after-showcase",
+      "variant": "showcase",
+      "heading": "탄성코트로 달라진 우리 집",
+      "subtitle": "오래되고 지저분했던 벽면이 어떻게 달라지는지, 올케어의 실제 시공 전후 사진으로 확인해 보세요.",
+      "items": [],
+      "disclaimer": "지역이 특정되지 않은 올케어 일반 주거공간 참고 사진입니다."
+    },
+    {
       "id": "recoating-scope-guide",
       "type": "comparison",
       "variant": "wall_condition_selector",
