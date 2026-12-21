@@ -1,0 +1,138 @@
+{
+  "pageId": "page-service-recoating-seoul-dobonggu-changdong",
+  "pageType": "SERVICE_AREA",
+  "path": "/services/recoating/seoul-dobonggu-changdong",
+  "regionalTemplate": "REGIONAL_TEMPLATE_C",
+  "primaryKeyword": "창동 탄성코트 재시공",
+  "relatedKeywords": [
+    "서울 도봉구 창동 탄성코트 재시공",
+    "창동 베란다 탄성코트 벗겨짐",
+    "창동 탄성코트 들뜸 보수",
+    "창동 기존 도막 제거 재시공"
+  ],
+  "searchIntent": {
+    "intentKey": "seoul-dobonggu-changdong::recoating",
+    "summary": "서울특별시 도봉구 창동 기존 탄성코트 들뜸·박리·벗겨짐 상태 진단, 제거 범위 판단 및 재시공 안내",
+    "candidateQueries": [
+      "창동 탄성코트 재시공",
+      "서울 도봉구 창동 탄성코트 재시공",
+      "창동 탄성코트 들뜸"
+    ]
+  },
+  "serviceIds": [
+    "recoating"
+  ],
+  "regionId": "seoul-dobonggu-changdong",
+  "seo": {
+    "title": "서울 도봉구 창동 탄성코트 재시공 안내 | 올케어",
+    "description": "서울 도봉구 창동 기존 탄성코트 들뜸·박리·벗겨짐 재시공 안내. 단순 덧칠과 재시공의 차이, 필요한 기존 도막 정리와 바탕면 보수 기준을 확인해 보세요.",
+    "ogImageId": "service-recoating-card"
+  },
+  "h1": "서울 도봉구 창동 탄성코트 재시공 올케어",
+  "sections": [
+    {
+      "id": "seoul-dobonggu-changdong-recoating-hero",
+      "type": "hero",
+      "variant": "regional_centered",
+      "eyebrow": "서울 도봉구 창동 · RECOATING",
+      "heading": "서울 도봉구 창동 탄성코트 재시공 올케어",
+      "subtitle": "들뜸 · 박리 · 벗겨짐 · 바탕면 정리",
+      "showCta": true,
+      "primaryCtaLabel": "카카오톡 사진 상담",
+      "imageId": "service-recoating-card"
+    },
+    {
+      "id": "seoul-dobonggu-changdong-c-regional-intro",
+      "type": "regional_intro",
+      "eyebrow": "도봉구 창동 탄성코트 재시공",
+      "heading": "부분 보수 vs 전체 재시공, 창동 탄성코트 재시공 기준",
+      "paragraphs": [
+        "베란다 한쪽 벽면만 들뜨거나 창틀 아래쪽만 까졌을 때 부분 보수만으로 해결하고 싶은 마음이 들기 마련입니다. 하지만 기존 도막의 변색 정도와 입자 질감 차이 때문에 부분 작업은 경계가 눈에 띄기 쉽고, 주변부도 이미 약해졌을 가능성이 높습니다.",
+        "창동 탄성코트 재시공 전 올케어는 벽면 전체의 부착력을 점검해 국소 보수가 가능한지, 전체 바탕면 정리 후 재도포가 나은지 명확히 짚어드립니다. 장기적인 마감 완성도를 기준으로 가장 합리적인 방안을 안내받으실 수 있습니다."
+      ],
+      "imageId": "content-final-cta",
+      "imageAlt": "창호 하단의 기존 도막 박리와 오염이 발생한 벽면",
+      "imageCaption": "※ 일반 주거공간 기존 도막 손상 상태 참고 사진 (도봉구 창동 특정 현장 아님)"
+    },
+    {
+      "id": "seoul-dobonggu-changdong-recoating-damage",
+      "type": "gallery",
+      "sharedRefId": "regional-recoating-damage-gallery",
+      "variant": "asymmetric",
+      "heading": "창동 재시공이 필요한 기존 도막 손상 유형",
+      "subtitle": "도봉구 창동 재시공 상담에서 주로 확인하는 들뜸·박리·창호 하단 오염 상태를 참고 사진으로 정리했습니다. (일반 참고 사진)",
+      "items": []
+    },
+    {
+      "id": "seoul-dobonggu-changdong-recoating-compare",
+      "type": "comparison",
+      "sharedRefId": "regional-recoating-overcoat-vs-recoat",
+      "variant": "two_col_guide",
+      "heading": "단순 덧칠과 탄성코트 재시공의 차이",
+      "items": []
+    },
+    {
+      "id": "seoul-dobonggu-changdong-recoating-process",
+      "type": "process",
+      "sharedRefId": "regional-recoating-process-standard",
+      "heading": "손상 진단부터 필요한 제거·보수, 재도포까지",
+      "steps": []
+    },
+    {
+      "id": "seoul-dobonggu-changdong-recoating-cases",
+      "type": "case_cards",
+      "heading": "도봉구 창동 재시공 시공사례",
+      "subtitle": "도봉구 창동 실제 재시공 사례가 승인되면 자동으로 연결됩니다.",
+      "hideWhenUnapproved": true
+    },
+    {
+      "id": "seoul-dobonggu-changdong-recoating-related-regions",
+      "type": "region_links",
+      "mode": "contextual",
+      "heading": "창동 관련 시공 및 상위 지역 안내",
+      "subtitle": "도봉구 창동 탄성코트 종합·베란다 시공 안내 및 상위 지역 페이지로 이동하실 수 있습니다."
+    },
+    {
+      "id": "seoul-dobonggu-changdong-recoating-faq",
+      "type": "faq",
+      "variant": "split",
+      "heading": "도봉구 창동 탄성코트 재시공\n자주 묻는 질문",
+      "subtitle": "기존 도막 제거 범위, 단순 덧칠 주의사항, 사진 상담 방법을 안내합니다.",
+      "items": [
+        {
+          "question": "기존 탄성코트가 일부만 벗겨졌는데 전체를 다 제거해야 하나요?",
+          "answer": "모든 벽면을 일괄적으로 전면 제거하는 것은 아닙니다. 접착력이 약해진 들뜸·박리 구간을 선별 정리하고 바탕면 보수 후 재시공 범위를 판단합니다."
+        },
+        {
+          "question": "들뜬 벽면 위에 새 탄성코트를 그냥 덧칠하면 안 되나요?",
+          "answer": "접착력이 떨어진 기존 도막 위에 덧칠하면 새 도료까지 함께 박리될 가능성이 높아, 손상 구간 정리와 바탕면 보수가 선행되어야 합니다."
+        },
+        {
+          "question": "서울 도봉구 창동 재시공 상담 시 어떤 사진을 보내면 되나요?",
+          "answer": "손상이 발생한 벽면 전체 사진 1~2장과 들뜸·박리·균열이 가까이 보이는 근접 사진을 보내주시면 작업 범위를 안내해 드립니다."
+        }
+      ]
+    },
+    {
+      "id": "seoul-dobonggu-changdong-recoating-cta",
+      "type": "cta",
+      "heading": "재시공 범위 상담 안내",
+      "description": "들뜸·박리·균열이 보이는 벽면 전체 및 근접 사진을 보내주시면 필요한 정리 범위와 재시공 기준을 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": false,
+    "showInMainCards": false,
+    "cardLabel": "도봉구 창동 탄성코트 재시공",
+    "cardOrder": 30
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-21",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

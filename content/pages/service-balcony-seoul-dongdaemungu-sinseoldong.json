@@ -1,0 +1,147 @@
+{
+  "pageId": "page-service-balcony-seoul-dongdaemungu-sinseoldong",
+  "pageType": "SERVICE_AREA",
+  "path": "/services/balcony/seoul-dongdaemungu-sinseoldong",
+  "regionalTemplate": "REGIONAL_TEMPLATE_B",
+  "primaryKeyword": "신설동 베란다 탄성코트",
+  "relatedKeywords": [
+    "서울 동대문구 신설동 베란다 탄성코트",
+    "신설동 세탁실 탄성코트",
+    "신설동 입주 전 탄성코트",
+    "신설동 베란다 페인트 시공"
+  ],
+  "searchIntent": {
+    "intentKey": "seoul-dongdaemungu-sinseoldong::balcony",
+    "summary": "서울특별시 동대문구 신설동 베란다·세탁실·다용도실 신규 탄성코트 마감 및 보양·바탕면 준비 안내",
+    "candidateQueries": [
+      "신설동 베란다 탄성코트",
+      "서울 동대문구 신설동 베란다 탄성코트",
+      "신설동 세탁실 탄성코트"
+    ]
+  },
+  "serviceIds": [
+    "balcony"
+  ],
+  "regionId": "seoul-dongdaemungu-sinseoldong",
+  "seo": {
+    "title": "서울 동대문구 신설동 베란다 탄성코트 시공 | 올케어",
+    "description": "서울 동대문구 신설동 아파트 베란다·세탁실·다용도실 탄성코트 시공 안내. 공간별 마감, 창호·가전 보양, 바탕면 준비와 견적 기준을 확인해 보세요.",
+    "ogImageId": "hero-01"
+  },
+  "h1": "서울 동대문구 신설동 베란다 탄성코트 올케어",
+  "sections": [
+    {
+      "id": "seoul-dongdaemungu-sinseoldong-balcony-hero",
+      "type": "hero",
+      "variant": "regional_centered",
+      "eyebrow": "서울 동대문구 신설동 · BALCONY COATING",
+      "heading": "서울 동대문구 신설동 베란다 탄성코트 올케어",
+      "subtitle": "베란다 · 세탁실 · 다용도실 · 벽면 마감",
+      "showCta": true,
+      "primaryCtaLabel": "카카오톡 사진 상담",
+      "imageId": "hero-01"
+    },
+    {
+      "id": "seoul-dongdaemungu-sinseoldong-b-regional-intro",
+      "type": "regional_intro",
+      "eyebrow": "동대문구 신설동 베란다 탄성코트",
+      "heading": "실외기실과 좁은 세탁 공간, 신설동 베란다 탄성코트",
+      "paragraphs": [
+        "도심 복합 주거지의 실외기실과 세탁 베란다는 외부 루버창을 통해 미세먼지와 바깥 공기가 수시로 드나드는 구조가 많습니다. 배관과 설비가 밀집한 좁은 벽면은 기본 페인트만으로는 먼지가 쉽게 쌓이고 닦아내기도 어렵습니다.",
+        "신설동 베란다 탄성코트는 설비 기기와 전선, 창틀을 세밀하게 마스킹한 뒤 구석까지 균일하게 코팅해 관리 부담을 줄여줍니다. 올케어는 협소한 현장에서도 도료 뭉침이나 비산 없이 깔끔한 마감 품질을 유지합니다."
+      ],
+      "imageId": "service-balcony-card",
+      "imageAlt": "탄성코트 시공이 완료된 깨끗한 아파트 베란다 전경 일반 참고 사진",
+      "imageCaption": "※ 일반 주거공간 베란다·세탁실 시공 완료 참고 사진 (동대문구 신설동 특정 현장 아님)"
+    },
+    {
+      "id": "seoul-dongdaemungu-sinseoldong-balcony-spaces",
+      "type": "gallery",
+      "sharedRefId": "regional-spaces-asymmetric",
+      "variant": "asymmetric",
+      "heading": "신설동 베란다·세탁실·다용도실 공간별 마감",
+      "subtitle": "동대문구 신설동의 베란다, 세탁실, 보일러실, 다용도 공간은 외기 노출과 습기 빈도가 달라 공간별 보양과 바탕 정리 방식이 중요합니다.",
+      "items": []
+    },
+    {
+      "id": "seoul-dongdaemungu-sinseoldong-balcony-before-after",
+      "type": "before_after",
+      "sharedRefId": "regional-before-after-reference",
+      "variant": "showcase",
+      "heading": "베란다·세탁실 시공 전후 참고 사진",
+      "subtitle": "일반 주거공간(지역 미특정) 베란다 및 보조공간 시공 전후 참고 사진입니다. 동대문구 신설동 특정 현장 사진은 아닙니다.",
+      "items": [],
+      "disclaimer": "위 사진은 지역이 특정되지 않은 일반 주거공간 참고 사진이며, 동대문구 신설동 실제 시공실적이 아닙니다."
+    },
+    {
+      "id": "seoul-dongdaemungu-sinseoldong-balcony-wall-check",
+      "type": "comparison",
+      "sharedRefId": "regional-balcony-wall-check",
+      "heading": "베란다·세탁실 시공 전 벽면 상태 확인",
+      "items": []
+    },
+    {
+      "id": "seoul-dongdaemungu-sinseoldong-balcony-process",
+      "type": "process",
+      "sharedRefId": "regional-process-standard",
+      "heading": "베란다 탄성코트 시공 진행 절차",
+      "steps": []
+    },
+    {
+      "id": "seoul-dongdaemungu-sinseoldong-balcony-cases",
+      "type": "case_cards",
+      "heading": "동대문구 신설동 베란다 시공사례",
+      "subtitle": "동대문구 신설동 지역 실제 베란다 시공사례가 승인되면 자동으로 연결됩니다.",
+      "hideWhenUnapproved": true
+    },
+    {
+      "id": "seoul-dongdaemungu-sinseoldong-balcony-related-regions",
+      "type": "region_links",
+      "mode": "contextual",
+      "heading": "신설동 관련 시공 및 인근 지역 안내",
+      "subtitle": "동대문구 신설동 탄성코트 종합·재시공 안내 및 상위 지역 페이지로 이동하실 수 있습니다."
+    },
+    {
+      "id": "seoul-dongdaemungu-sinseoldong-balcony-faq",
+      "type": "faq",
+      "variant": "split",
+      "heading": "동대문구 신설동 베란다 탄성코트\n자주 묻는 질문",
+      "subtitle": "입주 전·거주 중 작업, 세탁기·보일러 보양, 재시공 구분 기준을 안내합니다.",
+      "items": [
+        {
+          "question": "서울 동대문구 신설동 입주 전 공실과 거주 중 세대 모두 베란다 시공 상담이 가능한가요?",
+          "answer": "네, 공실과 거주 중 세대 모두 사진 상담을 통해 보양 범위와 작업 가능 일정을 안내해 드립니다."
+        },
+        {
+          "question": "세탁기와 건조기가 설치된 세탁실도 시공할 수 있나요?",
+          "answer": "세탁기·건조기 배치와 작업 공간 여유를 사진으로 확인한 뒤, 보양 후 시공 가능 범위를 사전에 안내해 드립니다."
+        },
+        {
+          "question": "기존에 칠해진 탄성코트가 벗겨진 베란다도 일반 시공으로 가능한가요?",
+          "answer": "기존 탄성 도막이 들뜨거나 박리된 경우에는 일반 시공이 아닌 탄성코트 재시공 방식으로 손상 도막 정리와 바탕 보수가 먼저 필요합니다."
+        }
+      ]
+    },
+    {
+      "id": "seoul-dongdaemungu-sinseoldong-balcony-cta",
+      "type": "cta",
+      "heading": "베란다 시공 상담 안내",
+      "description": "베란다·세탁실 전체 사진과 창호 주변 벽면 사진을 보내주시면 방문 가능 여부와 시공 범위를 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": false,
+    "showInMainCards": false,
+    "cardLabel": "동대문구 신설동 베란다 탄성코트",
+    "cardOrder": 20
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-21",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}

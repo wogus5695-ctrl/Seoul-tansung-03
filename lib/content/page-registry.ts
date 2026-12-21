@@ -42,11 +42,18 @@ export function isPageAllowedInVercelPreview(page: PageDocument): boolean {
   return VERCEL_PREVIEW_ALLOWED_TYPES.has(page.pageType);
 }
 
+let cachedDefaultPages: PageDocument[] | null = null;
+
 export function loadAllPages(pagesDir?: string): PageDocument[] {
   const qaOverride =
     process.env.VERCEL !== '1' && process.env.V2_QA_PAGES_DIR
       ? process.env.V2_QA_PAGES_DIR
       : undefined;
+  const isDefaultLoad = !pagesDir && !qaOverride;
+  if (isDefaultLoad && process.env.NODE_ENV !== 'development' && cachedDefaultPages) {
+    return cachedDefaultPages;
+  }
+
   const resolvedDir = pagesDir ?? qaOverride ?? DEFAULT_PAGES_DIR;
   if (!fs.existsSync(/*turbopackIgnore: true*/ resolvedDir)) {
     return [];
@@ -67,6 +74,10 @@ export function loadAllPages(pagesDir?: string): PageDocument[] {
       path: normalizePath(parsed.path),
       _sourceFile: file,
     });
+  }
+
+  if (isDefaultLoad && process.env.NODE_ENV !== 'development') {
+    cachedDefaultPages = pages;
   }
 
   return pages;

@@ -1,0 +1,147 @@
+{
+  "pageId": "page-service-balcony-seoul-seodaemungu-bukgajwadong",
+  "pageType": "SERVICE_AREA",
+  "path": "/services/balcony/seoul-seodaemungu-bukgajwadong",
+  "regionalTemplate": "REGIONAL_TEMPLATE_B",
+  "primaryKeyword": "북가좌동 베란다 탄성코트",
+  "relatedKeywords": [
+    "서울 서대문구 북가좌동 베란다 탄성코트",
+    "북가좌동 세탁실 탄성코트",
+    "북가좌동 입주 전 탄성코트",
+    "북가좌동 베란다 페인트 시공"
+  ],
+  "searchIntent": {
+    "intentKey": "seoul-seodaemungu-bukgajwadong::balcony",
+    "summary": "서울특별시 서대문구 북가좌동 베란다·세탁실·다용도실 신규 탄성코트 마감 및 보양·바탕면 준비 안내",
+    "candidateQueries": [
+      "북가좌동 베란다 탄성코트",
+      "서울 서대문구 북가좌동 베란다 탄성코트",
+      "북가좌동 세탁실 탄성코트"
+    ]
+  },
+  "serviceIds": [
+    "balcony"
+  ],
+  "regionId": "seoul-seodaemungu-bukgajwadong",
+  "seo": {
+    "title": "서울 서대문구 북가좌동 베란다 탄성코트 시공 | 올케어",
+    "description": "서울 서대문구 북가좌동 아파트 베란다·세탁실·다용도실 탄성코트 시공 안내. 공간별 마감, 창호·가전 보양, 바탕면 준비와 견적 기준을 확인해 보세요.",
+    "ogImageId": "hero-01"
+  },
+  "h1": "서울 서대문구 북가좌동 베란다 탄성코트 올케어",
+  "sections": [
+    {
+      "id": "seoul-seodaemungu-bukgajwadong-balcony-hero",
+      "type": "hero",
+      "variant": "regional_centered",
+      "eyebrow": "서울 서대문구 북가좌동 · BALCONY COATING",
+      "heading": "서울 서대문구 북가좌동 베란다 탄성코트 올케어",
+      "subtitle": "베란다 · 세탁실 · 다용도실 · 벽면 마감",
+      "showCta": true,
+      "primaryCtaLabel": "카카오톡 사진 상담",
+      "imageId": "hero-01"
+    },
+    {
+      "id": "seoul-seodaemungu-bukgajwadong-b-regional-intro",
+      "type": "regional_intro",
+      "eyebrow": "서대문구 북가좌동 베란다 탄성코트",
+      "heading": "수납장 설치 전 미리 챙기는 북가좌동 베란다 탄성코트",
+      "paragraphs": [
+        "베란다에 시스템 선반이나 창고장을 짜 넣을 계획이라면 가구 설치 전에 벽면 마감을 끝내는 순서가 중요합니다. 선반이 벽에 고정된 뒤에는 안쪽 벽면과 모서리를 꼼꼼히 시공하기 어렵고, 추후 가구 구조를 바꿀 때 마감 경계가 그대로 드러납니다.",
+        "북가좌동 베란다 탄성코트 시공 시 올케어는 수납장·가전 배치 예정 구역까지 빠짐없이 마감해 벽면 전체의 통일감을 살립니다. 보양과 건조 일정을 입주 스케줄에 맞춰 조율할 수 있어 후속 공정과의 간섭을 줄여줍니다."
+      ],
+      "imageId": "service-balcony-card",
+      "imageAlt": "탄성코트 시공이 완료된 깨끗한 아파트 베란다 전경 일반 참고 사진",
+      "imageCaption": "※ 일반 주거공간 베란다·세탁실 시공 완료 참고 사진 (서대문구 북가좌동 특정 현장 아님)"
+    },
+    {
+      "id": "seoul-seodaemungu-bukgajwadong-balcony-spaces",
+      "type": "gallery",
+      "sharedRefId": "regional-spaces-asymmetric",
+      "variant": "asymmetric",
+      "heading": "북가좌동 베란다·세탁실·다용도실 공간별 마감",
+      "subtitle": "서대문구 북가좌동의 베란다, 세탁실, 보일러실, 다용도 공간은 외기 노출과 습기 빈도가 달라 공간별 보양과 바탕 정리 방식이 중요합니다.",
+      "items": []
+    },
+    {
+      "id": "seoul-seodaemungu-bukgajwadong-balcony-before-after",
+      "type": "before_after",
+      "sharedRefId": "regional-before-after-reference",
+      "variant": "showcase",
+      "heading": "베란다·세탁실 시공 전후 참고 사진",
+      "subtitle": "일반 주거공간(지역 미특정) 베란다 및 보조공간 시공 전후 참고 사진입니다. 서대문구 북가좌동 특정 현장 사진은 아닙니다.",
+      "items": [],
+      "disclaimer": "위 사진은 지역이 특정되지 않은 일반 주거공간 참고 사진이며, 서대문구 북가좌동 실제 시공실적이 아닙니다."
+    },
+    {
+      "id": "seoul-seodaemungu-bukgajwadong-balcony-wall-check",
+      "type": "comparison",
+      "sharedRefId": "regional-balcony-wall-check",
+      "heading": "베란다·세탁실 시공 전 벽면 상태 확인",
+      "items": []
+    },
+    {
+      "id": "seoul-seodaemungu-bukgajwadong-balcony-process",
+      "type": "process",
+      "sharedRefId": "regional-process-standard",
+      "heading": "베란다 탄성코트 시공 진행 절차",
+      "steps": []
+    },
+    {
+      "id": "seoul-seodaemungu-bukgajwadong-balcony-cases",
+      "type": "case_cards",
+      "heading": "서대문구 북가좌동 베란다 시공사례",
+      "subtitle": "서대문구 북가좌동 지역 실제 베란다 시공사례가 승인되면 자동으로 연결됩니다.",
+      "hideWhenUnapproved": true
+    },
+    {
+      "id": "seoul-seodaemungu-bukgajwadong-balcony-related-regions",
+      "type": "region_links",
+      "mode": "contextual",
+      "heading": "북가좌동 관련 시공 및 인근 지역 안내",
+      "subtitle": "서대문구 북가좌동 탄성코트 종합·재시공 안내 및 상위 지역 페이지로 이동하실 수 있습니다."
+    },
+    {
+      "id": "seoul-seodaemungu-bukgajwadong-balcony-faq",
+      "type": "faq",
+      "variant": "split",
+      "heading": "서대문구 북가좌동 베란다 탄성코트\n자주 묻는 질문",
+      "subtitle": "입주 전·거주 중 작업, 세탁기·보일러 보양, 재시공 구분 기준을 안내합니다.",
+      "items": [
+        {
+          "question": "서울 서대문구 북가좌동 입주 전 공실과 거주 중 세대 모두 베란다 시공 상담이 가능한가요?",
+          "answer": "네, 공실과 거주 중 세대 모두 사진 상담을 통해 보양 범위와 작업 가능 일정을 안내해 드립니다."
+        },
+        {
+          "question": "세탁기와 건조기가 설치된 세탁실도 시공할 수 있나요?",
+          "answer": "세탁기·건조기 배치와 작업 공간 여유를 사진으로 확인한 뒤, 보양 후 시공 가능 범위를 사전에 안내해 드립니다."
+        },
+        {
+          "question": "기존에 칠해진 탄성코트가 벗겨진 베란다도 일반 시공으로 가능한가요?",
+          "answer": "기존 탄성 도막이 들뜨거나 박리된 경우에는 일반 시공이 아닌 탄성코트 재시공 방식으로 손상 도막 정리와 바탕 보수가 먼저 필요합니다."
+        }
+      ]
+    },
+    {
+      "id": "seoul-seodaemungu-bukgajwadong-balcony-cta",
+      "type": "cta",
+      "heading": "베란다 시공 상담 안내",
+      "description": "베란다·세탁실 전체 사진과 창호 주변 벽면 사진을 보내주시면 방문 가능 여부와 시공 범위를 안내해 드립니다."
+    }
+  ],
+  "navigation": {
+    "showInHeader": false,
+    "showInFooter": false,
+    "showInMainCards": false,
+    "cardLabel": "서대문구 북가좌동 베란다 탄성코트",
+    "cardOrder": 20
+  },
+  "governance": {
+    "editorialStatus": "DRAFT",
+    "visibility": "PRIVATE",
+    "indexPolicy": "NOINDEX",
+    "contentUpdatedAt": "2026-12-21",
+    "reviewStatus": "PENDING",
+    "isOperatorApproved": false
+  }
+}
