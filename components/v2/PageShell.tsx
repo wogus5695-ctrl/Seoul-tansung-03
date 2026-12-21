@@ -7,6 +7,7 @@ import { isLocalPreviewEnabled, isVercelPreviewEnabled } from '../../lib/content
 import { V2Breadcrumbs } from './common/V2Breadcrumbs';
 import { V2TrackingBridge } from './common/V2TrackingBridge';
 import { V2SectionRenderer } from './sections/V2SectionRenderer';
+import { AboutGreetingContent } from './about/AboutGreetingContent';
 
 interface PageShellProps {
   readonly page: PageDocument;
@@ -48,8 +49,19 @@ export function PageShell({ page, allPages }: PageShellProps) {
       {/* Breadcrumbs */}
       <V2Breadcrumbs items={breadcrumbs} />
 
-      {/* Modular Sections (M03) */}
-      <V2SectionRenderer page={page} allPages={allPages} includeUnpublished={includeUnpublished} />
+      {/* Modular Sections (M03) — Dedicated editorial greeting layout for /about */}
+      {page.pageType === 'ABOUT' ? (
+        <>
+          <AboutGreetingContent page={page} />
+          <V2SectionRenderer
+            page={{ ...page, sections: page.sections.filter((s) => s.type === 'cta') }}
+            allPages={allPages}
+            includeUnpublished={includeUnpublished}
+          />
+        </>
+      ) : (
+        <V2SectionRenderer page={page} allPages={allPages} includeUnpublished={includeUnpublished} />
+      )}
 
       {/* Related Region Links (M05) */}
       {relatedRegions.length > 0 && (

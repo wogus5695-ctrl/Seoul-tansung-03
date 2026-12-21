@@ -31,6 +31,7 @@ import { buildPageMetadata } from '../lib/seo/meta-engine';
 import { buildPageJsonLd } from '../lib/seo/schema-engine';
 import { evaluatePageIndexing, generateSitemapXml, generateRobotsTxt } from '../lib/seo/indexing-engine';
 import { validateV2Site } from '../lib/validation/validator';
+import { PageShell } from '../components/v2/PageShell';
 import {
   classifyRegionalTemplateCandidates,
   resolveRegionalTemplateSections,
@@ -2654,6 +2655,95 @@ try {
       '창호 하단의 기존 도막 박리와 오염이 발생한 벽면',
       'RC-03 generator alt must match accurate final-cta-bg description'
     );
+  });
+
+  runTest('43. About Page Brand Greeting Redesign & Regression Protection (STEP 08-04-11-B)', () => {
+    const aboutDoc = getPageByPath('/about', { pages: prodPages, includeUnpublished: false })!;
+    assert.ok(aboutDoc, '/about page must exist in production pages');
+    assert.equal(aboutDoc.pageType, 'ABOUT');
+
+    // 1. SEO metadata preservation
+    assert.equal(aboutDoc.seo.title, '업체 소개 | 올케어 탄성코트');
+    assert.equal(
+      aboutDoc.seo.description,
+      '주거 공간 베란다·세탁실 벽면 상태를 먼저 확인하고 필요한 바탕면 정리와 탄성코트 시공 범위를 안내하는 올케어서비스 소개 페이지입니다.'
+    );
+    assert.equal(aboutDoc.h1, '올케어 소개');
+    const meta = buildPageMetadata(aboutDoc);
+    assert.equal(meta.alternates?.canonical, 'https://www.allcaretan.co.kr/about');
+
+    // 2. Render actual PageShell SSR HTML
+    const html = renderToStaticMarkup(
+      React.createElement(PageShell, { page: aboutDoc, allPages: prodPages })
+    );
+
+    // 3. Exactly one H1
+    const h1Matches = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/gi) || [];
+    assert.equal(h1Matches.length, 1, 'Expected exactly 1 H1 on /about');
+    assert.ok(h1Matches[0].includes('올케어 소개'), 'H1 must be 올케어 소개');
+
+    // 4. Exact approved copy & paragraph order
+    const orderedCopy = [
+      'ABOUT ALLCARE',
+      '올케어 소개',
+      '공간을 새롭게 만드는 시작,',
+      '탄성코트 전문 시공업체 ',
+      '매일 사용하는 우리 집의 공간은 작은 변화만으로도 새로운 분위기를 만들어낼 수 있습니다.',
+      '오래되어 얼룩진 베란다 벽면부터 새롭게 입주를 준비하는 아파트까지, 깔끔하게 정돈된 공간은 일상에 기분 좋은 변화를 더해줍니다.',
+      '올케어는 베란다, 세탁실, 다용도실 등 주거 공간의 탄성코트 시공을 전문으로 하며, 새로운 공간을 준비하는 고객님부터 오래된 공간을 다시 정리하고 싶은 고객님까지 함께하고 있습니다.',
+      '올케어가 생각하는 좋은 시공',
+      '탄성코트 시공은 단순히 벽면의 색상을 바꾸는 작업이 아닙니다.',
+      '기존 벽면의 상태를 살피고, 공간의 특성과 필요한 밑작업을 고려하여 완성도 높은 마감을 만들어가는 과정입니다.',
+      '올케어는 눈에 보이는 마감뿐만 아니라 시공 후에는 보이지 않는 밑작업의 중요성을 생각합니다.',
+      '기존 도막의 상태와 손상 정도를 확인하고, 현장에 필요한 정리와 보수 과정을 거쳐 깔끔한 공간을 완성하기 위해 노력합니다.',
+      '고객님께 드리는 약속',
+      '같은 베란다라도 공간의 구조와 벽면 상태는 저마다 다릅니다.',
+      '올케어는 고객님의 공간에 필요한 시공 방법을 함께 고민하고, 작업 범위와 시공 과정을 이해하기 쉽게 안내해 드리겠습니다.',
+      '상담부터 시공 마무리까지 세심하게 살피며, 고객님께서 믿고 맡기실 수 있는 탄성코트 전문 시공업체가 되겠습니다.',
+      '우리 집의 새로운 변화를 준비하고 계신다면 올케어와 함께해 주세요.',
+      '올케어를 찾아주신 모든 고객님께 감사드립니다.',
+      '올케어 임직원 일동',
+      '올케어 주요 시공서비스',
+      '우리 집에 필요한 탄성코트 시공서비스를 확인해 보세요.',
+      '사업자 및 상담 정보',
+      '우리 집 벽면 상태부터 편하게 상담해 보세요',
+    ];
+    let lastPos = -1;
+    for (const phrase of orderedCopy) {
+      const idx = html.indexOf(phrase, lastPos + 1);
+      assert.ok(idx > lastPos, `Expected phrase in order on /about: "${phrase}" (idx=${idx}, lastPos=${lastPos})`);
+      lastPos = idx;
+    }
+
+    // 5. Required 3 text service links & NO service image cards
+    assert.ok(html.includes('href="/services/elastic-coating"'), 'Missing /services/elastic-coating link');
+    assert.ok(html.includes('탄성코트 시공 안내'), 'Missing 탄성코트 시공 안내 label');
+    assert.ok(html.includes('href="/services/balcony"'), 'Missing /services/balcony link');
+    assert.ok(html.includes('베란다 탄성코트 시공 안내'), 'Missing 베란다 탄성코트 시공 안내 label');
+    assert.ok(html.includes('href="/services/recoating"'), 'Missing /services/recoating link');
+    assert.ok(html.includes('탄성코트 재시공 안내'), 'Missing 탄성코트 재시공 안내 label');
+    assert.ok(!html.includes('ba-02-after.jpg'), 'Old balcony service card image must be removed from /about');
+    assert.ok(!html.includes('wall-check-bg.jpg'), 'Old recoating service card image must be removed from /about');
+    assert.equal((html.match(/<img\b/gi) || []).length, 0, 'PageShell body on /about must have 0 <img> tags (CTA is CSS background)');
+
+    // 6. Business info & contact links preserved
+    assert.ok(html.includes('올케어서비스 (ALLCARE)'), 'Business name missing');
+    assert.ok(html.includes('김재현'), 'Representative name missing');
+    assert.ok(html.includes('405-15-02677'), 'Business number missing');
+    assert.ok(html.includes('tel:01084926900'), 'Phone link missing');
+    assert.ok(html.includes('https://pf.kakao.com/_txoLNX'), 'Kakao link missing');
+
+    // 7. Existing common about-cta with CSS background-image preserved
+    assert.ok(html.includes('id="about-cta"'), 'about-cta section missing');
+    assert.ok(html.includes('consultation-work-bg.jpg'), 'CTA CSS background missing');
+    assert.ok(!/<img[^>]*consultation-work-bg\.jpg/i.test(html), 'CTA background must remain CSS div, not <img>');
+
+    // 8. Other pages unaffected (e.g., /contact still renders standard V2SectionRenderer)
+    const contactDoc = getPageByPath('/contact', { pages: prodPages, includeUnpublished: false })!;
+    const contactHtml = renderToStaticMarkup(
+      React.createElement(PageShell, { page: contactDoc, allPages: prodPages })
+    );
+    assert.ok(!contactHtml.includes('올케어 임직원 일동'), '/contact must not render AboutGreetingContent');
   });
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
