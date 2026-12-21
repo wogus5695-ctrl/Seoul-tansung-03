@@ -1212,15 +1212,15 @@ runTest('30. Service Directory Content & Visual Redesign QA (STEP 08-04-07-L1-D)
     assert.ok(html.includes(snippet), `/services SSR HTML missing confirmed item: ${snippet}`);
   }
 
-  // 3. Home `/` Service Selector must remain strictly 2-column (no lg:grid-cols-3 regression)
+  // 3. Home `/` Service Selector expanded to 3-column (STEP 08-06-B: elastic-coating, balcony, recoating)
   const home = prodPages.find((p) => p.path === '/')!;
   const homeSvcSec = home.sections.find((s) => s.type === 'service_cards');
   assert.ok(homeSvcSec && homeSvcSec.type === 'service_cards');
-  assert.equal(homeSvcSec.columns, undefined, 'Home service_cards must remain 2-column default');
+  assert.equal(homeSvcSec.columns, 3, 'Home service_cards must use 3-column grid for 3 core services');
   const homeHtml = renderToStaticMarkup(
     React.createElement(V2SectionRenderer, { page: home, allPages: prodPages, includeUnpublished: true })
   );
-  assert.ok(!homeHtml.includes('id="home-services" aria-labelledby="home-services-heading" class="w-full py-16 sm:py-24 lg:py-28 bg-white border-b border-[#E2DBD0]"><div class="v2-container max-w-[1240px] space-y-10 sm:space-y-12 text-left"><div class="max-w-2xl space-y-3"><h2 id="home-services-heading" class="text-[28px] sm:text-[38px] lg:text-[42px] font-bold tracking-tight leading-[1.2] text-[#1F241E] break-keep">우리 집에는 어떤 시공이 필요할까요?</h2></div><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3'));
+  assert.ok(homeHtml.includes('href="/services/elastic-coating"'), 'Home must include /services/elastic-coating card link');
 
   // 4. Wall Condition Selector SVG icon fallback works cleanly when imageId is omitted
   const iconFallbackServices: PageDocument = {
@@ -2861,6 +2861,71 @@ try {
         assert.ok(html.includes(intro.paragraphs[1]), `Missing imported paragraph 2 on ${repPath}`);
       }
     }
+  });
+
+  runTest('45. SERP Technical Optimization: Home 3 Image Cards, Service Cover Alignment, Service.image, Provider @id & OfferCatalog (STEP 08-06-B)', () => {
+    // 1. SERVICE_REGISTRY 3 distinct globally approved real field images
+    assert.equal(SERVICE_REGISTRY.length, 3);
+    const coverIds = SERVICE_REGISTRY.map((s) => s.coverImageId);
+    assert.deepEqual(coverIds, ['hero-01', 'service-balcony-card', 'service-recoating-card']);
+    assert.equal(new Set(coverIds).size, 3, 'All 3 services must have distinct approved cover images');
+
+    // 2. Home (/), /services, /areas all render 3 Structure A (<a href><img/><h3></a>) service links
+    for (const hubPath of ['/', '/services', '/areas']) {
+      const hubDoc = getPageByPath(hubPath, { pages: prodPages, includeUnpublished: false })!;
+      const hubHtml = renderToStaticMarkup(
+        React.createElement(V2SectionRenderer, { page: hubDoc, allPages: prodPages, includeUnpublished: false })
+      );
+      for (const expectedHref of ['/services/elastic-coating', '/services/balcony', '/services/recoating']) {
+        const re = new RegExp(`<a[^>]*href="${expectedHref}"[^>]*>[\\s\\S]*?<img[^>]*src="/images/allcare/web/[^"]+"[^>]*>[\\s\\S]*?<h3[^>]*>[\\s\\S]*?</h3>[\\s\\S]*?</a>`, 'i');
+        assert.ok(re.test(hubHtml), `Structure A image link to ${expectedHref} missing on ${hubPath}`);
+      }
+    }
+
+    // 3. Home Organization hasOfferCatalog with 3 real services; ZERO ItemList anywhere
+    const homeDoc = getPageByPath('/', { pages: prodPages, includeUnpublished: false })!;
+    const homeSchemas = buildPageJsonLd({ page: homeDoc, breadcrumbs: [] });
+    const orgSchema = homeSchemas.find((s) => s['@type'] === 'Organization') as Record<string, unknown>;
+    assert.ok(orgSchema, 'Organization schema missing on Home');
+    assert.equal(orgSchema['@id'], 'https://www.allcaretan.co.kr/#organization');
+    const catalog = orgSchema.hasOfferCatalog as { '@type': string; itemListElement: Array<Record<string, unknown>> };
+    assert.ok(catalog && catalog['@type'] === 'OfferCatalog', 'Organization.hasOfferCatalog missing on Home');
+    assert.equal(catalog.itemListElement.length, 3, 'OfferCatalog must list strictly 3 real services');
+    const offeredNames = catalog.itemListElement.map((o) => (o.itemOffered as Record<string, unknown>).name);
+    assert.deepEqual(offeredNames, ['탄성코트 시공', '베란다 탄성코트', '탄성코트 재시공']);
+    for (const offer of catalog.itemListElement) {
+      const item = offer.itemOffered as Record<string, unknown>;
+      assert.equal(item['@type'], 'Service');
+      assert.ok(String(item.image || '').startsWith('https://www.allcaretan.co.kr/images/allcare/web/'), 'OfferCatalog Service.image must be absolute static URL');
+      assert.deepEqual(item.provider, { '@id': 'https://www.allcaretan.co.kr/#organization' });
+      assert.equal(offer.price, undefined, 'No fabricated price in OfferCatalog');
+    }
+
+    // 4. All 805 PUBLIC SERVICE/AREA/SERVICE_AREA pages emit Service.image & provider.@id; 0 ItemList; 0 OfferCatalog on subpages
+    const publicServicePages = prodPages.filter(
+      (p) =>
+        p.governance.visibility === 'PUBLIC' &&
+        (p.pageType === 'SERVICE' || p.pageType === 'AREA' || p.pageType === 'SERVICE_AREA')
+    );
+    assert.equal(publicServicePages.length, 805, 'Expected strictly 805 PUBLIC Service-schema pages');
+
+    let serviceImageCount = 0;
+    for (const p of publicServicePages) {
+      const schemas = buildPageJsonLd({ page: p, breadcrumbs: buildBreadcrumbs(p, prodPages, false) });
+      assert.ok(!schemas.some((s) => s['@type'] === 'ItemList'), `ItemList must NOT be emitted on ${p.path}`);
+      assert.ok(!schemas.some((s) => s['@type'] === 'OfferCatalog' || s.hasOfferCatalog), `OfferCatalog must NOT repeat on ${p.path}`);
+      const svc = schemas.find((s) => s['@type'] === 'Service') as Record<string, unknown> | undefined;
+      assert.ok(svc, `Missing Service JSON-LD on ${p.path}`);
+      assert.equal(svc['@id'], `https://www.allcaretan.co.kr${p.path}#service`);
+      assert.ok(
+        typeof svc.image === 'string' && svc.image.startsWith('https://www.allcaretan.co.kr/images/allcare/'),
+        `Missing or invalid Service.image on ${p.path}: ${String(svc.image)}`
+      );
+      const prov = svc.provider as Record<string, unknown>;
+      assert.equal(prov['@id'], 'https://www.allcaretan.co.kr/#organization', `Service.provider.@id mismatch on ${p.path}`);
+      serviceImageCount++;
+    }
+    assert.equal(serviceImageCount, 805);
   });
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });

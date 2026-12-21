@@ -11,7 +11,7 @@ export const SERVICE_REGISTRY: readonly ServiceDefinition[] = [
     slug: 'elastic-coating',
     name: '탄성코트',
     shortDescription: '베란다·세탁실·다용도실 일반 시공부터 기존 도막 들뜸·박리 재시공까지 공간 상태에 맞춰 안내하는 탄성코트 종합 서비스입니다.',
-    coverImageId: 'service-balcony-card',
+    coverImageId: 'hero-01',
     cardOrder: 0,
     active: true,
   },

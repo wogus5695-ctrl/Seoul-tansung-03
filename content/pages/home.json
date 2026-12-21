@@ -73,19 +73,29 @@
       "id": "home-services",
       "type": "service_cards",
       "variant": "portfolio",
+      "columns": 3,
       "heading": "우리 집에는 어떤 시공이 필요할까요?",
       "subtitle": "입주를 앞두고 계신가요? 오래된 벽면 때문에 고민하고 계신가요? 현재 우리 집의 상태에 맞는 시공을 확인해 보세요.",
       "serviceIds": [
+        "elastic-coating",
         "balcony",
         "recoating"
       ],
       "cardOverrides": {
+        "elastic-coating": {
+          "eyebrow": "종합 시공 안내",
+          "title": "탄성코트 시공",
+          "description": "탄성코트의 특징부터 시공이 필요한 공간, 벽면 상태에 따른 작업 방법까지. 탄성코트에 관한 모든 시공 안내를 확인해 보세요.",
+          "ctaLabel": "자세히 보기 →"
+        },
         "balcony": {
+          "eyebrow": "신규 및 일반 시공",
           "title": "베란다 탄성코트",
           "description": "입주 전 새로운 마감부터 오래된 페인트 벽면까지, 베란다를 깔끔하고 쾌적한 공간으로 바꿔드립니다.",
           "ctaLabel": "자세히 보기 →"
         },
         "recoating": {
+          "eyebrow": "손상된 벽면 보수",
           "title": "탄성코트 재시공",
           "description": "들뜨고 벗겨진 기존 탄성코트, 손상된 벽면을 정리하고 필요한 보수 작업을 거쳐 다시 시공합니다.",
           "ctaLabel": "자세히 보기 →"

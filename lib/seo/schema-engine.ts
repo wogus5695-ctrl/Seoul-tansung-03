@@ -1,7 +1,8 @@
 import { OFFICIAL_SITE_ORIGIN, SITE_CONFIG_V2 } from '../../content/site/site.config';
 import { MEDIA_REGISTRY } from '../../content/media/media.registry';
 import { REGION_REGISTRY } from '../../content/regions/regions.registry';
-import { MediaAsset, PageDocument, RegionDefinition, SiteConfigV2 } from '../types/v2';
+import { SERVICE_REGISTRY } from '../../content/services/services.registry';
+import { MediaAsset, PageDocument, RegionDefinition, ServiceDefinition, SiteConfigV2 } from '../types/v2';
 import { buildCanonicalUrl } from '../routing/url-engine';
 import { BreadcrumbItem } from '../routing/link-engine';
 import { getApprovedMediaAsset } from '../content/image-engine';
@@ -19,26 +20,72 @@ import { getApprovedMediaAsset } from '../content/image-engine';
  * - Uses verified brand logo asset from Media Registry (never broken paths).
  */
 
+function resolvePagePrimaryImageUrl(
+  page: PageDocument,
+  media: readonly MediaAsset[],
+  origin: string
+): string | undefined {
+  const heroSec = page.sections.find((s) => s.type === 'hero');
+  const heroImageId = heroSec && heroSec.type === 'hero' ? heroSec.imageId : undefined;
+  const asset =
+    getApprovedMediaAsset(heroImageId, media) ??
+    getApprovedMediaAsset(page.seo.ogImageId, media);
+  return asset ? `${origin}${asset.filePath}` : undefined;
+}
+
 export function buildPageJsonLd(params: {
   page: PageDocument;
   breadcrumbs: readonly BreadcrumbItem[];
   siteConfig?: SiteConfigV2;
   media?: readonly MediaAsset[];
   regions?: readonly RegionDefinition[];
+  services?: readonly ServiceDefinition[];
 }): Record<string, unknown>[] {
   const site = params.siteConfig ?? SITE_CONFIG_V2;
   const media = params.media ?? MEDIA_REGISTRY;
   const regions = params.regions ?? REGION_REGISTRY;
+  const services = params.services ?? SERVICE_REGISTRY;
   const origin = (site.siteOrigin || OFFICIAL_SITE_ORIGIN).replace(/\/+$/, '');
   const pageUrl = buildCanonicalUrl(params.page.path, origin);
 
   const logoAsset = getApprovedMediaAsset(site.brandMarkImageId, media);
   const logoUrl = logoAsset ? `${origin}${logoAsset.filePath}` : undefined;
+  const organizationId = `${origin}/#organization`;
+
+  const activeServices = [...services]
+    .filter((s) => s.active)
+    .sort((a, b) => a.cardOrder - b.cardOrder);
+
+  const offerCatalogNode =
+    params.page.pageType === 'HOME' && activeServices.length > 0
+      ? {
+          '@type': 'OfferCatalog',
+          name: `${site.brandName} 탄성코트 시공 서비스`,
+          itemListElement: activeServices.map((svc) => {
+            const svcUrl = buildCanonicalUrl(`/services/${svc.slug}`, origin);
+            const coverAsset = getApprovedMediaAsset(svc.coverImageId, media);
+            const displayName = svc.serviceId === 'elastic-coating' ? '탄성코트 시공' : svc.name;
+            return {
+              '@type': 'Offer',
+              url: svcUrl,
+              itemOffered: {
+                '@type': 'Service',
+                '@id': `${svcUrl}#service`,
+                name: displayName,
+                description: svc.shortDescription,
+                url: svcUrl,
+                ...(coverAsset ? { image: `${origin}${coverAsset.filePath}` } : {}),
+                provider: { '@id': organizationId },
+              },
+            };
+          }),
+        }
+      : undefined;
 
   const organizationNode: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    '@id': `${origin}/#organization`,
+    '@id': organizationId,
     name: site.brandName,
     legalName: site.businessName,
     url: `${origin}/`,
@@ -52,6 +99,7 @@ export function buildPageJsonLd(params: {
           },
         }
       : {}),
+    ...(offerCatalogNode ? { hasOfferCatalog: offerCatalogNode } : {}),
   };
 
   const schemas: Record<string, unknown>[] = [];
@@ -107,17 +155,23 @@ export function buildPageJsonLd(params: {
     const isAreaServedConfirmed =
       Boolean(regionMeta) && regionMeta?.serviceCoverage?.status === 'CONFIRMED';
 
+    const serviceImageUrl = resolvePagePrimaryImageUrl(params.page, media, origin);
+
     schemas.push({
       '@context': 'https://schema.org',
       '@type': 'Service',
+      '@id': `${pageUrl}#service`,
       name: params.page.h1,
       serviceType: params.page.primaryKeyword,
       description: params.page.seo.description,
       url: pageUrl,
+      ...(serviceImageUrl ? { image: serviceImageUrl } : {}),
       provider: {
         '@type': 'Organization',
+        '@id': organizationId,
         name: site.brandName,
         legalName: site.businessName,
+        url: `${origin}/`,
         ...(site.phone ? { telephone: site.phone } : {}),
       },
       ...(isAreaServedConfirmed && regionMeta
