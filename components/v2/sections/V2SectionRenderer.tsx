@@ -71,8 +71,7 @@ export function V2SectionRenderer({
                     <>
                       <img
                         src={heroImg.filePath}
-                        alt=""
-                        aria-hidden="true"
+                        alt={section.imageAlt || heroImg.defaultAlt}
                         width={heroImg.width}
                         height={heroImg.height}
                         fetchPriority="high"
@@ -2745,15 +2744,10 @@ export function V2SectionRenderer({
             const ctaBg = getApprovedMediaAsset('consultation-work-bg', media);
             const ctaBackgroundLayers = ctaBg ? (
               <>
-                <img
-                  src={ctaBg.filePath}
-                  alt=""
+                <div
                   aria-hidden="true"
-                  width={ctaBg.width}
-                  height={ctaBg.height}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover object-[center_58%] sm:object-center pointer-events-none select-none"
+                  className="absolute inset-0 w-full h-full bg-cover bg-[position:center_58%] sm:bg-center bg-no-repeat pointer-events-none select-none"
+                  style={{ backgroundImage: `url("${ctaBg.filePath}")` }}
                 />
                 {/* PC horizontal olive-charcoal gradient: subtle photo texture on edges, strong center contrast */}
                 <div

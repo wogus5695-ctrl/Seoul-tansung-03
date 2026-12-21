@@ -91,7 +91,7 @@ const WORK_TYPE_CONFIG: Record<
     heroSubtitle: '들뜸 · 박리 · 벗겨짐 · 바탕면 정리',
     heroImageId: 'service-recoating-card',
     introImageId: 'content-final-cta',
-    introImageAlt: '기존 들뜬 도막을 스크래퍼로 정리하는 실제 바탕면 작업 참고 사진',
+    introImageAlt: '창호 하단의 기존 도막 박리와 오염이 발생한 벽면',
     introImageCaption: '※ 일반 주거공간 기존 도막 손상 상태 참고 사진 (특정 현장 아님)',
   },
 };

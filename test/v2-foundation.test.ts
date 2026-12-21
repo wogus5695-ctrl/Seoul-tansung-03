@@ -2474,6 +2474,187 @@ try {
       assert.equal((html.match(/role="tab"/g) || []).length, 8, `Expected 8 before_after tabs in SSR HTML on ${rp}`);
     }
   });
+
+  runTest('42. Image Alt Technical SEO & Accessibility Regression Protection (STEP 08-04-10-B)', () => {
+    const PLACEHOLDER_ALTS = new Set([
+      'image', 'photo', 'img', 'picture', 'pic', 'undefined', 'null', 'nan', 'alt', 'thumbnail', 'thumb', 'banner', 'icon', 'logo',
+    ]);
+    const UNVERIFIED_REGION_RE = /은평구|강서구|구로구|금천구|관악구|양천구|마포구|강북구|계양구|부평구|부천시|광명시|고양시|파주시|김포시|불광동|마곡동|목동|신림동|봉천동/;
+
+    // Helper: parse <img> tags from SSR HTML and extract attributes
+    const extractImgTags = (html: string) => {
+      const imgs: Array<{ raw: string; src: string; hasAlt: boolean; alt: string; ariaHidden: string | null }> = [];
+      const tagRe = /<img\b[^>]*>/gi;
+      let m: RegExpExecArray | null;
+      while ((m = tagRe.exec(html)) !== null) {
+        const raw = m[0];
+        const srcM = raw.match(/\bsrc="([^"]*)"/i);
+        const altM = raw.match(/\balt="([^"]*)"/i);
+        const ariaM = raw.match(/\baria-hidden="([^"]*)"/i);
+        imgs.push({
+          raw,
+          src: srcM ? srcM[1] : '',
+          hasAlt: altM !== null,
+          alt: altM ? altM[1] : '',
+          ariaHidden: ariaM ? ariaM[1] : null,
+        });
+      }
+      return imgs;
+    };
+
+    // 1. Media Registry: every approved public asset must have a non-empty, non-placeholder defaultAlt
+    for (const asset of MEDIA_REGISTRY) {
+      if (!asset.approvedForPublic) continue;
+      assert.ok(asset.defaultAlt && asset.defaultAlt.trim().length > 0, `MediaAsset ${asset.imageId} missing defaultAlt`);
+      assert.ok(
+        !PLACEHOLDER_ALTS.has(asset.defaultAlt.trim().toLowerCase()),
+        `MediaAsset ${asset.imageId} has placeholder defaultAlt: ${asset.defaultAlt}`
+      );
+    }
+
+    // 2. Global Before/After 8 pairs maintain valid, non-empty, non-placeholder alts
+    assert.equal(GLOBAL_BEFORE_AFTER_ITEMS.length, 8, 'Must preserve 8 global before/after pairs');
+    for (const item of GLOBAL_BEFORE_AFTER_ITEMS) {
+      assert.ok(item.beforeAlt.trim().length >= 5, `beforeAlt too short on ${item.id}`);
+      assert.ok(item.afterAlt.trim().length >= 5, `afterAlt too short on ${item.id}`);
+      assert.ok(!PLACEHOLDER_ALTS.has(item.beforeAlt.trim().toLowerCase()), `Placeholder beforeAlt on ${item.id}`);
+      assert.ok(!PLACEHOLDER_ALTS.has(item.afterAlt.trim().toLowerCase()), `Placeholder afterAlt on ${item.id}`);
+      assert.ok(!UNVERIFIED_REGION_RE.test(item.beforeAlt), `Unverified region name in beforeAlt on ${item.id}`);
+      assert.ok(!UNVERIFIED_REGION_RE.test(item.afterAlt), `Unverified region name in afterAlt on ${item.id}`);
+    }
+
+    // 3. Representative SSR HTML audit across Home, Common Services, Areas, Metro Hubs, and Regional Details
+    const publicPages = prodPages.filter((p) => p.governance.visibility === 'PUBLIC');
+    assert.equal(publicPages.length, 252, 'Public V2 page count must remain 252');
+
+    const representativePaths = [
+      '/',
+      '/services',
+      '/services/elastic-coating',
+      '/services/balcony',
+      '/services/recoating',
+      '/areas',
+      '/about',
+      '/contact',
+      '/areas/seoul',
+      '/services/balcony/seoul',
+      '/services/recoating/seoul',
+      '/services/recoating/gyeonggi',
+      '/services/recoating/incheon',
+      '/areas/incheon-gyeyang',
+      '/areas/seoul-geumcheon',
+      '/areas/seoul-gangseogu-magokdong',
+      '/areas/seoul-eunpyeonggu-bulgwangdong',
+      '/services/balcony/seoul-eunpyeonggu-bulgwangdong',
+      '/services/recoating/seoul-eunpyeonggu-bulgwangdong',
+    ];
+
+    for (const rp of representativePaths) {
+      const doc = getPageByPath(rp, { pages: prodPages, includeUnpublished: false })!;
+      assert.ok(doc, `Representative page missing: ${rp}`);
+      const html = renderToStaticMarkup(
+        React.createElement(V2SectionRenderer, { page: doc, allPages: prodPages, includeUnpublished: false })
+      );
+      const imgs = extractImgTags(html);
+
+      // RC-01: CTA decorative background must be rendered via CSS background-image div, NOT <img>
+      assert.ok(
+        !imgs.some((im) => im.src.includes('consultation-work-bg.jpg')),
+        `RC-01 regression: consultation-work-bg.jpg rendered as <img> on ${rp}`
+      );
+      assert.ok(
+        html.includes('background-image:url(&quot;/images/allcare/web/consultation-work-bg.jpg&quot;)') ||
+          html.includes('background-image:url("/images/allcare/web/consultation-work-bg.jpg")') ||
+          html.includes('consultation-work-bg.jpg'),
+        `RC-01 regression: consultation-work-bg.jpg CSS background missing on ${rp}`
+      );
+
+      for (const im of imgs) {
+        // Every <img> must have alt attribute
+        assert.ok(im.hasAlt, `Missing alt attribute on ${rp}: ${im.raw}`);
+        const isDecorative = im.ariaHidden === 'true';
+        if (!isDecorative) {
+          // Every content <img> must have meaningful, non-empty, non-placeholder alt
+          assert.ok(im.alt.trim().length > 0, `Empty alt on content <img> on ${rp}: ${im.raw}`);
+          assert.ok(
+            !PLACEHOLDER_ALTS.has(im.alt.trim().toLowerCase()),
+            `Placeholder alt on ${rp}: ${im.alt}`
+          );
+          if (!im.src.includes('allcare-capital-coverage.svg')) {
+            assert.ok(
+              !UNVERIFIED_REGION_RE.test(im.alt),
+              `Unverified region name inserted into alt on ${rp}: ${im.alt}`
+            );
+          }
+        }
+      }
+    }
+
+    // 4. RC-02: Regional centered Hero keeps <img> with fetchPriority="high", descriptive alt, and NO aria-hidden="true"
+    const rc02Checks: Array<{ path: string; expectedSrc: string; expectedAlt: string }> = [
+      {
+        path: '/areas/seoul-eunpyeonggu-bulgwangdong',
+        expectedSrc: '/images/allcare/web/ba-02-after.jpg',
+        expectedAlt: '탄성코트 시공이 완료된 깨끗한 아파트 베란다 전경',
+      },
+      {
+        path: '/services/balcony/seoul-eunpyeonggu-bulgwangdong',
+        expectedSrc: '/images/allcare/web/hero-01.jpg',
+        expectedAlt: '탄성코트 시공이 완료된 주거 공간 벽면',
+      },
+      {
+        path: '/services/recoating/seoul-eunpyeonggu-bulgwangdong',
+        expectedSrc: '/images/allcare/web/wall-check-bg.jpg',
+        expectedAlt: '기존 도막 정리 후 벽면 균열 퍼티 보수 및 바탕면 작업 모습',
+      },
+    ];
+    for (const chk of rc02Checks) {
+      const doc = getPageByPath(chk.path, { pages: prodPages, includeUnpublished: false })!;
+      const html = renderToStaticMarkup(
+        React.createElement(V2SectionRenderer, { page: doc, allPages: prodPages, includeUnpublished: false })
+      );
+      const imgs = extractImgTags(html);
+      const heroImg = imgs.find((im) => im.src === chk.expectedSrc && im.raw.includes('fetchPriority="high"') || (im.src === chk.expectedSrc && im.raw.includes('fetchpriority="high"')));
+      assert.ok(heroImg, `RC-02 hero <img> with fetchPriority="high" missing on ${chk.path}`);
+      assert.equal(heroImg.alt, chk.expectedAlt, `RC-02 hero alt mismatch on ${chk.path}`);
+      assert.notEqual(heroImg.ariaHidden, 'true', `RC-02 hero content <img> must not have aria-hidden="true" on ${chk.path}`);
+    }
+
+    // 5. RC-03: Gyeonggi & Incheon recoating regional_intro and generator must NOT reproduce scraper mismatch alt
+    for (const rp of ['/services/recoating/gyeonggi', '/services/recoating/incheon']) {
+      const doc = getPageByPath(rp, { pages: prodPages, includeUnpublished: false })!;
+      const html = renderToStaticMarkup(
+        React.createElement(V2SectionRenderer, { page: doc, allPages: prodPages, includeUnpublished: false })
+      );
+      assert.ok(
+        !html.includes('스크래퍼로 정리하는 실제 바탕면 작업'),
+        `RC-03 regression: inaccurate scraper alt still present on ${rp}`
+      );
+      assert.ok(
+        html.includes('창호 하단의 기존 도막 박리와 오염이 발생한 벽면'),
+        `RC-03 expected accurate alt missing on ${rp}`
+      );
+    }
+    const genDraft = buildRegionalDraftDocument({
+      regionId: 'test-region',
+      regionDisplayName: '테스트구',
+      sidoName: '서울특별시',
+      workType: 'recoating',
+      heading: '테스트구 탄성코트 재시공 안내',
+      paragraphs: ['첫 번째 테스트 문단입니다.', '두 번째 테스트 문단입니다.'],
+    });
+    const genIntro = genDraft.document.sections.find((s) => s.type === 'regional_intro');
+    assert.ok(genIntro && genIntro.type === 'regional_intro', 'Generated recoating draft missing regional_intro');
+    assert.ok(
+      !genIntro.imageAlt?.includes('스크래퍼로 정리하는'),
+      'RC-03 regression: regional-editorial-generator still produces inaccurate scraper alt'
+    );
+    assert.equal(
+      genIntro.imageAlt,
+      '창호 하단의 기존 도막 박리와 오염이 발생한 벽면',
+      'RC-03 generator alt must match accurate final-cta-bg description'
+    );
+  });
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }
