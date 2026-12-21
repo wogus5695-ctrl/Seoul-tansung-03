@@ -65,9 +65,9 @@ runTest('02. Real content/pages/*.json loads and passes build validation', () =>
   const report = validateV2Site({ pages: prodPages });
   assert.equal(report.isValidForBuild, true, `Build validation failed: ${JSON.stringify(report.errors)}`);
   assert.equal(report.errors.length, 0);
-  // Operator-approved Production publication: 252 PUBLIC + 13 HOLD PRIVATE
-  assert.equal(report.publicPages, 252);
-  assert.equal(report.sitemapEligiblePages, 252);
+  // Operator-approved Production publication: 810 PUBLIC (252 Batch01 + 558 Batch02) + 13 HOLD PRIVATE
+  assert.equal(report.publicPages, 810);
+  assert.equal(report.sitemapEligiblePages, 810);
   assert.equal(report.isValidForPublication, true);
 });
 
@@ -493,11 +493,11 @@ runTest('21. Regional Pilot QA (/areas & /areas/incheon-gyeyang): Routing, Meta,
   assert.ok(balconyProdHtml.includes('href="/services/balcony/incheon"'), 'Balcony prod must link to approved PUBLIC metropolitan hubs');
   assert.ok(!balconyProdHtml.includes('gwahaedong'), 'Balcony prod must NOT link to PRIVATE hold pages');
 
-  // 6. Preview/Prod header nav includes 시공지역 (/areas) and production Sitemap includes strictly approved 252 V2 pages
+  // 6. Preview/Prod header nav includes 시공지역 (/areas) and production Sitemap includes strictly approved 810 V2 pages
   const previewNav = getHeaderNavLinks(prodPages, true);
   assert.ok(previewNav.some((n) => n.href === '/areas' && n.label === '시공지역'));
   const sitemapXml = generateSitemapXml(prodPages);
-  assert.equal((sitemapXml.match(/<url>/g) ?? []).length, 252, 'Production Sitemap must include strictly 252 approved V2 pages');
+  assert.equal((sitemapXml.match(/<url>/g) ?? []).length, 810, 'Production Sitemap must include strictly 810 approved V2 pages');
   assert.ok(!sitemapXml.includes('gwahaedong'), 'Production Sitemap must exclude hold pages');
 });
 
@@ -738,9 +738,9 @@ runTest('23. Regional Master Data Integrity & V2 Bridge QA (STEP 08-04-07-E3: Ze
   const juyeopIntent = regionalMasterToSearchIntent(juyeop);
   assert.equal(juyeopIntent.intentKey, `${juyeop.regionId}::elastic-coating`);
 
-  // 7. Production Sitemap contains strictly the 252 approved PUBLIC V2 pages (0 hold/unapproved)
+  // 7. Production Sitemap contains strictly the 810 approved PUBLIC V2 pages (0 hold/unapproved)
   const smXml = generateSitemapXml(prodPages);
-  assert.equal((smXml.match(/<url>/g) ?? []).length, 252);
+  assert.equal((smXml.match(/<url>/g) ?? []).length, 810);
   assert.ok(!smXml.includes('gwahaedong'));
   assert.ok(!smXml.includes('/cases'));
 });
@@ -2251,8 +2251,8 @@ try {
     assert.equal(val.isValidForBuild, true);
     assert.equal(val.isValidForPublication, true);
     assert.equal(val.errors.length, 0);
-    assert.equal(val.publicPages, 252);
-    assert.equal(val.sitemapEligiblePages, 252);
+    assert.equal(val.publicPages, 810);
+    assert.equal(val.sitemapEligiblePages, 810);
 
     const guideExtras = [
       { path: '/guide', lastmod: '2026-12-17' },
@@ -2260,10 +2260,10 @@ try {
     ];
     const fullSitemap = generateSitemapXml(prodPages, OFFICIAL_SITE_ORIGIN, guideExtras);
     const locs = [...fullSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    assert.equal(locs.length, 285, 'Production Sitemap must contain exactly 252 V2 + 33 guides = 285 URLs');
-    assert.equal(new Set(locs).size, 285, 'Zero duplicate URLs in Sitemap');
+    assert.equal(locs.length, 843, 'Production Sitemap must contain exactly 810 V2 + 33 guides = 843 URLs');
+    assert.equal(new Set(locs).size, 843, 'Zero duplicate URLs in Sitemap');
     assert.ok(locs.every((u) => u.startsWith('https://www.allcaretan.co.kr')));
-    assert.ok(!fullSitemap.includes('gwahaedong') && !fullSitemap.includes('ogokdong') && !fullSitemap.includes('osoedong'));
+    assert.ok(!fullSitemap.includes('seoul-gangseogu-gwahaedong') && !fullSitemap.includes('seoul-gangseogu-ogokdong') && !fullSitemap.includes('seoul-gangseogu-osoedong'));
     assert.ok(!fullSitemap.includes('/cases'));
     assert.ok(!fullSitemap.includes('vercel.app'));
   });
@@ -2278,7 +2278,7 @@ try {
         !SIDO_SET.has(p.regionId) &&
         p.governance.visibility === 'PUBLIC'
     );
-    assert.equal(pubDetailPages.length, 235, 'Published regional detail pages must remain 235');
+    assert.equal(pubDetailPages.length, 793, 'Published regional detail pages must be 793 (235 Batch 01 + 558 Batch 02)');
 
     let totalAdjLinks = 0;
     let pagesWithAdj = 0;
@@ -2432,7 +2432,7 @@ try {
 
     const EXCLUDED_PUBLIC_PATHS = new Set(['/services', '/areas', '/about', '/contact']);
     const publicPages = prodPages.filter((p) => p.governance.visibility === 'PUBLIC');
-    assert.equal(publicPages.length, 252, 'Public V2 pages must remain 252');
+    assert.equal(publicPages.length, 810, 'Public V2 pages must be 810 (252 + 558 Batch 02)');
 
     let appliedPages = 0;
     let recoatingAppliedPages = 0;
@@ -2471,8 +2471,8 @@ try {
       }
     }
 
-    assert.equal(appliedPages, 248, 'Exactly 248 target pages (1 Home + 3 Services + 9 Metro Hubs + 235 Regional Details) must have unified 8-pair showcase');
-    assert.equal(recoatingAppliedPages, 82, 'Exactly 82 published recoating pages (1 Common + 3 Metro + 78 Details) must have before_after inserted');
+    assert.equal(appliedPages, 806, 'Exactly 806 target pages (1 Home + 3 Services + 9 Metro Hubs + 793 Regional Details) must have unified 8-pair showcase');
+    assert.equal(recoatingAppliedPages, 268, 'Exactly 268 published recoating pages (1 Common + 3 Metro + 264 Details) must have before_after inserted');
 
     // SSR HTML check on representative recoating pages (Common, Metro, Detail)
     for (const rp of ['/services/recoating', '/services/recoating/seoul', '/services/recoating/seoul-eunpyeonggu-bulgwangdong']) {
@@ -2538,7 +2538,7 @@ try {
 
     // 3. Representative SSR HTML audit across Home, Common Services, Areas, Metro Hubs, and Regional Details
     const publicPages = prodPages.filter((p) => p.governance.visibility === 'PUBLIC');
-    assert.equal(publicPages.length, 252, 'Public V2 page count must remain 252');
+    assert.equal(publicPages.length, 810, 'Public V2 page count must be 810 (252 + 558 Batch 02)');
 
     const representativePaths = [
       '/',
@@ -2758,7 +2758,7 @@ try {
     assert.ok(!contactHtml.includes('올케어 임직원 일동'), '/contact must not render AboutGreetingContent');
   });
 
-  runTest('44. BATCH 02 Integrated Regional Implementation & Hold Protection QA (STEP 08-05-F)', () => {
+  runTest('44. BATCH 02 Production Release, Sitemap 843 & Hold Protection QA (STEP 08-05-J)', () => {
     const BATCH02_DISTRICT_PREFIXES = [
       'seoul-seodaemungu',
       'seoul-dobonggu',
@@ -2779,38 +2779,46 @@ try {
     const isBatch02Region = (regionId?: string | null): boolean =>
       Boolean(regionId && BATCH02_DISTRICT_PREFIXES.some((p) => regionId === p || regionId.startsWith(`${p}-`)));
 
-    // 1. Document counts & Production Sitemap lock (252 PUBLIC V2 + 33 legacy = 285)
+    // 1. Document counts & Production Sitemap (810 PUBLIC V2 + 33 legacy = 843; 13 existing HOLD remain PRIVATE)
     assert.equal(prodPages.length, 823, 'Total V2 documents must be 823 (265 existing + 558 Batch 02)');
     const publicPages = prodPages.filter((p) => p.governance.visibility === 'PUBLIC' && p.governance.isOperatorApproved);
     const privatePages = prodPages.filter((p) => p.governance.visibility !== 'PUBLIC' || !p.governance.isOperatorApproved);
-    assert.equal(publicPages.length, 252, 'Public V2 pages must remain strictly 252');
-    assert.equal(privatePages.length, 571, 'Private V2 pages must be strictly 571 (13 existing + 558 Batch 02)');
+    assert.equal(publicPages.length, 810, 'Public V2 pages must be strictly 810 (252 + 558 Batch 02)');
+    assert.equal(privatePages.length, 13, 'Existing 13 PRIVATE hold documents must remain strictly protected');
 
     const sitemapEligible = prodPages.filter((p) => evaluatePageIndexing(p).isSitemapEligible);
-    assert.equal(sitemapEligible.length, 252, 'Sitemap-eligible V2 pages must remain strictly 252');
+    assert.equal(sitemapEligible.length, 810, 'Sitemap-eligible V2 pages must be strictly 810');
 
-    // 2. All 186 Batch 02 regions registered with UNVERIFIED serviceCoverage
+    // 2. All 186 Batch 02 regions CONFIRMED; existing 3 hold dongs remain UNVERIFIED
     const batch02Regions = REGION_REGISTRY.filter((r) => isBatch02Region(r.regionId));
     assert.equal(batch02Regions.length, 186, 'Batch 02 must register exactly 186 regions');
     assert.equal(batch02Regions.filter((r) => r.level === 'SIGUGUN').length, 15, 'Batch 02 must have 15 districts');
     assert.equal(batch02Regions.filter((r) => r.level === 'DONG').length, 171, 'Batch 02 must have 171 dongs/living areas');
     for (const r of batch02Regions) {
-      assert.equal(r.serviceCoverage?.status, 'UNVERIFIED', `Batch 02 region ${r.regionId} must remain UNVERIFIED`);
+      assert.equal(r.serviceCoverage?.status, 'CONFIRMED', `Batch 02 region ${r.regionId} must be CONFIRMED`);
+    }
+    for (const holdId of ['seoul-gangseogu-gwahaedong', 'seoul-gangseogu-ogokdong', 'seoul-gangseogu-osoedong']) {
+      const hr = REGION_REGISTRY.find((r) => r.regionId === holdId);
+      assert.equal(hr?.serviceCoverage?.status, 'UNVERIFIED', `Existing hold region ${holdId} must remain UNVERIFIED`);
     }
 
-    // 3. All 558 Batch 02 pages are DRAFT / PRIVATE / NOINDEX / isOperatorApproved=false with 2-paragraph editorial
+    // 3. All 558 Batch 02 pages are READY / PUBLIC / ALLOW / APPROVED / isOperatorApproved=true with 2-paragraph editorial
     const batch02Pages = prodPages.filter((p) => isBatch02Region(p.regionId));
-    assert.equal(batch02Pages.length, 558, 'Batch 02 must generate exactly 558 pages');
+    assert.equal(batch02Pages.length, 558, 'Batch 02 must contain exactly 558 pages');
     assert.equal(batch02Pages.filter((p) => p.regionalTemplate === 'REGIONAL_TEMPLATE_A').length, 186);
     assert.equal(batch02Pages.filter((p) => p.regionalTemplate === 'REGIONAL_TEMPLATE_B').length, 186);
     assert.equal(batch02Pages.filter((p) => p.regionalTemplate === 'REGIONAL_TEMPLATE_C').length, 186);
 
     for (const p of batch02Pages) {
-      assert.equal(p.governance.editorialStatus, 'DRAFT', `${p.path} must be DRAFT`);
-      assert.equal(p.governance.visibility, 'PRIVATE', `${p.path} must be PRIVATE`);
-      assert.equal(p.governance.indexPolicy, 'NOINDEX', `${p.path} must be NOINDEX`);
-      assert.equal(p.governance.isOperatorApproved, false, `${p.path} must have isOperatorApproved=false`);
-      assert.equal(getPageByPath(p.path, { pages: prodPages, includeUnpublished: false }), null, `${p.path} must 404 in production`);
+      assert.equal(p.governance.editorialStatus, 'READY', `${p.path} must be READY`);
+      assert.equal(p.governance.visibility, 'PUBLIC', `${p.path} must be PUBLIC`);
+      assert.equal(p.governance.indexPolicy, 'ALLOW', `${p.path} must be ALLOW`);
+      assert.equal(p.governance.reviewStatus, 'APPROVED', `${p.path} must be APPROVED`);
+      assert.equal(p.governance.isOperatorApproved, true, `${p.path} must have isOperatorApproved=true`);
+      assert.ok(getPageByPath(p.path, { pages: prodPages, includeUnpublished: false }), `${p.path} must resolve in production`);
+      const evalIdx = evaluatePageIndexing(p);
+      assert.equal(evalIdx.isSitemapEligible, true, `${p.path} must be sitemap-eligible`);
+      assert.equal(evalIdx.robotsDirective.index, true, `${p.path} must allow indexing`);
       const intro = p.sections.find((s) => s.type === 'regional_intro');
       assert.ok(intro && intro.type === 'regional_intro', `${p.path} missing regional_intro`);
       assert.ok(intro.heading.trim().length > 0, `${p.path} missing regional_intro heading`);
@@ -2818,7 +2826,16 @@ try {
       assert.ok(intro.paragraphs[0].trim().length > 0 && intro.paragraphs[1].trim().length > 0, `${p.path} empty paragraph`);
     }
 
-    // 4. Representative Batch 02 TYPE A/B/C SSR rendering, 0 empty-alt <img>, CSS CTA bg, 8 Before/After tabs
+    // 4. Internal link connection in Production mode (/areas/seoul -> Batch 02 districts, 0 hold leaks)
+    const seoulHub = getPageByPath('/areas/seoul', { pages: prodPages, includeUnpublished: false })!;
+    const seoulHtml = renderToStaticMarkup(
+      React.createElement(V2SectionRenderer, { page: seoulHub, allPages: prodPages, includeUnpublished: false })
+    );
+    assert.ok(seoulHtml.includes('href="/areas/seoul-seodaemungu"'), '/areas/seoul must link to Batch 02 district /areas/seoul-seodaemungu');
+    assert.ok(seoulHtml.includes('href="/areas/seoul-gangnamgu"'), '/areas/seoul must link to Batch 02 district /areas/seoul-gangnamgu');
+    assert.ok(!seoulHtml.includes('gwahaedong'), '/areas/seoul must NOT leak existing hold pages');
+
+    // 5. Representative Batch 02 TYPE A/B/C Production SSR rendering, Canonical, 0 empty-alt <img>, CSS CTA bg
     const repPaths = [
       '/areas/seoul-seodaemungu',
       '/services/balcony/seoul-nowongu-sanggyedong',
@@ -2826,10 +2843,12 @@ try {
       '/areas/seoul-jongrogu-naesudong',
     ];
     for (const repPath of repPaths) {
-      const doc = getPageByPath(repPath, { pages: prodPages, includeUnpublished: true })!;
-      assert.ok(doc, `Representative Batch 02 page ${repPath} must resolve in preview mode`);
+      const doc = getPageByPath(repPath, { pages: prodPages, includeUnpublished: false })!;
+      assert.ok(doc, `Representative Batch 02 page ${repPath} must resolve in production mode`);
+      const meta = buildPageMetadata(doc);
+      assert.equal(meta.alternates?.canonical, `https://www.allcaretan.co.kr${repPath}`);
       const html = renderToStaticMarkup(
-        React.createElement(V2SectionRenderer, { page: doc, allPages: prodPages, includeUnpublished: true })
+        React.createElement(V2SectionRenderer, { page: doc, allPages: prodPages, includeUnpublished: false })
       );
       assert.ok(html.includes(doc.h1), `Missing H1 on ${repPath}`);
       assert.ok(html.includes('consultation-work-bg.jpg'), `Missing CTA CSS bg on ${repPath}`);
