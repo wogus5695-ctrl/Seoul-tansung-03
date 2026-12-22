@@ -608,6 +608,7 @@ export interface PageDocument {
   readonly relatedServiceIds?: readonly string[];
   readonly relatedRegionIds?: readonly string[];
   readonly faq?: readonly FaqItemData[];
+  readonly preparationItems?: readonly string[];
   readonly navigation?: PageNavigationConfig;
   readonly governance: PageGovernance;
   readonly _sourceFile?: string; // Populated automatically by Page Registry

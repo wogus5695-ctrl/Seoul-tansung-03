@@ -326,6 +326,32 @@ const SHARED_ESTIMATE_RECOATING: Omit<EstimateGuideSectionData, 'id'> = {
   preparation: SHARED_CONSULTATION_PREP,
 };
 
+function resolveConsultationPrep(page: PageDocument) {
+  const custom = page.preparationItems?.map((s) => s.trim()).filter(Boolean);
+  if (!custom || custom.length !== 3) {
+    return SHARED_CONSULTATION_PREP;
+  }
+  return {
+    ...SHARED_CONSULTATION_PREP,
+    items: SHARED_CONSULTATION_PREP.items.map((base, idx) => {
+      const raw = custom[idx];
+      const colonIdx = raw.indexOf(':');
+      if (colonIdx > 0 && colonIdx < raw.length - 1) {
+        return {
+          ...base,
+          title: raw.slice(0, colonIdx).trim(),
+          description: raw.slice(colonIdx + 1).trim(),
+        };
+      }
+      return {
+        ...base,
+        title: raw,
+        description: '',
+      };
+    }),
+  };
+}
+
 function resolveSameRegionServiceHref(params: {
   regionId: string | null | undefined;
   serviceId: 'balcony' | 'recoating';
@@ -814,7 +840,7 @@ export function resolveRegionalTemplateSections(
         '정확한 시공 견적을 위해 올케어는 다음과 같은 부분을 확인합니다.',
       ],
       items: SHARED_ESTIMATE_ITEMS_GENERAL,
-      preparation: SHARED_CONSULTATION_PREP,
+      preparation: resolveConsultationPrep(page),
     };
 
     return [
@@ -897,7 +923,7 @@ export function resolveRegionalTemplateSections(
         '정확한 시공 견적을 위해 올케어는 다음과 같은 부분을 확인합니다.',
       ],
       items: SHARED_ESTIMATE_ITEMS_GENERAL,
-      preparation: SHARED_CONSULTATION_PREP,
+      preparation: resolveConsultationPrep(page),
     };
 
     return [
@@ -978,7 +1004,7 @@ export function resolveRegionalTemplateSections(
     recoatingTplBeforeAfter,
     scopeGuide,
     { id: `${prefix}-recoating-tpl-process`, ...SHARED_PROCESS_RECOATING_REGIONAL },
-    { id: `${prefix}-recoating-tpl-estimate`, ...SHARED_ESTIMATE_RECOATING },
+    { id: `${prefix}-recoating-tpl-estimate`, ...SHARED_ESTIMATE_RECOATING, preparation: resolveConsultationPrep(page) },
     ...tailSections,
   ];
 }
