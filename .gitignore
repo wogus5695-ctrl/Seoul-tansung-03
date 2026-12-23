@@ -40,6 +40,7 @@ yarn-error.log*
 /scratch/
 /local-review/
 /docs/
+/.indexnow-state/
 
 # typescript
 *.tsbuildinfo

@@ -8,7 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "type-check": "tsc --noEmit",
-    "test": "tsx test/v2-foundation.test.ts && tsx test/simple7-expansion.test.ts"
+    "test": "tsx test/v2-foundation.test.ts && tsx test/simple7-expansion.test.ts && tsx test/indexnow.test.ts",
+    "indexnow:dry-run": "tsx scripts/indexnow/cli.ts dry-run",
+    "indexnow:status": "tsx scripts/indexnow/cli.ts status",
+    "indexnow:init-baseline": "tsx scripts/indexnow/cli.ts initialize-baseline",
+    "indexnow:submit": "tsx scripts/indexnow/cli.ts submit",
+    "indexnow:retry": "tsx scripts/indexnow/cli.ts retry",
+    "release:prod": "tsx scripts/indexnow/production-release.ts"
   },
   "dependencies": {
     "next": "16.3.5",
