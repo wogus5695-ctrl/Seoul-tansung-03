@@ -6,6 +6,7 @@ import {
   allcareIndexNowAdapter,
   DEFAULT_LOCAL_STATE_DIR,
   inspectLiveProductionViaVercelCli,
+  loadLocalRuntimeConfig,
 } from './allcare-adapter';
 
 function getArg(args: readonly string[], name: string): string | undefined {
@@ -25,8 +26,14 @@ function resolveGitHead(): string {
 async function main() {
   const args = process.argv.slice(2);
   const command = args[0] && !args[0].startsWith('--') ? args[0] : 'dry-run';
-  const stateDir = getArg(args, '--state-dir') ?? DEFAULT_LOCAL_STATE_DIR;
+  const localCfg = loadLocalRuntimeConfig();
+  const stateDir = getArg(args, '--state-dir') ?? localCfg.stateDir ?? DEFAULT_LOCAL_STATE_DIR;
   const store = new LocalIndexNowStateStore(stateDir);
+  const liveEnabled =
+    process.env.INDEXNOW_LIVE_ENABLED !== undefined
+      ? process.env.INDEXNOW_LIVE_ENABLED === 'true'
+      : Boolean(localCfg.liveEnabled);
+  const indexNowKey = process.env.INDEXNOW_KEY ?? localCfg.key;
 
   if (command === 'status') {
     const baseline = store.readBaseline();
@@ -38,7 +45,8 @@ async function main() {
       JSON.stringify(
         {
           stateDir: store.stateDir,
-          liveEnabled: process.env.INDEXNOW_LIVE_ENABLED === 'true',
+          backupDir: localCfg.backupDir ?? null,
+          liveEnabled,
           hasBaseline: Boolean(baseline?.snapshot),
           baselineDeploymentId: baseline?.snapshot?.deploymentId ?? null,
           baselineCommitSha: baseline?.snapshot?.commitSha ?? null,
@@ -80,8 +88,6 @@ async function main() {
   const explicitDeploymentId = getArg(args, '--deployment-id');
   const skipLiveCheck = hasFlag(args, '--skip-live-check');
   const execute = hasFlag(args, '--execute');
-  const liveEnabled = process.env.INDEXNOW_LIVE_ENABLED === 'true';
-  const indexNowKey = process.env.INDEXNOW_KEY;
 
   const deployment = explicitDeploymentId
     ? {

@@ -32,6 +32,28 @@ import { ContentSection, PageDocument } from '../../lib/types/v2';
 
 export const ALLCARE_SITE_ID = 'allcaretan-v2' as const;
 export const DEFAULT_LOCAL_STATE_DIR = path.join(process.cwd(), '.indexnow-state');
+export const DEFAULT_LOCAL_CONFIG_PATH = path.join(process.cwd(), '.indexnow-config.json');
+
+export interface LocalIndexNowRuntimeConfig {
+  readonly siteId?: string;
+  readonly officialOrigin?: string;
+  readonly key?: string;
+  readonly keyLocation?: string;
+  readonly liveEnabled?: boolean;
+  readonly stateDir?: string;
+  readonly backupDir?: string;
+}
+
+export function loadLocalRuntimeConfig(
+  configPath: string = DEFAULT_LOCAL_CONFIG_PATH
+): LocalIndexNowRuntimeConfig {
+  if (!fs.existsSync(configPath)) return {};
+  try {
+    return JSON.parse(fs.readFileSync(configPath, 'utf8')) as LocalIndexNowRuntimeConfig;
+  } catch {
+    return {};
+  }
+}
 
 function collectSectionImages(sections: readonly ContentSection[]): { filePath: string; alt: string }[] {
   const images: { filePath: string; alt: string }[] = [];

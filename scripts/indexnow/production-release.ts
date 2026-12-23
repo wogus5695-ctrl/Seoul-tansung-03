@@ -6,6 +6,7 @@ import {
   allcareIndexNowAdapter,
   DEFAULT_LOCAL_STATE_DIR,
   inspectLiveProductionViaVercelCli,
+  loadLocalRuntimeConfig,
 } from './allcare-adapter';
 
 /**
@@ -34,11 +35,15 @@ function hasFlag(args: readonly string[], name: string): boolean {
 
 async function main() {
   const args = process.argv.slice(2);
+  const localCfg = loadLocalRuntimeConfig();
   const executeDeploy = hasFlag(args, '--execute-deploy');
   const executeIndexNow = hasFlag(args, '--execute-indexnow');
-  const liveEnabled = process.env.INDEXNOW_LIVE_ENABLED === 'true';
-  const indexNowKey = process.env.INDEXNOW_KEY;
-  const stateDir = getArg(args, '--state-dir') ?? DEFAULT_LOCAL_STATE_DIR;
+  const liveEnabled =
+    process.env.INDEXNOW_LIVE_ENABLED !== undefined
+      ? process.env.INDEXNOW_LIVE_ENABLED === 'true'
+      : Boolean(localCfg.liveEnabled);
+  const indexNowKey = process.env.INDEXNOW_KEY ?? localCfg.key;
+  const stateDir = getArg(args, '--state-dir') ?? localCfg.stateDir ?? DEFAULT_LOCAL_STATE_DIR;
 
   const branch = execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).trim();
   const commitSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
